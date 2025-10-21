@@ -1,0 +1,16 @@
+i {
+    cursor: pointer;
+}
+
+.main-color {
+    background-color: #e46c0a !important;
+    border-color: #e46c0a !important;
+}
+
+.fit-width {
+    white-space: nowrap;
+}
+
+.mb-0 {
+    margin-bottom: 0 !important;
+}

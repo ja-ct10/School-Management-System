@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Parents extends Model
+{
+    use HasFactory;
+
+    protected $table = 'parent_infos';
+
+    protected $fillable = [
+        'user_id',
+        'marriage_at',
+        'place_of_marriage',
+        'occupation',
+        'uuid',
+        'created_by',
+        'updated_by',
+        'is_active',
+        'is_deleted',
+    ];
+
+    /**
+     * The parent belongs to a user account
+     */
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * Students linked to this parent
+     */
+    public function students()
+    {
+        return $this->hasMany(Students::class, 'parent_user_id', 'id');
+    }
+}
