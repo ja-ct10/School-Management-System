@@ -62,7 +62,8 @@ const MODULES = [
 
 Route::middleware(['auth', 'verified', 'check_profile'])->group(function () {
 
-    Route::get('/', [DashboardsController::class, 'index']);
+    Route::get('/', function () { return redirect('dashboard'); });
+    Route::get('dashboard', [DashboardsController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/enrollments-monthly', [DashboardsController::class, 'getEnrollmentsBarChart'])->name('dashboard.getEnrollmentsBarChart');
     Route::get('/dashboard/enrollments-new-re-enrollees', [DashboardsController::class, 'getEnrollmentsPieChart'])->name('dashboard.getEnrollmentsPieChart');
     Route::get('/dashboard/payment-status', [DashboardsController::class, 'getPaymentStatus'])->name('dashboard.payment_status');

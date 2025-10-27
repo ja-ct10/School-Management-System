@@ -253,7 +253,7 @@ return [
     */
 
     'use_route_url' => false,
-    'dashboard_url' => 'home',
+    'dashboard_url' => 'dashboard',
     'logout_url' => 'logout',
     'login_url' => 'login',
     'register_url' => 'register',
@@ -292,12 +292,11 @@ return [
     'menu' => [
         [
             'type' => 'fullscreen-widget',
-            'topnav_right' => true,
+            'topnav_right' => false,
         ],
         [
             'text' => 'Dashboard',
-            /* 'url'  => '', */
-            'url'  => '', // <-- Explicitly tell it to go to 'home'
+            'url'  => 'dashboard',
             'icon' => 'fas fa-fw fa-tachometer-alt',
         ],
         [
