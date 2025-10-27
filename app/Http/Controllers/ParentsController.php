@@ -228,16 +228,17 @@ class ParentsController extends Controller
                 $this->DATA["message"] = "Data successfully inserted in database!";
             }
             $standardData["_uuid"] = $_uuid;
-            $this->DATA["data"]["item"] = array_merge($standardData, $userData);;
+            $this->DATA["data"]["item"] = array_merge($standardData, $userData);
 
             // Commit the transaction if everything is successful
             DB::commit();
             $this->DATA["remarks"] = "success";
-        } catch (\Exception $e) {
+        } catch (
+Exception $e) {
             // An exception occurred, rollback the transaction
             DB::rollBack();
             $this->DATA["remarks"] = "error";
-            $this->DATA["message"] = print_r($e);
+            $this->DATA["message"] = $e->getMessage();
         }
 
         return response()->json($this->DATA);
@@ -257,10 +258,11 @@ class ParentsController extends Controller
             $this->DATA["remarks"] = "success";
             $this->DATA["message"] = "Data successfully tag deleted in database!";
             DB::commit();
-        } catch (\Exception $e) {
+        } catch (
+Exception $e) {
             DB::rollback();
             $this->DATA["remarks"] = "error";
-            $this->DATA["message"] = print_r($e);
+            $this->DATA["message"] = $e->getMessage();
         }
 
         return response()->json($this->DATA);

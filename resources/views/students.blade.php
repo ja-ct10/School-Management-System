@@ -66,12 +66,12 @@
                         </button>
                     </div>
                     <!-- form start -->
-                    <form id="formNew">
+                    <form id="formNew" class="modern-form">
                         <div class="modal-body">
                             <div class="row">
                                 <div class="form-group col-md-6">
                                     <label for="selectParent">Parent</label>
-                                    <select name="parent_user_id" id="selectParent" class="form-control required">
+                                    <select name="parent_user_id" id="selectParent" class="form-control required status-select">
                                         <option disabled selected value="">Select Parent</option>
                                         @foreach ($parents as $parent)
                                             <option value="{{ $parent->_uuid }}"> {{ $parent->name }} </option>
@@ -80,7 +80,7 @@
                                 </div>
                                 <div class="form-group col-md-6">
                                     <label for="selectRelationship">Relationship</label>
-                                    <select name="parent_relation_id" id="selectRelationship" class="form-control required">
+                                    <select name="parent_relation_id" id="selectRelationship" class="form-control required status-select">
                                         <option disabled selected value="">Select Gender</option>
                                         <option value="1">Father</option>
                                         <option value="0">Mother</option>
@@ -120,7 +120,7 @@
                                 </div>
                                 <div class="form-group col-md-4">
                                     <label for="selectGender">Gender</label>
-                                    <select name="gender" id="selectGender" class="form-control required">
+                                    <select name="gender" id="selectGender" class="form-control required status-select">
                                         <option disabled selected value="">Select Gender</option>
                                         <option value="1">Male</option>
                                         <option value="0">Female</option>
@@ -149,7 +149,7 @@
                                 </div>
                                 <div class="form-group col-md-4">
                                     <label for="selectStatus">Status</label>
-                                    <select name="is_active" id="selectStatus" class="form-control required"
+                                    <select name="is_active" id="selectStatus" class="form-control required status-select"
                                         data-default="1">
                                         <option value="1">Active</option>
                                         <option value="0">Inactive</option>

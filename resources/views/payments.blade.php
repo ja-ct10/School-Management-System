@@ -70,7 +70,7 @@
                     </button>
                 </div>
                 <!-- form start -->
-                <form id="formNew">
+                <form id="formNew" class="modern-form">
                     <div class="modal-body">
                         <div class="row">
                             <div class="form-group col-md-4">
@@ -87,7 +87,7 @@
                             <div class="form-group col-md-8 row">
                                 <div class="form-group col-md-8" id="div-from-list"></div>
                                 <div class="form-group col-md-4">
-                                    <select id="selectSchoolYear" class="form-control">
+                                    <select id="selectSchoolYear" class="form-control status-select">
                                         {{-- <option value="">All School Year</option> --}}
                                         @foreach ($school_years as $school_year)
                                             <option value="{{ $school_year->_uuid }}" {{ $school_year->default ? 'selected' : '' }}>

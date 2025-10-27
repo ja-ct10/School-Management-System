@@ -67,7 +67,7 @@
                         </button>
                     </div>
                     <!-- form start -->
-                    <form id="formNew">
+                    <form id="formNew" class="modern-form">
                         <div class="modal-body">
                             <div class="row">
                                 <div class="form-group col-md-12">
@@ -98,7 +98,7 @@
                                 </div>
                                 <div class="form-group col-md-12">
                                     <label for="inputStatus">Status</label>
-                                    <select name="is_active" id="inputStatus" class="form-control required">
+                                    <select name="is_active" id="inputStatus" class="form-control required status-select">
                                         <option value="1">Active</option>
                                         <option value="0">Inactive</option>
                                     </select>

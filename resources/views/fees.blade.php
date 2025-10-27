@@ -66,12 +66,12 @@
                     </button>
                 </div>
                 <!-- form start -->
-                <form id="formNew">
+                <form id="formNew" class="modern-form">
                     <div class="modal-body">
                         <div class="row">
                             <div class="form-group col-4">
                                 <label for="selectGradeLevel">Grade Level</label>
-                                <select name="grade_level" id="selectGradeLevel" class="form-control required">
+                                <select name="grade_level" id="selectGradeLevel" class="form-control required status-select">
                                     <option disabled selected value="">Select Grade Level</option>
                                     @foreach ($grade_levels as $grade_level_key => $grade_level_val)
                                         <option value="{{ $grade_level_key }}">{{ $grade_level_val }}</option>
@@ -127,7 +127,7 @@
                             @endforeach
                             <div class="form-group col-md-4">
                                 <label for="selectStatus">Status</label>
-                                <select name="is_active" id="selectStatus" class="form-control required" data-default="1">
+                                <select name="is_active" id="selectStatus" class="form-control required status-select" data-default="1">
                                     <option value="1">Active</option>
                                     <option value="0">Inactive</option>
                                 </select>

@@ -74,20 +74,20 @@
                                 <input type="hidden" name="id" value="">
                             </div>
                             <div class="form-group col-md-6">
+                                <label for="inputEmail">Active Email</label>
+                                <input type="email" class="form-control required" name="email" id="inputEmail" placeholder="Enter Active Email Address">
+                            </div>
+                            <div class="form-group col-md-4">
                                 <label for="inputLastName">Last Name</label>
                                 <input type="text" class="form-control required" name="last_name" id="inputLastName" placeholder="Enter Last Name">
                             </div>
-                            <div class="form-group col-md-6">
+                            <div class="form-group col-md-4">
                                 <label for="inputFirstName">First Name</label>
                                 <input type="text" class="form-control required" name="first_name" id="inputFirstName" placeholder="Enter First Name">
                             </div>
-                            <div class="form-group col-md-6">
+                            <div class="form-group col-md-4">
                                 <label for="inputMiddleName">Middle Name</label>
                                 <input type="text" class="form-control" name="middle_name" id="inputMiddleName" placeholder="Enter Middle Name">
-                            </div>
-                            <div class="form-group col-md-6">
-                                <label for="inputEmail">Active Email</label>
-                                <input type="email" class="form-control required" name="email" id="inputEmail" placeholder="Enter Active Email Address">
                             </div>
                             <div class="form-group col-md-6">
                                 <label for="inputTelNo">Tel No.</label>
@@ -111,7 +111,7 @@
                             </div>
                             <div class="form-group col-md-6">
                                 <label for="selectStatus">Status</label>
-                                <select name="is_active" id="selectStatus" class="form-control required" data-default="1">
+                                <select name="is_active" id="selectStatus" class="form-control required status-select" data-default="1">
                                     <option value="1">Active</option>
                                     <option value="0">Inactive</option>
                                 </select>

@@ -69,13 +69,13 @@
                         </button>
                     </div>
                     <!-- form start -->
-                    <form id="formNew">
+                    <form id="formNew" class="modern-form">
                         <div class="modal-body">
                             <div class="row">
                                 <div class="form-group col-md-4">
                                     <label for="selectStudent">Student</label>
                                     <select name="student_id" id="selectStudent"
-                                        class="form-control required select2-single">
+                                        class="form-control required select2-single status-select">
                                         <option disabled selected value="">Select Student</option>
                                         @foreach ($students as $student)
                                             <option value="{{ $student->_uuid }}"> {{ strtoupper($student->name) }}
@@ -87,7 +87,7 @@
                                 </div>
                                 <div class="form-group col-md-2">
                                     <label for="selectGradeLevel">Grade Level</label>
-                                    <select name="grade_level" id="selectGradeLevel" class="form-control required"
+                                    <select name="grade_level" id="selectGradeLevel" class="form-control required status-select"
                                         data-default="{{ $default_school_year }}">
                                         <option disabled selected value="">Grade Level</option>
                                         @foreach ($grade_levels as $key => $grade_level)
@@ -99,7 +99,7 @@
 
                                 <div class="form-group col-md-2">
                                     <label for="selectSchoolYear">School Year</label>
-                                    <select name="school_year_id" id="selectSchoolYear" class="form-control required"
+                                    <select name="school_year_id" id="selectSchoolYear" class="form-control required status-select"
                                         data-default="{{ $default_school_year }}">
                                         <option disabled selected value="">School Year</option>
                                         @foreach ($school_years as $school_year)
@@ -111,7 +111,7 @@
 
                                 <div class="form-group col-md-2">
                                     <label for="selectNewEnrollee">New Enrollee</label>
-                                    <select name="is_new" id="selectNewEnrollee" class="form-control required"
+                                    <select name="is_new" id="selectNewEnrollee" class="form-control required status-select"
                                         data-default="0">
                                         <option value="0"> No </option>
                                         <option value="1"> Yes </option>
@@ -149,7 +149,7 @@
                             <div class="row">
                                 <div class="form-group col-md-3">
                                     <label for="selectMOP">Mode Of Payment(TF)</label>
-                                    <select id="selectMOP" name="selectMOP" class="form-control required">
+                                    <select id="selectMOP" name="selectMOP" class="form-control required status-select">
                                         <option disabled selected value="">Select Mode of Payment</option>
                                         <option value="0">Full Payment</option>
                                         <option value="1">Installment (terms)</option>
@@ -170,7 +170,7 @@
                             <div class="row">
                                 <div class="form-group col-md-4">
                                     <label for="selectStatus">Status</label>
-                                    <select name="is_active" id="selectStatus" class="form-control required"
+                                    <select name="is_active" id="selectStatus" class="form-control required status-select"
                                         data-default="1">
                                         <option value="1">Active</option>
                                         <option value="0">Inactive</option>
