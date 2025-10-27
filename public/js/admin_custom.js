@@ -701,7 +701,17 @@ function fltrSchoolYear(value) {
 $(document).ready(function (e) {
     iniRequireFields();
     iniSelect2();
-
+ // THIS IS THE CORRECT PLACE FOR THE LOGOUT SCRIPT
+    $('#sidebar-logout').on('click', function(e) {
+        
+        // Stop the link from trying to go to /logout (which is a GET request)
+        e.preventDefault(); 
+        
+        // Find and submit the real (hidden) logout form
+        $('#adminlte-logout-form').submit();
+    });
+    // END OF LOGOUT SCRIPT
+    
     // Apply formatting on input change for all inputs with class 'format-money'
     $(".format-money").on("input", function () {
         this.value = formatNumberWithCommas(this.value);

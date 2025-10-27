@@ -157,7 +157,7 @@
 <script> const access = {{ $access }}; </script>
 <script> const grade_levels = @json($grade_levels); </script>
 
-<script src="/js/admin_custom.js?<?= env("JS_VERSION") ?>"></script>
+{{-- <script src="/js/admin_custom.js?<?= env("JS_VERSION") ?>"></script> --}} {{-- orig is no comment --}}
 
 <script src="/js/fees.js?<?= env("JS_VERSION") ?>"></script>
 @stop

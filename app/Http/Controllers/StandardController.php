@@ -13,6 +13,7 @@ class StandardController extends Controller
 {
     public function logout()
     {
+        Auth::logout();
         return redirect('/login');
     }
     public function activate(Request $request)

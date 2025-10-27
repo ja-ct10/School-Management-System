@@ -296,7 +296,8 @@ return [
         ],
         [
             'text' => 'Dashboard',
-            'url'  => '',
+            /* 'url'  => '', */
+            'url'  => '', // <-- Explicitly tell it to go to 'home'
             'icon' => 'fas fa-fw fa-tachometer-alt',
         ],
         [
@@ -329,7 +330,12 @@ return [
             'url'  => 'users',
             'icon' => 'fas fa-users-cog',
         ],
-
+        [
+            'text' => 'Logout',
+            'url'  => 'logout',
+            'icon' => 'fas fa-fw fa-sign-out-alt',
+            'id'   => 'sidebar-logout' // <-- This ID is required
+        ],
     ],
 
     /*
@@ -532,6 +538,28 @@ return [
                 ],
             ],
         ],
+        'CustomCSS' => [
+            'active' => true,
+            'files' => [
+                [
+                    'type' => 'css',
+                    'asset' => true,
+                    'location' => 'css/admin_custom.css',
+                ],
+            ],
+        ],
+
+        'CustomJS' => [
+            'active' => true,
+            'files' => [
+                [
+                    'type' => 'js',
+                    'asset' => true, 
+                    'location' => 'js/admin_custom.js', // Or whatever you named your file
+                ],
+            ],
+        ],
+        
     ],
 
     /*
