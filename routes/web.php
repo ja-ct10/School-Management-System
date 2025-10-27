@@ -67,6 +67,7 @@ Route::middleware(['auth', 'verified', 'check_profile'])->group(function () {
     Route::get('/dashboard/enrollments-monthly', [DashboardsController::class, 'getEnrollmentsBarChart'])->name('dashboard.getEnrollmentsBarChart');
     Route::get('/dashboard/enrollments-new-re-enrollees', [DashboardsController::class, 'getEnrollmentsPieChart'])->name('dashboard.getEnrollmentsPieChart');
     Route::get('/dashboard/payment-status', [DashboardsController::class, 'getPaymentStatus'])->name('dashboard.payment_status');
+    Route::get('/dashboard/grade-level-bar-chart', [DashboardsController::class, 'getGradeLevelBarChart'])->name('dashboard.getGradeLevelBarChart');
 
     foreach (MODULES as $module) {
         Route::get('/' . $module["page_url"], [$module["controller"], 'index']);

@@ -305,12 +305,14 @@ class DashboardsController extends Controller
 
         $paid = 0;
         $unpaid = 0;
+        $totalPayments = 0;
 
         $fees = $feesQuery->with('payments')->get();
 
         foreach ($fees as $fee) {
-            $totalPaid = $fee->payments->sum('amount');
-            if ($totalPaid >= $fee->amount) {
+            $totalPaidForFee = $fee->payments->sum('amount');
+            $totalPayments += $totalPaidForFee;
+            if ($totalPaidForFee >= $fee->amount) {
                 $paid++;
             } else {
                 $unpaid++;
@@ -320,6 +322,32 @@ class DashboardsController extends Controller
         return response()->json([
             'labels' => ['Paid', 'Not Paid'],
             'data' => [$paid, $unpaid],
+            'total_payments' => $totalPayments,
+        ]);
+    }
+
+    public function getGradeLevelBarChart(Request $request)
+    {
+        $schoolYearFilter = $request->get('school_year_id', 'All');
+
+        $enrollmentsQuery = Enrollments::query()
+            ->when($schoolYearFilter !== 'All', fn($q) => $q->where('school_year_id', $schoolYearFilter));
+
+        $gradeLevelCounts = (clone $enrollmentsQuery)
+            ->selectRaw('grade_level, COUNT(*) as total')
+            ->groupBy('grade_level')
+            ->pluck('total', 'grade_level');
+
+        $labels = [];
+        $data = [];
+        foreach ($this->GRADE_LEVELS as $key => $name) {
+            $labels[] = $name;
+            $data[] = $gradeLevelCounts[$key] ?? 0;
+        }
+
+        return response()->json([
+            'labels' => $labels,
+            'data' => $data,
         ]);
     }
 }

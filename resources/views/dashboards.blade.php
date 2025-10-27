@@ -45,95 +45,108 @@
 @stop
 
 @section('content')
-    <div class="content">
-        <div class="container-fluid">
+    <div class="container-fluid">
+        <!-- Info Boxes -->
+        <div class="row">
+            <div class="col-12 col-sm-6 col-md-3">
+                <div class="info-box">
+                    <span class="info-box-icon bg-primary elevation-1"><i class="fas fa-users"></i></span>
+                    <div class="info-box-content">
+                        <span class="info-box-text">Total Parents</span>
+                        <span class="info-box-number" id="totalParents">{{ $total_parents }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-3">
+                <div class="info-box">
+                    <span class="info-box-icon bg-success elevation-1"><i class="fas fa-user-graduate"></i></span>
+                    <div class="info-box-content">
+                        <span class="info-box-text">Total Students</span>
+                        <span class="info-box-number" id="totalStudents">{{ $total_students }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-3">
+                <div class="info-box">
+                    <span class="info-box-icon bg-info elevation-1"><i class="fas fa-user-check"></i></span>
+                    <div class="info-box-content">
+                        <span class="info-box-text">Total Enrolled</span>
+                        <span class="info-box-number" id="totalEnrolled">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-3">
+                <div class="info-box">
+                    <span class="info-box-icon bg-warning elevation-1"><i class="fas fa-money-bill-wave"></i></span>
+                    <div class="info-box-content">
+                        <span class="info-box-text">Total Payments</span>
+                        <span class="info-box-number" id="totalPayments">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-            <!-- Info Boxes -->
-            <div class="row">
-                <div class="col-12 col-sm-6 col-md-3 mb-2">
-                    <div class="info-box">
-                        <span class="info-box-icon bg-info elevation-1"><i class="fas fa-user-tie"></i></span>
-                        <div class="info-box-content">
-                            <span class="info-box-text">Total Parents</span>
-                            <span class="info-box-number" id="totalParents">{{ $total_parents }}</span>
-                        </div>
+        <!-- Charts -->
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card card-primary card-outline">
+                    <div class="card-header">
+                        <h3 class="card-title">Enrollment Per Month</h3>
                     </div>
-                </div>
-                <div class="col-12 col-sm-6 col-md-3 mb-2">
-                    <div class="info-box">
-                        <span class="info-box-icon bg-success elevation-1"><i class="fas fa-user-graduate"></i></span>
-                        <div class="info-box-content">
-                            <span class="info-box-text">Total Students</span>
-                            <span class="info-box-number" id="totalStudents">{{ $total_students }}</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-12 col-sm-6 col-md-3 mb-2">
-                    <div class="info-box">
-                        <span class="info-box-icon bg-warning elevation-1"><i class="fas fa-user-graduate"></i></span>
-                        <div class="info-box-content">
-                            <span class="info-box-text">Total Enrolled</span>
-                            <span class="info-box-number" id="totalEnrolled">0</span>
+                    <div class="card-body">
+                        <div class="chart-responsive">
+                            <canvas id="enrollmentChart" style="height: 300px;"></canvas>
                         </div>
                     </div>
                 </div>
             </div>
-
-            <!-- Charts -->
-            <div class="row mt-4">
-
-                <!-- Enrollment Bar Chart -->
-                <div class="col-12 mb-3">
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">Enrollment Per Month</h3>
-                        </div>
-                        <div class="card-body">
-                            <div class="chart-wrapper" style="height: 400px;">
-                                <canvas id="enrollmentChart"></canvas>
-                            </div>
+            <div class="col-lg-4">
+                <div class="card card-primary card-outline">
+                    <div class="card-header">
+                        <h3 class="card-title">New vs Re-Enrollees</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-responsive">
+                            <canvas id="enrollmentPieChart" style="height: 300px;"></canvas>
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
 
-                <!-- New vs Re-Enrollees Pie Chart -->
-                <div class="col-12 col-md-6 mb-3">
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">New, Re-Enrollees & Not Enrolled</h3>
-                        </div>
-                        <div class="card-body">
-                            <div class="chart-wrapper" style="height: 450px;">
-                                <canvas id="enrollmentPieChart"></canvas>
-                            </div>
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card card-primary card-outline">
+                    <div class="card-header">
+                        <h3 class="card-title">Students per Grade Level</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-responsive">
+                            <canvas id="gradeLevelChart" style="height: 300px;"></canvas>
                         </div>
                     </div>
                 </div>
-
-                <!-- Paid vs Unpaid Pie Chart -->
-                <div class="col-12 col-md-6 mb-3">
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">Paid vs Unpaid Students</h3>
-                        </div>
-                        <div class="card-body">
-                            <div class="chart-wrapper" style="height: 450px;">
-                                <canvas id="paymentPieChart"></canvas>
-                            </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card card-primary card-outline">
+                    <div class="card-header">
+                        <h3 class="card-title">Paid vs Unpaid Students</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-responsive">
+                            <canvas id="paymentPieChart" style="height: 300px;"></canvas>
                         </div>
                     </div>
                 </div>
-
             </div>
         </div>
     </div>
 @stop
 
 @section('js')
-    {{-- Your chart scripts --}}
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
-    
+
     <script>
         // Bar Chart
         let ctxBar = document.getElementById('enrollmentChart').getContext('2d');
@@ -158,46 +171,13 @@
                         align: 'end',
                         color: '#000',
                         font: {
-                            weight: 'bold',
-                            size: 20
-                        }
-                    },
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            font: {
-                                size: 20 // Legend text size
-                            },
-                            padding: 20
-                        }
-                    },
-                    tooltip: {
-                        bodyFont: {
-                            size: 20 // Tooltip text size
-                        },
-                        titleFont: {
-                            size: 25 // Tooltip title size
+                            weight: 'bold'
                         }
                     }
                 },
                 scales: {
-                    x: {
-                        ticks: {
-                            font: {
-                                size: 16, // X-axis labels font size
-                                weight: 'bold'
-                            }
-                        }
-                    },
                     y: {
-                        beginAtZero: true,
-                        ticks: {
-                            font: {
-                                size: 16, // X-axis labels font size
-                                weight: 'bold'
-                            },
-                            precision: 0
-                        }
+                        beginAtZero: true
                     }
                 }
             },
@@ -220,33 +200,19 @@
             },
             options: {
                 responsive: true,
-                maintainAspectRatio: true,
-                aspectRatio: 1,
+                maintainAspectRatio: false,
                 plugins: {
                     datalabels: {
-                        formatter: (value) => value,
-                        color: '#fff',
-                        font: {
-                            weight: 'bold',
-                            size: 40
-                        }
-                    },
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            font: {
-                                size: 20 // Legend text size
-                            },
-                            padding: 20
-                        }
-                    },
-                    tooltip: {
-                        bodyFont: {
-                            size: 20 // Tooltip text size
+                        formatter: (value, ctx) => {
+                            let sum = 0;
+                            let dataArr = ctx.chart.data.datasets[0].data;
+                            dataArr.map(data => {
+                                sum += data;
+                            });
+                            let percentage = (value * 100 / sum).toFixed(2) + "%";
+                            return percentage;
                         },
-                        titleFont: {
-                            size: 25 // Tooltip title size
-                        }
+                        color: '#fff',
                     }
                 }
             },
@@ -272,29 +238,52 @@
                 maintainAspectRatio: false,
                 plugins: {
                     datalabels: {
-                        formatter: (value) => value,
-                        color: '#fff',
-                        font: {
-                            weight: 'bold',
-                            size: 50
-                        }
-                    },
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            font: {
-                                size: 20 // Legend text size
-                            },
-                            padding: 20
-                        }
-                    },
-                    tooltip: {
-                        bodyFont: {
-                            size: 20 // Tooltip text size
+                        formatter: (value, ctx) => {
+                            let sum = 0;
+                            let dataArr = ctx.chart.data.datasets[0].data;
+                            dataArr.map(data => {
+                                sum += data;
+                            });
+                            let percentage = (value * 100 / sum).toFixed(2) + "%";
+                            return percentage;
                         },
-                        titleFont: {
-                            size: 25 // Tooltip title size
+                        color: '#fff',
+                    }
+                }
+            },
+            plugins: [ChartDataLabels]
+        });
+
+        // Grade Level Bar Chart
+        let ctxGradeLevel = document.getElementById('gradeLevelChart').getContext('2d');
+        let gradeLevelChart = new Chart(ctxGradeLevel, {
+            type: 'bar',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Number of Students',
+                    data: [],
+                    backgroundColor: 'rgba(153, 102, 255, 0.6)',
+                    borderColor: 'rgba(153, 102, 255, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    datalabels: {
+                        anchor: 'end',
+                        align: 'end',
+                        color: '#000',
+                        font: {
+                            weight: 'bold'
                         }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
                     }
                 }
             },
@@ -370,6 +359,20 @@
                 success: function(res) {
                     paymentPieChart.data.datasets[0].data = res.data;
                     paymentPieChart.update();
+                    $('#totalPayments').text(res.total_payments);
+                }
+            });
+
+            // --- 4. Bar Chart: Students per Grade Level ---
+            $.ajax({
+                url: "{{ route('dashboard.getGradeLevelBarChart') }}",
+                data: {
+                    school_year_id: schoolYear
+                },
+                success: function(res) {
+                    gradeLevelChart.data.labels = res.labels;
+                    gradeLevelChart.data.datasets[0].data = res.data;
+                    gradeLevelChart.update();
                 }
             });
         }
@@ -379,252 +382,3 @@
         $(document).ready(loadChart);
     </script>
 @stop
-    {{-- <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> 
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script> 
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> 
-
-    <script>
-        // Bar Chart
-        let ctxBar = document.getElementById('enrollmentChart').getContext('2d');
-        let enrollmentChart = new Chart(ctxBar, {
-            type: 'bar',
-            data: {
-                labels: [],
-                datasets: [{
-                    label: 'Number of Enrollments',
-                    data: [],
-                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
-                    borderColor: 'rgba(54, 162, 235, 1)',
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    datalabels: {
-                        anchor: 'end',
-                        align: 'end',
-                        color: '#000',
-                        font: {
-                            weight: 'bold',
-                            size: 20
-                        }
-                    },
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            font: {
-                                size: 20 // Legend text size
-                            },
-                            padding: 20
-                        }
-                    },
-                    tooltip: {
-                        bodyFont: {
-                            size: 20 // Tooltip text size
-                        },
-                        titleFont: {
-                            size: 25 // Tooltip title size
-                        }
-                    }
-                },
-                scales: {
-                    x: {
-                        ticks: {
-                            font: {
-                                size: 16, // X-axis labels font size
-                                weight: 'bold'
-                            }
-                        }
-                    },
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            font: {
-                                size: 16, // X-axis labels font size
-                                weight: 'bold'
-                            },
-                            precision: 0
-                        }
-                    }
-                }
-            },
-            plugins: [ChartDataLabels]
-        });
-
-        // New vs Re-Enrollees Pie Chart
-        let ctxPie = document.getElementById('enrollmentPieChart').getContext('2d');
-        let enrollmentPieChart = new Chart(ctxPie, {
-            type: 'pie',
-            data: {
-                labels: ['New Enrollees', 'Re-Enrollees'],
-                datasets: [{
-                    label: 'Enrollments',
-                    data: [0, 0],
-                    backgroundColor: ['rgba(75, 192, 192, 0.7)', 'rgba(255, 206, 86, 0.7)'],
-                    borderColor: ['rgba(75, 192, 192, 1)', 'rgba(255, 206, 86, 1)'],
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: true,
-                aspectRatio: 1,
-                plugins: {
-                    datalabels: {
-                        formatter: (value) => value,
-                        color: '#fff',
-                        font: {
-                            weight: 'bold',
-                            size: 40
-                        }
-                    },
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            font: {
-                                size: 20 // Legend text size
-                            },
-                            padding: 20
-                        }
-                    },
-                    tooltip: {
-                        bodyFont: {
-                            size: 20 // Tooltip text size
-                        },
-                        titleFont: {
-                            size: 25 // Tooltip title size
-                        }
-                    }
-                }
-            },
-            plugins: [ChartDataLabels]
-        });
-
-        // Paid vs Unpaid Pie Chart
-        let ctxPaymentPie = document.getElementById('paymentPieChart').getContext('2d');
-        let paymentPieChart = new Chart(ctxPaymentPie, {
-            type: 'pie',
-            data: {
-                labels: ['Paid', 'Not Paid'],
-                datasets: [{
-                    label: 'Payments',
-                    data: [0, 0],
-                    backgroundColor: ['rgba(54, 162, 235, 0.7)', 'rgba(255, 99, 132, 0.7)'],
-                    borderColor: ['rgba(54, 162, 235, 1)', 'rgba(255, 99, 132, 1)'],
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    datalabels: {
-                        formatter: (value) => value,
-                        color: '#fff',
-                        font: {
-                            weight: 'bold',
-                            size: 50
-                        }
-                    },
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            font: {
-                                size: 20 // Legend text size
-                            },
-                            padding: 20
-                        }
-                    },
-                    tooltip: {
-                        bodyFont: {
-                            size: 20 // Tooltip text size
-                        },
-                        titleFont: {
-                            size: 25 // Tooltip title size
-                        }
-                    }
-                }
-            },
-            plugins: [ChartDataLabels]
-        });
-
-        function loadChart() {
-            let isNew = $('#filterIsNew').val();
-            let schoolYear = $('#filterSchoolYear').val();
-            let gradeLevel = $('#filterGradeLevel').val();
-
-            // --- 1. Bar Chart: Enrollments per Month ---
-            $.ajax({
-                url: "{{ route('dashboard.getEnrollmentsBarChart') }}",
-                data: {
-                    is_new: isNew,
-                    school_year_id: schoolYear,
-                    grade_level: gradeLevel
-                },
-                success: function(res) {
-                    // Update bar chart
-                    enrollmentChart.data.labels = res.labels;
-                    enrollmentChart.data.datasets[0].data = res.data;
-                    enrollmentChart.update();
-
-                    // Update info boxes
-                    $('#totalStudents').text(res.total_students);
-                    $('#totalParents').text(res.total_parents);
-                    $('#totalEnrolled').text(res.total_enrolled);
-                }
-            });
-
-            // --- 2. Pie Chart: New vs Re-Enrollees vs Not Enrolled ---
-            $.ajax({
-                url: "{{ route('dashboard.getEnrollmentsPieChart') }}",
-                data: {
-                    is_new: isNew,
-                    school_year_id: schoolYear,
-                    grade_level: gradeLevel
-                },
-                success: function(res) {
-                    enrollmentPieChart.data = {
-                        labels: res.labels,
-                        datasets: [{
-                            label: 'Enrollments',
-                            data: res.data,
-                            backgroundColor: [
-                                'rgba(75, 192, 192, 0.7)', // New Enrollees
-                                'rgba(255, 206, 86, 0.7)', // Re-Enrollees
-                                'rgba(255, 99, 132, 0.7)' // Not Enrolled
-                            ],
-                            borderColor: [
-                                'rgba(75, 192, 192, 1)',
-                                'rgba(255, 206, 86, 1)',
-                                'rgba(255, 99, 132, 1)'
-                            ],
-                            borderWidth: 1
-                        }]
-                    };
-                    enrollmentPieChart.update();
-                }
-            });
-
-
-            // --- 3. Pie Chart: Paid vs Not Paid ---
-            $.ajax({
-                url: "{{ route('dashboard.payment_status') }}",
-                data: {
-                    is_new: isNew,
-                    school_year_id: schoolYear,
-                    grade_level: gradeLevel
-                },
-                success: function(res) {
-                    paymentPieChart.data.datasets[0].data = res.data;
-                    paymentPieChart.update();
-                }
-            });
-        }
-
-
-        $('#filterIsNew, #filterSchoolYear, #filterGradeLevel').on('change', loadChart);
-        $(document).ready(loadChart);
-    </script> --}}
-{{-- @stop --}}

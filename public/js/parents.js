@@ -83,13 +83,14 @@ function populateTable(items) {
 /** Start prepareTableRow */
 function prepareTableRow(value) {
     var data_id = value._uuid;
-    var btnView = `<i class="fas fa-eye" title="View Record" aria-hidden="true" onclick="findById('${data_id}', true)"></i>`;
-    var btnEdit = ` / <i class="fas fa-edit" title="Edit Record" aria-hidden="true" onclick="findById('${data_id}', false)"></i>`;
-    var btnDel = ` / <i class="fas fa-trash" title="Remove Record" aria-hidden="true" onclick="deleteConfirmation('${data_id}',deleteById)"></i>`;
+    var btnView = `<a href="javascript:void(0)" class="btn btn-info btn-sm btn-flat" title="View Record" onclick="findById('${data_id}', true)"><i class="fas fa-eye"></i></a>`;
+    var btnEdit = `<a href="javascript:void(0)" class="btn btn-primary btn-sm btn-flat" title="Edit Record" onclick="findById('${data_id}', false)"><i class="fas fa-edit"></i></a>`;
+    var btnDel = `<a href="javascript:void(0)" class="btn btn-danger btn-sm btn-flat" title="Remove Record" onclick="deleteConfirmation('${data_id}',deleteById)"><i class="fas fa-trash"></i></a>`;
     var canActivate = access > 1 ? "" : "disabled";
-    var btnActive = `<button class="btn btn-success ${canActivate}" onclick="activate(0, '${data_id}', '${model}')">Active</button>`;
-    var btnInactive = `<button class="btn btn-warning ${canActivate}" onclick="activate(1, '${data_id}', '${model}')">Inactive</button>`;
-    var btnStatus = value.is_active == 1 ? btnActive : btnInactive;
+    var btnStatus = value.is_active == 1 ?
+        `<a href="javascript:void(0)" class="btn btn-success btn-sm btn-flat ${canActivate}" onclick="activate(0, '${data_id}', '${model}')">Active</a>` :
+        `<a href="javascript:void(0)" class="btn btn-warning btn-sm btn-flat ${canActivate}" onclick="activate(1, '${data_id}', '${model}')">Inactive</a>`;
+
     var btnActions = "N/A";
     switch (access) {
         case 1:
@@ -99,10 +100,10 @@ function prepareTableRow(value) {
             btnActions = btnView;
             break;
         case 3:
-            btnActions = btnView + btnEdit;
+            btnActions = `${btnView} ${btnEdit}`;
             break;
         case 4:
-            btnActions = btnView + btnEdit + btnDel;
+            btnActions = `${btnView} ${btnEdit} ${btnDel}`;
             break;
     }
     return [
@@ -169,7 +170,7 @@ function findById(id, isReadOnly = false) {
                             // console.log(name + "is not declared");
                         }
                     });
-                $("#modal-new .modal-title").html(modalTitle.edit);
+                $("#modal-new .modal-title").html(isReadOnly ? modalTitle.view : modalTitle.edit);
                 $("#modal-new").modal("show");
             }
         },
@@ -216,14 +217,13 @@ function deleteById(id) {
 
 modalBtnNew.click(function (e) {
     readOnly("formNew", false);
-    $("#formNew")
-        .find("[name]")
-        .map(function () {
-            let defaultVal = $(this).data("default")
-                ? $(this).data("default")
-                : "";
-            $(this).val(defaultVal);
-        });
+    $("#formNew").trigger("reset");
+    $("#formNew").find("[name]").map(function () {
+        let defaultVal = $(this).data("default")
+            ? $(this).data("default")
+            : "";
+        $(this).val(defaultVal);
+    });
     $("#modal-new .modal-title").html(modalTitle.create);
     $("#modal-new").modal("show");
 });
