@@ -20,13 +20,14 @@ class UserSeeder extends Seeder
         $items = [
             [
                 'id' => 1,
-                'token' => Str::uuid(),
+                'uuid' => Str::uuid(),
                 'name' => 'joms',
                 'username' => 'joms',
                 'first_name' => "Jomar",
                 'last_name' => "Transfiguracion",
                 'email' => 'jptrans.dev70@gmail.com',
                 'password' => $defaultPsw,
+                'Profile' => 0, // Admin
                 'is_active' => 1,
                 'created_by' => 1,
                 'updated_by' => 1,
