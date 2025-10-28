@@ -228,3 +228,58 @@ body .main-sidebar[class*="sidebar-dark-"] {
     font-size: 1.25rem;
     font-weight: 600;
 }
+
+/* Lively Design Enhancements */
+
+.card-header {
+    background: linear-gradient(to right, #007bff, #0056b3);
+    color: #fff;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.card-title {
+    color: #fff !important;
+}
+
+#tblMain thead th {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    font-weight: 600;
+}
+
+#tblMain tbody tr {
+    transition: background-color 0.3s, transform 0.3s;
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+#tblMain tbody tr:hover {
+    background-color: #e9ecef;
+    transform: scale(1.01);
+}
+
+#tblMain td,
+#tblMain th {
+    padding: 1rem;
+    vertical-align: middle;
+}
+
+.btn {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

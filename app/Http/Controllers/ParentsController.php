@@ -79,7 +79,7 @@ class ParentsController extends Controller
             ->select([
                 $this->mainTbl . '.uuid AS _uuid',
                 DB::raw("CONCAT(users.last_name, ', ', users.first_name) as name"),
-                DB::raw('CONCAT( users.tel_no, " | ", users.CP_no ) AS contacts'),
+                DB::raw('CONCAT_WS(" | ", users.tel_no, users.cp_no) AS contacts'),
                 'users.email',
                 'users.is_active',
             ])

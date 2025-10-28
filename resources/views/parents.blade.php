@@ -2,9 +2,7 @@
 
 @section('title', $title)
 
-@section('content_header')
-    <h1 class="m-0 text-dark">{{ $title }}</h1>
-@stop
+
 
 @section('content')
 <section class="content">
