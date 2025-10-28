@@ -147,6 +147,7 @@ function updateTableRow(id = null, value) {
 
 /** Start Find by ID */
 function findById(uuid, isReadOnly = false, duplicate = false) {
+    resetForm();
     $("#id").val(uuid);
     readOnly("formNew", isReadOnly);
     showLoading();
@@ -185,9 +186,29 @@ function findById(uuid, isReadOnly = false, duplicate = false) {
                     response.enrollment_fees,
                     duplicate
                 );
+
+                // Populate existing documents
+                $("#existing-documents").empty();
+                if (response.documents && response.documents.length > 0) {
+                    let documentsHtml = '<div class="col-12"><h6>Existing Documents:</h6></div>';
+                    response.documents.forEach(doc => {
+                        let deleteButton = isReadOnly ? '' : `<button type="button" class="btn btn-danger btn-sm" onclick="deleteDocument(${doc.id})">Delete</button>`;
+                        documentsHtml += `
+                            <div class="col-md-6 document-container" data-id="${doc.id}">
+                                <p>
+                                    <strong>${doc.document_type.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}:</strong>
+                                    <a href="/storage/${doc.file_path}" target="_blank">View Document</a>
+                                    ${deleteButton}
+                                </p>
+                            </div>
+                        `;
+                    });
+                    $("#existing-documents").html(documentsHtml);
+                }
             }
 
             let title = duplicate ? modalTitle.create : modalTitle.edit;
+            if(isReadOnly) title = modalTitle.view;
             $("#modal-new .modal-title").html(title);
             $("#modal-new").modal("show");
         },
@@ -254,25 +275,20 @@ function deleteById(id) {
 }
 /** End Delete by ID */
 
+function resetForm() {
+    $('#formNew')[0].reset();
+    $("#formNew").find('select').trigger('change');
+    $("#existing-documents").empty();
+    $(".upload-status").empty();
+    $('#upload-errors').hide();
+    total_amount = 0;
+    initial_payment = 0;
+}
+
 modalBtnNew.click(function (e) {
     readOnly("formNew", false);
     getFees = true;
-    $("#formNew")
-        .find("[name]")
-        .map(function () {
-            let isSelect2 =
-                $(this).hasClass("select2-single") ||
-                $(this).hasClass("select2-multiple");
-            let defaultVal =
-                $(this).data("default") || $(this).data("default") === 0
-                    ? $(this).data("default")
-                    : "";
-            $(this).val(defaultVal);
-
-            if (isSelect2) {
-                $(this).val([]).trigger("change");
-            }
-        });
+    resetForm();
     $("#modal-new .modal-title").html(modalTitle.create);
     $("#modal-new").modal("show");
 });
@@ -293,9 +309,6 @@ $("#formNew").submit(function (e) {
                         $("#formNew").find('input[name="id"]').val(),
                         response.data.item
                     );
-                    $("#new-enrollee").empty();
-                    $("#calculations").empty();
-                    $("#fees").empty();
                     $("#modal-new").modal("hide");
                 } else if (response.remarks == "warning") {
                     var inputErr = response.data.inputErr;
@@ -555,26 +568,26 @@ function loadCalculations(mop, tuition_fee = {}) {
 
     if (mop == 0) {
         output = `<div class="form-group col-md-2">`;
-        output += `    <label for="selectPreviousSchool">Total Amount <span class="text-danger">*</span></label>`;
+        output += `    <label>Total Amount <span class="text-danger">*</span></label>`;
         output += `    <input type="text" value="${
             total_amount + initial_payment
         }" readonly class="form-control" name="total_amount" id="total_amount">`;
         output += `</div>`;
     } else if (mop == 1) {
         output = `<div class="form-group col-md-2">`;
-        output += `    <label for="selectPreviousSchool">Total Amount <span class="text-danger">*</span></label>`;
+        output += `    <label>Total Amount <span class="text-danger">*</span></label>`;
         output += `    <input type="text" readonly value="${total_amount}" class="form-control" name="total_amount" id="total_amount">`;
         output += `</div>`;
         output += `<div class="form-group col-md-2">`;
-        output += `    <label for="selectAdmittedTo">Downpayment <span class="text-danger">*</span></label>`;
+        output += `    <label for="downpayment">Downpayment <span class="text-danger">*</span></label>`;
         output += `    <input type="text" class="form-control required" value="${downpayment}" name="downpayment" id="downpayment">`;
         output += `</div>`;
         output += `<div class="form-group col-md-2">`;
-        output += `    <label for="selectAdmittedTo">No. of Months <span class="text-danger">*</span></label>`;
+        output += `    <label for="no_of_months">No. of Months <span class="text-danger">*</span></label>`;
         output += `    <input type="number" value="${noOfMonths}" class="form-control required" name="no_of_months" id="no_of_months">`;
         output += `</div>`;
         output += `<div class="form-group col-md-2">`;
-        output += `    <label for="selectAdmittedTo">Monthly Amount <span class="text-danger">*</span></label>`;
+        output += `    <label for="monthly_amount">Monthly Amount <span class="text-danger">*</span></label>`;
         output += `    <input type="text" class="form-control" value="${monthlyAmount}" name="monthly_amount" id="monthly_amount">`;
         output += `</div>`;
     }
@@ -598,15 +611,88 @@ function loadCalculations(mop, tuition_fee = {}) {
     });
 }
 
+function initFileInputs() {
+    bsCustomFileInput.init();
+
+    $(".custom-file-input").on("change", function () {
+        let fileInput = $(this);
+        let statusDiv = fileInput.closest(
+            '.form-group'
+        ).find('.upload-status');
+        let hiddenInput = fileInput.closest(
+            '.form-group'
+        ).find('input[type="hidden"]');
+        let file = fileInput[0].files[0];
+        let formData = new FormData();
+        formData.append('document', file);
+        formData.append('enrollment_id', $("#id").val());
+
+        console.log('Uploading file:', file.name);
+        statusDiv.html('<i class="fas fa-spinner fa-spin"></i> Uploading...');
+
+        $.ajax({
+            url: '/enrollments/document/upload',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (response) {
+                console.log('Upload success:', response);
+                if (response.success) {
+                    statusDiv.html('<span class="text-success"><i class="fas fa-check-circle"></i> Upload successful</span>');
+                    hiddenInput.val(response.file_path);
+                } else {
+                    statusDiv.html('<span class="text-danger"><i class="fas fa-times-circle"></i> Upload failed: ' + response.message + '</span>');
+                    $("#upload-errors").text(response.message).show();
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('Upload error:', xhr, status, error);
+                let errorMessage = "Upload failed. Please try again.";
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    errorMessage = xhr.responseJSON.message;
+                }
+                statusDiv.html(`<span class="text-danger"><i class="fas fa-times-circle"></i> ${errorMessage}</span>`);
+                $("#upload-errors").text(errorMessage).show();
+            }
+        });
+    });
+}
+
+function deleteDocument(id) {
+    deleteConfirmation(id, function(id) {
+        $.ajax({
+            type: "DELETE",
+            url: `/enrollments/document/${id}`,
+            success: function (response) {
+                showToast(response.remarks, response.message);
+                if (response.success) {
+                    $(`.document-container[data-id="${id}"]`).remove();
+                }
+            },
+            error: function (xhr, status, error) {
+                console.log(xhr);
+                return showToast("error", "Internal Error!");
+            },
+        });
+    });
+}
+
 $(document).ready(function (e) {
+    let lastFocusedElement;
+
     populateMainTable(true, false);
+    initFileInputs();
+
+    $('#modal-new').on('shown.bs.modal', function() {
+        lastFocusedElement = document.activeElement;
+    });
 
     $("#modal-new").on("hidden.bs.modal", function () {
-        $("#id").val("");
-        $("#calculations").empty();
-        $("#fees").empty();
-        total_amount = 0;
-        initial_payment = 0;
+        resetForm();
+        if (lastFocusedElement) {
+            lastFocusedElement.focus();
+        }
     });
 
     $("#selectNewEnrollee").change(function (e) {
@@ -641,6 +727,12 @@ $(document).ready(function (e) {
         initial_payment = 0;
         //populateTuitionFees($(this).val());
         populateTuitionFeesSection($(this).val());
+
+        if ($(this).val() === '1') { // Assuming '1' is the value for Grade 1
+            $("#kinder_completion_container").show();
+        } else {
+            $("#kinder_completion_container").hide();
+        }
     });
 
     $("#selectMOP").change(function (e) {

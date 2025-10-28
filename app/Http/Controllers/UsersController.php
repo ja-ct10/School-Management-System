@@ -72,7 +72,7 @@ class UsersController extends Controller
         if (count($this->DATA["data"]["items"]) > 0) {
             $this->DATA["remarks"] = "success";
             $this->DATA["message"] = "Data found successfully!";
-            // $this->DATA["data"]["tbl"] = array_search($this->mainTbl, $this->tbls);
+            $this->DATA["data"]["tbl"] = array_search($this->mainModel, $this->MODELS);
         }
 
         return response()->json($this->DATA);

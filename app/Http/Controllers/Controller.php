@@ -22,7 +22,8 @@ class Controller extends BaseController
         "e947ac3a-a931-4909-ae85-72cc7d0fb580" => "App\\Models\\Parents",
         "dd0a2c39-9939-4ad7-8c96-297b1e7ed5f2" => "App\\Models\\Students",
         "548b4241-d322-48a5-8262-ac5d6e665bc2" => "App\\Models\\Enrollments",
-        // "d4c2496f-4ef9-4dad-aa93-4ca01aca2913" => "",
+        "a1b2c3d4-e5f6-7890-1234-567890abcdef" => "App\\Models\\Fees",
+        "f0e1d2c3-b4a5-6789-0123-456789abcdef" => "App\\Models\\NewUser",
         // "78309fc7-bd15-4960-9d29-bb9abaa0bf5a" => "",
     ];
 

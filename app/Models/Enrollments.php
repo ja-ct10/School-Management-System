@@ -68,4 +68,9 @@ class Enrollments extends Model
     {
         return $this->hasMany(EnrollmentFees::class, 'enrollment_id');
     }
+
+    public function documents()
+    {
+        return $this->hasMany(Document::class, 'enrollment_id');
+    }
 }

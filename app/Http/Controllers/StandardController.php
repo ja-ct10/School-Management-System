@@ -29,8 +29,16 @@ class StandardController extends Controller
             if ($modelInfo) {
                 $modelInfo->is_active = $request->is_active;
                 $modelInfo->save();
-                if ($modelInfo->has("user")) {
-                    $userInfo = User::find($modelInfo->user->id);
+
+                $user = null;
+                if (method_exists($modelInfo, 'user')) {
+                    $user = $modelInfo->user;
+                } elseif (method_exists($modelInfo, 'parent')) {
+                    $user = $modelInfo->parent;
+                }
+
+                if ($user) {
+                    $userInfo = User::find($user->id);
                     if ($userInfo) {
                         $userInfo->is_active = $request->is_active;
                         $userInfo->save();
@@ -44,7 +52,7 @@ class StandardController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             $this->DATA["remarks"] = "error";
-            $this->DATA["message"] = print_r($e);
+            $this->DATA["message"] = $e->getMessage();
         }
 
         return response()->json($this->DATA);
@@ -55,8 +63,8 @@ class StandardController extends Controller
         if ($request->has("lists")) {
             $controllerPath = "App\Http\Controllers";
             $lists = [
-                "parent_infos"         => $controllerPath . "\ParentsController",
-                "users"             => $controllerPath . "\UsersController",
+                "parent_infos"         => $controllerPath . "\\ParentsController",
+                "users"             => $controllerPath . "\\UsersController",
                 // others to follow
             ];
             foreach ($request->lists as $list) {

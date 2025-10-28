@@ -119,7 +119,7 @@ class StudentsController extends Controller
             $this->DATA["remarks"] = "success";
             $this->DATA["message"] = "Data found successfully!";
             $this->DATA["data"]["items"] = $items;
-            $this->DATA["data"]["model"] = array_search($this->mainModel, $this->MODELS);
+            $this->DATA["data"]["tbl"] = array_search($this->mainModel, $this->MODELS);
         }
 
         return response()->json($this->DATA);

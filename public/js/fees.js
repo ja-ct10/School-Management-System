@@ -26,10 +26,7 @@ function populateMainTable(ini = false, showMessage = false) {
             }
             var items = response.data.items;
             if (items && items.length > 0) {
-                if (ini) {
-                    // script for initial load only
-                    model = response.data.model;
-                }
+                model = response.data.model;
                 return populateTable(items);
             }
             return populateTable(false);

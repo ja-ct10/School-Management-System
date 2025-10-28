@@ -24,10 +24,7 @@ function populateMainTable(ini = false, showMessage = false) {
             }
             var items = response.data.items;
             if (items.length > 0) {
-                if (ini) {
-                    // script for initial load only
-                    tbl = response.data.tbl;
-                }
+                tbl = response.data.tbl;
                 return populateTable(items);
             }
             return populateTable(false);

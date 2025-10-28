@@ -32,6 +32,14 @@ class Parents extends Model
     }
 
     /**
+     * The parent belongs to a user account (alias for user)
+     */
+    public function parent()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
      * Students linked to this parent
      */
     public function students()

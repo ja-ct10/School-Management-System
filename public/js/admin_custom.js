@@ -6,7 +6,7 @@ $.ajaxSetup({
 });
 /** End of Ajax Setup Config */
 
-const MONTHS = [
+var MONTHS = [
     "January",
     "February",
     "March",
@@ -20,7 +20,7 @@ const MONTHS = [
     "November",
     "December",
 ];
-const MONTHS_SHORT = [
+var MONTHS_SHORT = [
     "Jan",
     "Feb",
     "Mar",
@@ -35,13 +35,13 @@ const MONTHS_SHORT = [
     "Dec",
 ];
 
-const PUNCH_TYPE = ["", "Time In", "Break Start", "Break End", "Time Out"];
+var PUNCH_TYPE = ["", "Time In", "Break Start", "Break End", "Time Out"];
 
-const WEEKS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+var WEEKS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-const spanRequired = `<span class="text-danger">*</span>`;
+var spanRequired = `<span class="text-danger">*</span>`;
 
-const NO_TIME_IN = "--:--";
+var NO_TIME_IN = "--:--";
 
 var local_data = {}; // stored like cache any values
 

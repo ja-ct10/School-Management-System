@@ -71,6 +71,7 @@
                     <!-- form start -->
                     <form id="formNew" class="modern-form">
                         <div class="modal-body">
+                            <div id="upload-errors" class="alert alert-danger" style="display: none;"></div>
                             <div class="row">
                                 <div class="form-group col-md-4">
                                     <label for="selectStudent">Student</label>
@@ -123,16 +124,16 @@
                             {{-- <h3>Fees</h3> --}}
                             <div class="row container">
                                 <div class="form-group col-md-3">
-                                    <label for="">Fees</label>
+                                    <label>Fees</label>
                                 </div>
                                 <div class="form-group col-md-3">
-                                    <label for="">Amount <span class="text-danger">*</span></label>
+                                    <label>Amount <span class="text-danger">*</span></label>
                                 </div>
                                 <div class="form-group col-md-3">
-                                    <label for="">Due Date <span class="text-danger">*</span></label>
+                                    <label>Due Date <span class="text-danger">*</span></label>
                                 </div>
                                 <div class="form-group col-md-1">
-                                    <label for="">Include</label>
+                                    <label>Include</label>
                                 </div>
                             </div>
                             <div class="row container" id="fees">
@@ -160,7 +161,7 @@
                             </div>
                             <div class="row" hidden>
                                 <div class="form-group col-md-4">
-                                    <label for="">Initial Payment</label>
+                                    <label>Initial Payment</label>
                                     <input type="text" class="form-control" value="0" readonly
                                         name="initial_payment" id="initial_payment">
                                     <input type="hidden" class="form-control" value="0" name="final_total"
@@ -179,9 +180,57 @@
                             </div>
                             <div class="row">
                                 <div class="form-group col-md-4">
-                                    <label for="">Notes</label>
+                                    <label for="notes">Notes</label>
                                     <textarea class="form-control" rows="3" name="notes" id="notes"></textarea>
                                 </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <h5>Documents</h5>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="form-group col-md-6">
+                                    <label for="psa_birth_certificate">Learner's PSA Birth Certificate</label>
+                                    <div class="custom-file">
+                                        <input type="file" class="custom-file-input" id="psa_birth_certificate" name="psa_birth_certificate">
+                                        <label class="custom-file-label" for="psa_birth_certificate">Choose file</label>
+                                    </div>
+                                    <div class="upload-status"></div>
+                                    <input type="hidden" name="psa_birth_certificate_path">
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label for="form_138">Report Card / Form 138</label>
+                                    <div class="custom-file">
+                                        <input type="file" class="custom-file-input" id="form_138" name="form_138">
+                                        <label class="custom-file-label" for="form_138">Choose file</label>
+                                    </div>
+                                    <div class="upload-status"></div>
+                                    <input type="hidden" name="form_138_path">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="form-group col-md-6">
+                                    <label for="good_moral_certificate">Certificate of Good Moral Character</label>
+                                    <div class="custom-file">
+                                        <input type="file" class="custom-file-input" id="good_moral_certificate" name="good_moral_certificate">
+                                        <label class="custom-file-label" for="good_moral_certificate">Choose file</label>
+                                    </div>
+                                    <div class="upload-status"></div>
+                                    <input type="hidden" name="good_moral_certificate_path">
+                                </div>
+                                <div class="form-group col-md-6" id="kinder_completion_container" style="display: none;">
+                                    <label for="kinder_completion_certificate">Kindergarten Certificate of Completion</label>
+                                    <div class="custom-file">
+                                        <input type="file" class="custom-file-input" id="kinder_completion_certificate" name="kinder_completion_certificate">
+                                        <label class="custom-file-label" for="kinder_completion_certificate">Choose file</label>
+                                    </div>
+                                    <div class="upload-status"></div>
+                                    <input type="hidden" name="kinder_completion_certificate_path">
+                                </div>
+                            </div>
+                            <div id="existing-documents" class="row">
+                                <!-- Existing documents will be loaded here via JavaScript -->
                             </div>
                             <div class="modal-footer justify-content-between">
                                 <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
@@ -208,6 +257,7 @@
         const grade_levels = @json($grade_levels);
     </script>
 
+    <script src="/vendor/bs-custom-file-input/bs-custom-file-input.min.js"></script>
     <script src="/js/admin_custom.js?<?= env('JS_VERSION') ?>"></script>
 
     <script src="/js/enrollments.js?<?= env('JS_VERSION') ?>"></script>

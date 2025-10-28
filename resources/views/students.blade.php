@@ -100,8 +100,7 @@
                                 </div>
                                 <div class="form-group col-md-6">
                                     <label for="inputFirstName">First Name</label>
-                                    <input type="text" class="form-control required" name="first_name"
-                                        id="inputFirstName" placeholder="Enter First Name">
+                                    <input type="text" class="form-control required" name="first_name" id="inputFirstName" placeholder="Enter First Name">
                                 </div>
                                 <div class="form-group col-md-6">
                                     <label for="inputMiddleName">Middle Name</label>
@@ -115,8 +114,7 @@
                                 </div>
                                 <div class="form-group col-md-6">
                                     <label for="inputBirthDate">Birth Date</label>
-                                    <input type="date" class="form-control required" name="date_of_birth"
-                                        id="inputBirthDate">
+                                    <input type="date" class="form-control required" name="date_of_birth" id="inputBirthDate">
                                 </div>
                                 <div class="form-group col-md-4">
                                     <label for="selectGender">Gender</label>
@@ -139,13 +137,11 @@
                                 </div>
                                 <div class="form-group col-md-4">
                                     <label for="inputNationality">Nationality</label>
-                                    <input type="text" class="form-control required" name="nationality"
-                                        id="inputNationality" placeholder="Enter Nationality" data-default="Filipino">
+                                    <input type="text" class="form-control required" name="nationality" id="inputNationality" placeholder="Enter Nationality" data-default="Filipino">
                                 </div>
                                 <div class="form-group col-md-4">
                                     <label for="inputReligion">Religion</label>
-                                    <input type="text" class="form-control required" name="religion"
-                                        id="inputReligion" placeholder="Enter Occupation">
+                                    <input type="text" class="form-control required" name="religion" id="inputReligion" placeholder="Enter Occupation">
                                 </div>
                                 <div class="form-group col-md-4">
                                     <label for="selectStatus">Status</label>

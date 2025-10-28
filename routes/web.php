@@ -98,6 +98,8 @@ Route::middleware(['auth', 'verified', 'check_profile'])->group(function () {
 
     Route::group(['prefix' => 'enrollments'], function () {
         Route::get('/{uuid}', [EnrollmentsController::class, 'loadDetailedItem']);
+        Route::post('/document/upload', [EnrollmentsController::class, 'uploadDocument'])->name('enrollments.document.upload');
+        Route::delete('/document/{id}', [EnrollmentsController::class, 'deleteDocument'])->name('enrollments.document.delete');
     });
 
     Route::group(['prefix' => 'students'], function () {
