@@ -2,19 +2,31 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Collection;
 use App\Models\Enrollments;
 use App\Models\Parents;
-
-use Carbon\Carbon;
+use App\Models\User;
 
 class DashboardsController extends Controller
 {
+    private function applyFilters($query, $isNewFilter, $schoolYearFilter, $gradeLevelFilter)
+    {
+        return $query
+            ->when($isNewFilter !== 'All', fn($q) => $q->where('is_new', $isNewFilter))
+            ->when($schoolYearFilter !== 'All', fn($q) => $q->where('school_year_id', $schoolYearFilter))
+            ->when($gradeLevelFilter !== 'All', fn($q) => $q->where('grade_level', $gradeLevelFilter));
+    }
+
+    private function buildMonthlyLabelsAndData($enrollments)
+    {
+        $labels = [];
+        $data = [];
+        foreach ($enrollments as $monthNum => $total) {
+            $labels[] = $this->MONTHS[$monthNum];
+            $data[] = $total;
+        }
+        return [$labels, $data];
+    }
     public function index(Request $request)
     {
         $total_parents = User::where([["profile", 1], ["is_deleted", 0]])->count();
@@ -30,27 +42,7 @@ class DashboardsController extends Controller
             ->orderBy('month')
             ->pluck('total', 'month');
 
-        $months = [
-            1 => 'January',
-            2 => 'February',
-            3 => 'March',
-            4 => 'April',
-            5 => 'May',
-            6 => 'June',
-            7 => 'July',
-            8 => 'August',
-            9 => 'September',
-            10 => 'October',
-            11 => 'November',
-            12 => 'December'
-        ];
-
-        $labels = [];
-        $data = [];
-        foreach ($enrollments as $monthNum => $total) {
-            $labels[] = $months[$monthNum];
-            $data[] = $total;
-        }
+        [$labels, $data] = $this->buildMonthlyLabelsAndData($enrollments);
 
         $schoolYears = \App\Models\SchoolYears::orderBy('name')->get();
 
@@ -94,27 +86,7 @@ class DashboardsController extends Controller
             ->orderBy('month')
             ->pluck('total', 'month');
 
-        $months = [
-            1 => 'January',
-            2 => 'February',
-            3 => 'March',
-            4 => 'April',
-            5 => 'May',
-            6 => 'June',
-            7 => 'July',
-            8 => 'August',
-            9 => 'September',
-            10 => 'October',
-            11 => 'November',
-            12 => 'December'
-        ];
-
-        $labels = [];
-        $data = [];
-        foreach ($enrollments as $monthNum => $total) {
-            $labels[] = $months[$monthNum];
-            $data[] = $total;
-        }
+        [$labels, $data] = $this->buildMonthlyLabelsAndData($enrollments);
 
         // Total students
         $total_students = User::where('profile', 2)->where('is_deleted', 0)->count();
@@ -184,27 +156,7 @@ class DashboardsController extends Controller
             ->orderBy('month')
             ->pluck('total', 'month');
 
-        $months = [
-            1 => 'January',
-            2 => 'February',
-            3 => 'March',
-            4 => 'April',
-            5 => 'May',
-            6 => 'June',
-            7 => 'July',
-            8 => 'August',
-            9 => 'September',
-            10 => 'October',
-            11 => 'November',
-            12 => 'December'
-        ];
-
-        $labels = [];
-        $data = [];
-        foreach ($enrollments as $monthNum => $total) {
-            $labels[] = $months[$monthNum];
-            $data[] = $total;
-        }
+        [$labels, $data] = $this->buildMonthlyLabelsAndData($enrollments);
 
         // Total students (with filters)
         $total_students = User::query()
@@ -310,9 +262,10 @@ class DashboardsController extends Controller
         $fees = $feesQuery->with('payments')->get();
 
         foreach ($fees as $fee) {
-            $totalPaidForFee = $fee->payments->sum('amount');
-            $totalPayments += $totalPaidForFee;
-            if ($totalPaidForFee >= $fee->amount) {
+            $totalPaid = $fee->payments->sum('amount');
+            $totalPayments += $totalPaid;
+
+            if ($totalPaid >= $fee->amount) {
                 $paid++;
             } else {
                 $unpaid++;
