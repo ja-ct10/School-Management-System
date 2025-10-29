@@ -291,7 +291,8 @@ class EnrollmentsController extends Controller
     public function uploadDocument(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'document' => 'required|max:2048',
+            'document' => 'required|file|max:5120|mimes:pdf,jpg,jpeg,png',
+            'document_type' => 'required|string',
             'enrollment_id' => 'nullable|string',
         ]);
 
@@ -304,12 +305,32 @@ class EnrollmentsController extends Controller
         }
 
         $file = $request->file('document');
-        $enrollmentId = $request->input('enrollment_id', 'temp');
+        $documentType = $request->input('document_type');
+        $enrollmentId = $request->input('enrollment_id');
+
+        if ($enrollmentId) {
+            $enrollment = Enrollments::where('uuid', $enrollmentId)->first();
+            if (!$enrollment) {
+                return response()->json(['success' => false, 'message' => 'Enrollment not found.'], 404);
+            }
+            $enrollmentId = $enrollment->id;
+        } else {
+            $enrollmentId = 'temp';
+        }
+
         $filePath = $file->store('documents/' . $enrollmentId, 'public');
+        $fileSize = $file->getSize();
+
+        $document = Document::create([
+            'enrollment_id' => $enrollmentId === 'temp' ? null : $enrollmentId,
+            'document_type' => $documentType,
+            'file_path' => $filePath,
+            'file_size' => $fileSize,
+        ]);
 
         return response()->json([
             'success' => true,
-            'file_path' => $filePath,
+            'document' => $document,
             'message' => 'Document uploaded successfully.'
         ]);
     }

@@ -13,6 +13,7 @@ class Document extends Model
         'enrollment_id',
         'document_type',
         'file_path',
+        'file_size',
     ];
 
     public function enrollment()

@@ -1,0 +1,174 @@
+/* Document Upload Section Styles */
+.document-upload-section .card {
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.document-upload-section .card:hover {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    transform: translateY(-2px);
+}
+
+.document-upload-section .card-header {
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    color: white;
+    border-radius: 12px 12px 0 0 !important;
+    padding: 1rem 1.5rem;
+}
+
+.document-upload-section .card-body {
+    padding: 1.5rem;
+}
+
+.document-upload-section .form-control {
+    border-radius: 8px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.document-upload-section .form-control:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.document-upload-section .btn-primary {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    border: none;
+    border-radius: 8px;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.document-upload-section .btn-primary:hover {
+    background: linear-gradient(135deg, #218838 0%, #1aa085 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+}
+
+/* Uploaded Documents Cards */
+#uploaded-documents .card {
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    margin-bottom: 1rem;
+}
+
+#uploaded-documents .card:hover {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    transform: translateY(-2px);
+}
+
+#uploaded-documents .card-header {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    color: white;
+    border-radius: 12px 12px 0 0 !important;
+    padding: 0.75rem 1rem;
+}
+
+#uploaded-documents .card-body {
+    padding: 1rem;
+}
+
+#uploaded-documents .badge-success {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    border-radius: 20px;
+    padding: 0.25rem 0.75rem;
+}
+
+#uploaded-documents .btn-outline-primary {
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+#uploaded-documents .btn-outline-primary:hover {
+    background-color: #007bff;
+    border-color: #007bff;
+    transform: translateY(-1px);
+}
+
+#uploaded-documents .btn-outline-danger {
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+#uploaded-documents .btn-outline-danger:hover {
+    background-color: #dc3545;
+    border-color: #dc3545;
+    transform: translateY(-1px);
+}
+
+/* Upload Status Messages */
+#upload_status {
+    font-weight: 500;
+    padding: 0.5rem;
+    border-radius: 6px;
+    margin-top: 0.5rem;
+}
+
+#upload_errors {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+    border-radius: 6px;
+    padding: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .document-upload-section .card-body {
+        padding: 1rem;
+    }
+
+    #uploaded-documents .col-md-6 {
+        margin-bottom: 1rem;
+    }
+
+    .document-upload-section .form-group {
+        margin-bottom: 1rem;
+    }
+}
+
+/* Animation for new documents */
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.document-card {
+    animation: slideInUp 0.5s ease-out;
+}
+
+/* Icon enhancements */
+.fas.fa-file-upload,
+.fas.fa-plus-circle,
+.fas.fa-list,
+.fas.fa-file,
+.fas.fa-upload,
+.fas.fa-eye,
+.fas.fa-trash,
+.fas.fa-file-pdf,
+.fas.fa-file-image {
+    margin-right: 0.5rem;
+}
+
+/* File type specific colors */
+.fa-file-pdf {
+    color: #dc3545;
+}
+
+.fa-file-image {
+    color: #28a745;
+}
+
+.fa-file {
+    color: #6c757d;
+}
