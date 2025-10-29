@@ -87,7 +87,7 @@
                             <div class="step" data-target="#step-student-details">
                                 <button type="button" class="step-trigger" role="tab">
                                     <span class="bs-stepper-circle"><i class="fas fa-user-graduate"></i></span>
-                                    <span class="bs-stepper-label">Student Details</span>
+                                    <span class="bs-stepper-label">Student Details1</span>
                                 </button>
                             </div>
                             <div class="line"></div>
@@ -223,16 +223,20 @@
                                             <div class="card-header"><h6 class="card-title text-bold mb-0"><i class="fas fa-cloud-upload-alt"></i> Upload New Document</h6></div>
                                             <div class="card-body">
                                                 <div class="row d-flex align-items-end">
-                                                    <div class="form-group col-md-5 text-center">
-                                                        <label for="document_type"><i class="fas fa-list"></i> Choose Document Type</label>
-                                                        <select id="document_type" class="form-control">
-                                                            <option value="">Select Document Type</option>
-                                                            <option value="psa_birth_certificate">Learner's PSA Birth Certificate</option>
-                                                            <option value="form_138">Report Card / Form 138</option>
-                                                            <option value="good_moral_certificate">Certificate of Good Moral Character</option>
-                                                            <option value="kinder_completion_certificate">Kindergarten Certificate of Completion</option>
-                                                        </select>
-                                                    </div>
+                                                    <div class="form-group col-md-5">
+                                                    <label for="document_type" class="form-label d-block mb-2 text-start">
+                                                        <i class="fas fa-list me-2"></i> Choose Document Type
+                                                    </label>
+                                                    <select id="document_type" class="form-control">
+                                                        <option value="">Select Document Type</option>
+                                                        <option value="psa_birth_certificate">Learner's PSA Birth Certificate</option>
+                                                        <option value="form_138">Report Card / Form 138</option>
+                                                        <option value="good_moral_certificate">Certificate of Good Moral Character</option>
+                                                        <option value="kinder_completion_certificate">Kindergarten Certificate of Completion</option>
+                                                        {{-- <option value="others">Others</option> --}}
+                                                    </select>
+                                                </div>
+
                                                     <div class="form-group col-md-5 text-center">
                                                         <label for="document_file">Select File</label>
                                                         <div class="custom-file">
