@@ -1,0 +1,69 @@
+/* Custom styles for a cleaner, more modern look in the enrollment form */
+
+/* Stepper styles */
+.bs-stepper-header .step-trigger {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.bs-stepper-circle {
+    width: 40px;
+    height: 40px;
+    font-size: 1.2rem;
+}
+
+.bs-stepper-label {
+    margin-top: 0.5rem;
+}
+
+.bs-stepper-content {
+    padding-top: 20px;
+}
+
+/* General form styles */
+.form-group.text-center label {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.custom-file-label::after {
+    content: "Browse";
+}
+
+/* Document list styles */
+.document-list-item {
+    border-left: 4px solid #007bff;
+    margin-bottom: 8px;
+    padding: 10px 15px;
+    background-color: #f8f9fa;
+    border-radius: .25rem;
+}
+
+.document-list-item .document-icon {
+    width: 40px; /* for alignment */
+    text-align: center;
+}
+
+.document-list-item .document-actions {
+    white-space: nowrap;
+}
+
+/* Payment summary display styles */
+#summary_container dl {
+    margin-bottom: 0;
+}
+
+#summary_container dt {
+    font-weight: normal;
+    color: #6c757d;
+}
+
+#summary_container dd {
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+/* Fee validation message style */
+.fee-validation-message {
+    font-style: italic;
+}

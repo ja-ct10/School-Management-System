@@ -306,61 +306,7 @@
 
 @section('css')
     <link rel="stylesheet" href="/vendor/bs-stepper/css/bs-stepper.min.css">
-    <style>
-        /* Custom styles for a cleaner, more modern look */
-        .bs-stepper-header .step-trigger {
-            font-size: 0.9rem;
-            font-weight: 600;
-        }
-        .bs-stepper-circle {
-            width: 40px;
-            height: 40px;
-            font-size: 1.2rem;
-        }
-        .bs-stepper-label {
-            margin-top: 0.5rem;
-        }
-        .form-group.text-center label {
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-        }
-        .custom-file-label::after {
-            content: "Browse";
-        }
-        .bs-stepper-content {
-            padding-top: 20px;
-        }
-        /* Document list styles */
-        .document-list-item {
-            border-left: 4px solid #007bff;
-            margin-bottom: 8px;
-            padding: 10px 15px;
-            background-color: #f8f9fa;
-            border-radius: .25rem;
-        }
-        .document-list-item .document-icon {
-            width: 40px; /* for alignment */
-            text-align: center;
-        }
-        .document-list-item .document-actions {
-            white-space: nowrap;
-        }
-        /* Summary display styles */
-        #summary_container dl {
-            margin-bottom: 0;
-        }
-        #summary_container dt {
-            font-weight: normal;
-            color: #6c757d;
-        }
-        #summary_container dd {
-            font-weight: bold;
-            font-size: 1.1rem;
-        }
-        .fee-validation-message {
-            font-style: italic;
-        }
-    </style>
+    <link rel="stylesheet" href="/css/enrollments.css?<?= env('JS_VERSION') ?>">
     <link rel="stylesheet" href="/css/admin_custom.css">
 @stop
 
