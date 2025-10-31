@@ -25,6 +25,12 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
 
-        //
+        Gate::define('is-client-admin', function ($user) {
+            return $user->Super_Admin == 1;
+        });
+
+        Gate::define('is-parent', function ($user) {
+            return $user->Super_Admin == 0; // or however you identify parents
+        });
     }
 }
