@@ -65,5 +65,7 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'whitelist' => \App\Http\Middleware\WhitelistIPMiddleware::class,
         'check_profile' => \App\Http\Middleware\CheckUserProfile::class,
+        'super_admin' => \App\Http\Middleware\SuperAdminOnly::class,
+        'parent_only' => \App\Http\Middleware\ParentOnly::class,
     ];
 }

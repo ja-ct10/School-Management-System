@@ -53,16 +53,12 @@ class NewUser extends Model
             'username' => [
                 'required',
                 'max:50',
-                Rule::unique('users')->where(function ($query) use ($id) {
-                    return $query->where('uuid', '!=', $id);
-                }),
+                Rule::unique('users')->ignore($id)
             ],
             'email' => [
                 'required',
                 'max:255',
-                Rule::unique('users')->where(function ($query) use ($id) {
-                    return $query->where('uuid', '!=', $id);
-                }),
+                Rule::unique('users')->ignore($id),
             ],
         ];
         // if ($profile == null) {

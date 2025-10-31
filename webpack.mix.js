@@ -1,16 +1,16 @@
 const mix = require('laravel-mix');
 
-/*
- |--------------------------------------------------------------------------
- | Mix Asset Management
- |--------------------------------------------------------------------------
- |
- | Mix provides a clean, fluent API for defining some Webpack build steps
- | for your Laravel application. By default, we are compiling the Sass
- | file for the application as well as bundling up all the JS files.
- |
- */
-
 mix.js('resources/js/app.js', 'public/js')
-    .sass('resources/sass/app.scss', 'public/css')
-    .sourceMaps();
+   .js('resources/js/client-admin/admin_custom.js', 'public/js/client-admin')
+   .js('resources/js/client-admin/parents.js', 'public/js/client-admin')
+   .js('resources/js/client-admin/users.js', 'public/js/client-admin')
+   .js('resources/js/client-admin/students.js', 'public/js/client-admin')
+   .js('resources/js/client-admin/payments.js', 'public/js/client-admin')
+   .js('resources/js/client-admin/fees.js', 'public/js/client-admin')
+   .js('resources/js/client-admin/enrollments.js', 'public/js/client-admin')
+   .js('resources/js/parent/admin_custom.js', 'public/js/parent')
+   .js('resources/js/parent/students.js', 'public/js/parent')
+   .js('resources/js/parent/payments.js', 'public/js/parent')
+   .js('resources/js/parent/enrollments.js', 'public/js/parent')
+   .sass('resources/sass/app.scss', 'public/css')
+   .sourceMaps();

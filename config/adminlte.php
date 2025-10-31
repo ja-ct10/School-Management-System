@@ -253,7 +253,7 @@ return [
     */
 
     'use_route_url' => false,
-    'dashboard_url' => 'home',
+    'dashboard_url' => 'dashboard',
     'logout_url' => 'logout',
     'login_url' => 'login',
     'register_url' => 'register',
@@ -292,44 +292,79 @@ return [
     'menu' => [
         [
             'type' => 'fullscreen-widget',
-            'topnav_right' => true,
+            'topnav_right' => false,
         ],
         [
             'text' => 'Dashboard',
-            'url'  => '',
+            'url'  => 'dashboard',
             'icon' => 'fas fa-fw fa-tachometer-alt',
+            'can'  => 'is-client-admin',
         ],
         [
             'text' => 'Parents',
             'url'  => 'parents',
             'icon' => 'fas fa-user-tie',
+            'can'  => 'is-client-admin',
         ],
         [
             'text' => 'Students',
             'url'  => 'students',
             'icon' => 'fas fa-user-graduate',
+            'can'  => 'is-client-admin',
         ],
         [
             'text' => 'Enrollments',
             'url'  => 'enrollments',
             'icon' => 'fab fa-wpforms',
+            'can'  => 'is-client-admin',
         ],
         [
             'text' => 'Fees',
             'url'  => 'fees',
             'icon' => 'fas fa-money-bill',
+            'can'  => 'is-client-admin',
         ],
         [
             'text' => 'Payments',
             'url'  => 'payments',
             'icon' => 'fas fa-receipt',
+            'can'  => 'is-client-admin',
         ],
         [
             'text' => 'Users',
             'url'  => 'users',
             'icon' => 'fas fa-users-cog',
+            'can'  => 'is-client-admin',
         ],
-
+        [
+            'text' => 'Dashboard',
+            'url'  => 'dashboard',
+            'icon' => 'fas fa-fw fa-tachometer-alt',
+            'can'  => 'is-parent',
+        ],
+        [
+            'text' => 'Students',
+            'url'  => 'students',
+            'icon' => 'fas fa-user-graduate',
+            'can'  => 'is-parent',
+        ],
+        [
+            'text' => 'Enrollments',
+            'url'  => 'enrollments',
+            'icon' => 'fab fa-wpforms',
+            'can'  => 'is-parent',
+        ],
+        [
+            'text' => 'Payments',
+            'url'  => 'payments',
+            'icon' => 'fas fa-receipt',
+            'can'  => 'is-parent',
+        ],
+        [
+            'text' => 'Logout',
+            'url'  => 'logout',
+            'icon' => 'fas fa-fw fa-sign-out-alt'
+        ],
     ],
 
     /*
@@ -532,6 +567,28 @@ return [
                 ],
             ],
         ],
+        'CustomCSS' => [
+            'active' => true,
+            'files' => [
+                [
+                    'type' => 'css',
+                    'asset' => true,
+                    'location' => 'css/admin_custom.css',
+                ],
+            ],
+        ],
+
+        'CustomJS' => [
+            'active' => true,
+            'files' => [
+                [
+                    'type' => 'js',
+                    'asset' => true,
+                    'location' => 'js/client-admin/admin_custom.js', // Or whatever you named your file
+                ],
+            ],
+        ],
+
     ],
 
     /*

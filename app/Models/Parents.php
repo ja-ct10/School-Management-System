@@ -32,10 +32,44 @@ class Parents extends Model
     }
 
     /**
+     * The parent belongs to a user account (alias for user)
+     */
+    public function parent()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
      * Students linked to this parent
      */
     public function students()
     {
         return $this->hasMany(Students::class, 'parent_user_id', 'id');
     }
+
+    // Validation rules
+    public static function rules($id = null)
+    {
+        $rules = [
+            'marriage_at' => [
+                'nullable',
+                'date',
+            ],
+            'place_of_marriage' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+            'occupation' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+        ];
+
+        return $rules;
+    }
+
+    // Custom error messages
+    public static $messages = [];
 }

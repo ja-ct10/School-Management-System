@@ -1,112 +1,208 @@
 <?php
 
-use App\Http\Controllers\DashboardsController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
-use App\Http\Controllers\UsersController;
-use App\Http\Controllers\StandardController;
+// Common Controllers
+use App\Http\Controllers\{
+    DashboardsController,
+    UsersController,
+    StandardController,
+    ParentsController,
+    StudentsController,
+    FeesController,
+    EnrollmentsController
+};
 
-use App\Http\Controllers\ParentsController;
-use App\Http\Controllers\StudentsController;
-use App\Http\Controllers\FeesController;
+// Client Admin Controllers
+use App\Http\Controllers\ClientAdmin\{
+    DashboardsController as ClientDashboardsController,
+    ParentsController as ClientParentsController,
+    UsersController as ClientUsersController,
+    StudentsController as ClientStudentsController,
+    FeesController as ClientFeesController,
+    EnrollmentsController as ClientEnrollmentsController,
+    PaymentsController as ClientPaymentsController
+};
 
-use App\Http\Controllers\EnrollmentsController;
-use App\Http\Controllers\PaymentsController;
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
-|
-*/
+// Parent Controllers
+use App\Http\Controllers\ParentUser\{
+    DashboardsController as ParentDashboardsController,
+    ParentsController as ParentParentsController,
+    UsersController as ParentUsersController,
+    StudentsController as ParentStudentsController,
+    FeesController as ParentFeesController,
+    EnrollmentsController as ParentEnrollmentsController,
+    PaymentsController as ParentPaymentsController
+};
 
-// Route::middleware(['whitelist'])->group(function () {
-Auth::routes(["verify" => true]);
-// });
+// ------------------------------------------------------------
+// Authentication Routes
+// ------------------------------------------------------------
+Auth::routes(['verify' => true]);
 
-const MODULES = [
-    [
-        "page_url" => "parents",
-        "page_ajax" => "PARENT",
-        "controller" => "App\Http\Controllers\ParentsController"
-    ],
-    [
-        "page_url" => "users",
-        "page_ajax" => "USER",
-        "controller" => "App\Http\Controllers\UsersController"
-    ],
-    [
-        "page_url" => "students",
-        "page_ajax" => "STUDENT",
-        "controller" => "App\Http\Controllers\StudentsController"
-    ],
-    [
-        "page_url" => "fees",
-        "page_ajax" => "FEE",
-        "controller" => "App\Http\Controllers\FeesController"
-    ],
-    [
-        "page_url" => "enrollments",
-        "page_ajax" => "ENROLLMENT",
-        "controller" => "App\Http\Controllers\EnrollmentsController"
-    ],
-    [
-        "page_url" => "payments",
-        "page_ajax" => "PAYMENT",
-        "controller" => "App\Http\Controllers\PaymentsController"
-    ],
-];
+Route::get('/', fn() => redirect()->route('login'));
 
+// ------------------------------------------------------------
+// Protected Routes (Auth + Verified + Profile Complete)
+// ------------------------------------------------------------
 Route::middleware(['auth', 'verified', 'check_profile'])->group(function () {
 
-    Route::get('/', [DashboardsController::class, 'index']);
-    Route::get('/dashboard/enrollments-monthly', [DashboardsController::class, 'getEnrollmentsBarChart'])->name('dashboard.getEnrollmentsBarChart');
-    Route::get('/dashboard/enrollments-new-re-enrollees', [DashboardsController::class, 'getEnrollmentsPieChart'])->name('dashboard.getEnrollmentsPieChart');
-    Route::get('/dashboard/payment-status', [DashboardsController::class, 'getPaymentStatus'])->name('dashboard.payment_status');
+    /*
+    |--------------------------------------------------------------------------
+    | DASHBOARD (Shared)
+    |--------------------------------------------------------------------------
+    */
+    /* Route::prefix('dashboard')->group(function () {
+        Route::get('/', [DashboardsController::class, 'index'])->name('dashboard');
+        Route::get('/enrollments-monthly', [DashboardsController::class, 'getEnrollmentsBarChart'])->name('dashboard.enrollments_monthly');
+        Route::get('/enrollments-new-re-enrollees', [DashboardsController::class, 'getEnrollmentsPieChart'])->name('dashboard.enrollments_pie');
+        Route::get('/payment-status', [DashboardsController::class, 'getPaymentStatus'])->name('dashboard.payment_status');
+        Route::get('/grade-level-bar-chart', [DashboardsController::class, 'getGradeLevelBarChart'])->name('dashboard.grade_level_bar');
+    }); */
 
-    foreach (MODULES as $module) {
-        Route::get('/' . $module["page_url"], [$module["controller"], 'index']);
-        Route::post('/' . $module["page_ajax"] . '-load-item', [$module["controller"], 'loadItem']);
-        Route::post('/' . $module["page_ajax"] . '-load-items', [$module["controller"], 'loadItems']);
-        Route::post('/' . $module["page_ajax"] . '-save-data', [$module["controller"], 'saveData']);
-        Route::post('/' . $module["page_ajax"] . '-delete-data', [$module["controller"], 'deleteData']);
-        Route::post('/' . $module["page_ajax"] . '-min-data', [$module["controller"], 'minData']);
-    }
+    /*
+    |--------------------------------------------------------------------------
+    | CLIENT ADMIN ROUTES
+    |--------------------------------------------------------------------------
+    */
+    Route::prefix('client-admin')
+        ->middleware('super_admin') // optional if using role-based access
+        ->name('client-admin.')
+        ->group(function () {
 
+            Route::prefix('dashboard')->name('dashboard.')->group(function () {
+                Route::get('/', [ClientDashboardsController::class, 'index'])->name('index');
+                Route::get('/enrollments-monthly', [ClientDashboardsController::class, 'getEnrollmentsBarChart'])->name('enrollments_monthly');
+                Route::get('/enrollments-new-re-enrollees', [ClientDashboardsController::class, 'getEnrollmentsPieChart'])->name('enrollments_pie');
+                Route::get('/payment-status', [ClientDashboardsController::class, 'getPaymentStatus'])->name('payment_status');
+                Route::get('/grade-level-bar-chart', [ClientDashboardsController::class, 'getGradeLevelBarChart'])->name('grade_level_bar');
+            });
+
+            // Parents
+            Route::get('/parents', [ClientParentsController::class, 'index'])->name('client.parents.index');
+            Route::post('/PARENT-load-item', [ClientParentsController::class, 'loadItem']);
+            Route::post('/PARENT-load-items', [ClientParentsController::class, 'loadItems']);
+            Route::post('/PARENT-save-data', [ClientParentsController::class, 'saveData']);
+            Route::post('/PARENT-delete-data', [ClientParentsController::class, 'deleteData']);
+            Route::post('/PARENT-min-data', [ClientParentsController::class, 'minData']);
+
+            // Users
+            Route::get('/users', [ClientUsersController::class, 'index'])->name('client.users.index');
+            Route::post('/USER-load-item', [ClientUsersController::class, 'loadItem']);
+            Route::post('/USER-load-items', [ClientUsersController::class, 'loadItems']);
+            Route::post('/USER-save-data', [ClientUsersController::class, 'saveData']);
+            Route::post('/USER-delete-data', [ClientUsersController::class, 'deleteData']);
+            Route::post('/USER-min-data', [ClientUsersController::class, 'minData']);
+
+            // Students
+            Route::get('/students', [ClientStudentsController::class, 'index'])->name('client.students.index');
+            Route::post('/STUDENT-load-item', [ClientStudentsController::class, 'loadItem']);
+            Route::post('/STUDENT-load-items', [ClientStudentsController::class, 'loadItems']);
+            Route::post('/STUDENT-save-data', [ClientStudentsController::class, 'saveData']);
+            Route::post('/STUDENT-delete-data', [ClientStudentsController::class, 'deleteData']);
+            Route::post('/STUDENT-min-data', [ClientStudentsController::class, 'minData']);
+            Route::get('/students/{id}/latest-enrollment', [ClientStudentsController::class, 'getLatestEnrollment']);
+
+            // Fees
+            Route::get('/fees', [ClientFeesController::class, 'index'])->name('client.fees.index');
+            Route::post('/FEE-load-item', [ClientFeesController::class, 'loadItem']);
+            Route::post('/FEE-load-items', [ClientFeesController::class, 'loadItems']);
+            Route::post('/FEE-save-data', [ClientFeesController::class, 'saveData']);
+            Route::post('/FEE-delete-data', [ClientFeesController::class, 'deleteData']);
+            Route::post('/FEE-min-data', [ClientFeesController::class, 'minData']);
+
+            // Fees & dropdown options
+            Route::post('/FEES-student', [ClientFeesController::class, 'student']);
+            Route::post('/FEES-parent', [ClientFeesController::class, 'parent']);
+            Route::post('/FEES-options', [ClientFeesController::class, 'selectOptions2']);
+            Route::post('/FEES-options-all', [ClientFeesController::class, 'selectOptions2']);
+
+            // Enrollments
+            Route::get('/enrollments', [ClientEnrollmentsController::class, 'index'])->name('client.enrollments.index');
+            Route::post('/ENROLLMENT-load-item', [ClientEnrollmentsController::class, 'loadItem']);
+            Route::post('/ENROLLMENT-load-items', [ClientEnrollmentsController::class, 'loadItems']);
+            Route::post('/ENROLLMENT-save-data', [ClientEnrollmentsController::class, 'saveData']);
+            Route::post('/ENROLLMENT-delete-data', [ClientEnrollmentsController::class, 'deleteData']);
+            Route::post('/ENROLLMENT-min-data', [ClientEnrollmentsController::class, 'minData']);
+
+            // Payments
+            Route::get('/payments', [ClientPaymentsController::class, 'index'])->name('client.payments.index');
+            Route::post('/PAYMENT-load-item', [ClientPaymentsController::class, 'loadItem']);
+            Route::post('/PAYMENT-load-items', [ClientPaymentsController::class, 'loadItems']);
+            Route::post('/PAYMENT-save-data', [ClientPaymentsController::class, 'saveData']);
+            Route::post('/PAYMENT-delete-data', [ClientPaymentsController::class, 'deleteData']);
+            Route::post('/PAYMENT-min-data', [ClientPaymentsController::class, 'minData']);
+        });
+
+    /*
+    |--------------------------------------------------------------------------
+    | PARENT ROUTES
+    |--------------------------------------------------------------------------
+    */
+    Route::prefix('parent')
+        ->middleware('parent_only')
+        ->name('parent.')
+        ->group(function () {
+
+            Route::prefix('dashboard')->name('dashboard.')->group(function () {
+                Route::get('/', [ParentDashboardsController::class, 'index'])->name('index');
+                Route::get('/enrollments-monthly', [ParentDashboardsController::class, 'getEnrollmentsBarChart'])->name('enrollments_monthly');
+                Route::get('/enrollments-new-re-enrollees', [ParentDashboardsController::class, 'getEnrollmentsPieChart'])->name('enrollments_pie');
+                Route::get('/payment-status', [ParentDashboardsController::class, 'getPaymentStatus'])->name('payment_status');
+                Route::get('/grade-level-bar-chart', [ParentDashboardsController::class, 'getGradeLevelBarChart'])->name('grade_level_bar');
+            });
+
+            Route::prefix('students')->name('students.')->group(function () {
+                // Students
+                Route::get('/', [ParentStudentsController::class, 'index'])->name('students.index');
+                Route::post('/STUDENT-load-item', [ParentStudentsController::class, 'loadItem']);
+                Route::post('/STUDENT-load-items', [ParentStudentsController::class, 'loadItems']);
+                Route::post('/STUDENT-save-data', [ParentStudentsController::class, 'saveData']);
+                Route::post('/STUDENT-delete-data', [ParentStudentsController::class, 'deleteData']);
+                Route::post('/STUDENT-min-data', [ParentStudentsController::class, 'minData']);
+            });
+
+            // Enrollments
+            Route::get('/enrollments', [ParentEnrollmentsController::class, 'index'])->name('enrollments.index');
+            Route::post('/ENROLLMENT-load-item', [ParentEnrollmentsController::class, 'loadItem']);
+            Route::post('/ENROLLMENT-load-items', [ParentEnrollmentsController::class, 'loadItems']);
+            Route::post('/ENROLLMENT-save-data', [ParentEnrollmentsController::class, 'saveData']);
+            Route::post('/ENROLLMENT-delete-data', [ParentEnrollmentsController::class, 'deleteData']);
+            Route::post('/ENROLLMENT-min-data', [ParentEnrollmentsController::class, 'minData']);
+
+            // Payments
+            Route::get('/payments', [ParentPaymentsController::class, 'index'])->name('payments.index');
+            Route::post('/PAYMENT-load-item', [ParentPaymentsController::class, 'loadItem']);
+            Route::post('/PAYMENT-load-items', [ParentPaymentsController::class, 'loadItems']);
+            Route::post('/PAYMENT-save-data', [ParentPaymentsController::class, 'saveData']);
+            Route::post('/PAYMENT-delete-data', [ParentPaymentsController::class, 'deleteData']);
+            Route::post('/PAYMENT-min-data', [ParentPaymentsController::class, 'minData']);
+        });
+
+    /*
+    |--------------------------------------------------------------------------
+    | SHARED / ACCOUNT / UTILITIES
+    |--------------------------------------------------------------------------
+    */
     Route::get('/user_account', [UsersController::class, 'getUserAccount']);
-    Route::post('/change-password', [UsersController::class, 'changePassword'])->name('change.password.post');
+    Route::post('/change-password', [UsersController::class, 'changePassword'])->name('change.password');
     Route::post('/update-user-account', [UsersController::class, 'updateUserAccount']);
 
-    /** Start Standards */
     Route::get('/logout', [StandardController::class, 'logout']);
-
     Route::post('/activate', [StandardController::class, 'activate']);
     Route::post('/lists', [StandardController::class, 'lists']);
-    /** End Standards */
 
-    Route::post('/FEES-student', [FeesController::class, 'student']);
-    Route::post('/FEES-parent', [FeesController::class, 'parent']);
-    Route::post('/FEES-options', [FeesController::class, 'selectOptions2']);
-    Route::post('/FEES-options-all', [FeesController::class, 'selectOptions2']);
-    Route::post('/STUDENT-options', [StudentsController::class, 'selectOptions']);
-    Route::post('/PARENT-options', [ParentsController::class, 'selectOptions']);
 
-    Route::group(['prefix' => 'enrollments'], function () {
-        Route::get('/{uuid}', [EnrollmentsController::class, 'loadDetailedItem']);
-    });
-
-    Route::group(['prefix' => 'students'], function () {
-        Route::get('/{uuid}', [StudentsController::class, 'loadDetailedItem']);
-        Route::get('/{uuid}/latest-enrollment', [StudentsController::class, 'getLatestEnrollment']);
-    });
+    Route::post('/STUDENT-options', [ClientStudentsController::class, 'selectOptions']);
+    Route::post('/PARENT-options', [ClientParentsController::class, 'selectOptions']);
 });
 
-// Route::get('/test-class', [AttendancesController::class, 'getWorkAssignmentOptions']);
-
-if (env("APP_ENV") != "production") {
+// ------------------------------------------------------------
+// LOCAL TESTING ROUTE
+// ------------------------------------------------------------
+if (env('APP_ENV') !== 'production') {
     Route::get('/test-database', function () {
         try {
             DB::connection()->getPdo();

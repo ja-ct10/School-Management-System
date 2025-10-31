@@ -12,6 +12,7 @@ class SchoolYears extends Model
     protected $table = 'school_year';
 
     protected $fillable = [
+        'name',
         'uuid',
         'created_by',
         'updated_by',

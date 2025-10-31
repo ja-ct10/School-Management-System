@@ -14,3 +14,272 @@ i {
 .mb-0 {
     margin-bottom: 0 !important;
 }
+/*
+|--------------------------------------------------------------------------
+| Custom Sidebar Color (Forced)
+|--------------------------------------------------------------------------
+*/
+body .main-sidebar[class*="sidebar-dark-"] {
+    background-color: #151a38 !important;
+}
+
+/* Modern Form Design */
+#modal-new .modal-content {
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+#modal-new .modal-header {
+    background-color: #f8f9fa;
+    border-bottom: none;
+    padding: 1.5rem 2rem;
+}
+
+#modal-new .modal-title {
+    font-weight: 600;
+    font-size: 1.5rem;
+    color: #333;
+}
+
+#modal-new .modal-body {
+    padding: 2rem;
+}
+
+#formNew .form-group label {
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 0.75rem;
+}
+
+#formNew .form-control {
+    border-radius: 8px;
+    border: 1px solid #ced4da;
+    padding: 0.75rem 1rem;
+    transition: all 0.3s ease-in-out;
+}
+
+#formNew .form-control:focus {
+    border-color: #80bdff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+#modal-new .modal-footer {
+    border-top: none;
+    padding: 1.5rem 2rem;
+    background-color: #f8f9fa;
+}
+
+#modal-new .btn-primary {
+    background-color: #007bff;
+    border-color: #007bff;
+    border-radius: 8px;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    transition: background-color 0.3s;
+}
+
+#modal-new .btn-primary:hover {
+    background-color: #0056b3;
+}
+
+#modal-new .btn-default {
+    border-radius: 8px;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+}
+
+.status-btn {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    border-radius: 0.2rem;
+}
+
+#formNew .form-group .status-select {
+    height: auto !important;
+    padding: 0.75rem 1rem !important;
+}
+
+/* Modern Form Design */
+.modern-form .modal-content {
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.modern-form .modal-header {
+    background-color: #f8f9fa;
+    border-bottom: none;
+    padding: 1.5rem 2rem;
+}
+
+.modern-form .modal-title {
+    font-weight: 600;
+    font-size: 1.5rem;
+    color: #333;
+}
+
+.modern-form .modal-body {
+    padding: 2rem;
+}
+
+.modern-form .form-group label {
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 0.75rem;
+}
+
+.modern-form .form-control {
+    border-radius: 8px;
+    border: 1px solid #ced4da;
+    padding: 0.75rem 1rem;
+    transition: all 0.3s ease-in-out;
+}
+
+.modern-form .form-control:focus {
+    border-color: #80bdff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.modern-form .modal-footer {
+    border-top: none;
+    padding: 1.5rem 2rem;
+    background-color: #f8f9fa;
+}
+
+.modern-form .btn-primary {
+    background-color: #007bff;
+    border-color: #007bff;
+    border-radius: 8px;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    transition: background-color 0.3s;
+}
+
+.modern-form .btn-primary:hover {
+    background-color: #0056b3;
+}
+
+.modern-form .btn-default {
+    border-radius: 8px;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+}
+
+.card-primary.card-outline {
+    border-top-color: #007bff;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #f2f2f2;
+}
+
+.btn-flat {
+    border-radius: 0.25rem;
+}
+
+.modal-header .close {
+    font-size: 1.5rem;
+}
+
+.info-box {
+    box-shadow: 0 0 1px rgba(0,0,0,.125), 0 1px 3px rgba(0,0,0,.2);
+    border-radius: .25rem;
+    background-color: #fff;
+    display: -ms-flexbox;
+    display: flex;
+    margin-bottom: 1rem;
+    min-height: 80px;
+    padding: .5rem;
+    position: relative;
+}
+
+.info-box .info-box-icon {
+    border-radius: .25rem;
+    -ms-flex-align: center;
+    align-items: center;
+    display: -ms-flexbox;
+    display: flex;
+    font-size: 1.875rem;
+    -ms-flex-pack: center;
+    justify-content: center;
+    text-align: center;
+    width: 70px;
+}
+
+.info-box .info-box-content {
+    -ms-flex: 1;
+    flex: 1;
+    padding: 5px 10px;
+}
+
+.info-box .info-box-text {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.info-box .info-box-number {
+    display: block;
+    font-weight: 700;
+}
+
+.card-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+/* Lively Design Enhancements */
+
+.card-header {
+    background: linear-gradient(to right, #007bff, #0056b3);
+    color: #fff;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.card-title {
+    color: #fff !important;
+}
+
+#tblMain thead th {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    font-weight: 600;
+}
+
+#tblMain tbody tr {
+    transition: background-color 0.3s, transform 0.3s;
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+#tblMain tbody tr:hover {
+    background-color: #e9ecef;
+    transform: scale(1.01);
+}
+
+#tblMain td,
+#tblMain th {
+    padding: 1rem;
+    vertical-align: middle;
+}
+
+.btn {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
