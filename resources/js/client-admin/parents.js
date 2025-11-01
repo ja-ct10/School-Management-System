@@ -3,7 +3,7 @@ window.tblMainDT;
 window.model;
 let modalBtnNew = $("#modal-btn-new");
 
-let mainURL = "client-admin/PARENT";
+let mainURL = "/api/client-admin/parents";
 
 let modalTitle = {
     create: "New Parent Details",
@@ -16,7 +16,7 @@ function populateMainTable(ini = false, showMessage = false) {
     showLoading();
     $.ajax({
         type: "POST",
-        url: "/" + mainURL + "-load-items",
+        url: `${mainURL}/load-items`,
         dataType: "json",
         success: function (response) {
             hideLoading();
@@ -141,7 +141,7 @@ function findById(id, isReadOnly = false) {
     showLoading();
     $.ajax({
         type: "POST",
-        url: "/" + mainURL + "-load-item",
+        url: `${mainURL}/load-item`,
         data: {
             id: id,
         },
@@ -185,7 +185,7 @@ function findById(id, isReadOnly = false) {
 function deleteById(id) {
     $.ajax({
         type: "POST",
-        url: "/" + mainURL + "-delete-data",
+        url: `${mainURL}/delete-data`,
         data: {
             id: id,
         },
@@ -234,7 +234,7 @@ $("#formNew").submit(function (e) {
     if (formValidationByID("formNew")) {
         $.ajax({
             type: "POST",
-            url: "/" + mainURL + "-save-data",
+            url: `${mainURL}/save-data`,
             dataType: "json",
             data: formData,
             success: function (response) {

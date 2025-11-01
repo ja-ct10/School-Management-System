@@ -55,7 +55,7 @@ class FeesController extends Controller
             "downpayments" => $this->DOWNPAYMENTS,
         ];
 
-        return view('parent.fees')->with($data);
+        return view('client-admin.fees')->with($data);
     }
 
     public function minData(Request $request)

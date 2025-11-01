@@ -3,7 +3,9 @@ window.tblMainDT;
 window.model;
 let modalBtnNew = $("#modal-btn-new");
 
-let mainURL = "parent/ENROLLMENT";
+let mainURL = "/api/parent/enrollments";
+let feesApiURL = "/api/parent/fees";
+let studentsApiURL = "/api/parent/students";
 
 let modalTitle = {
     create: "New Enrollment Details",
@@ -22,7 +24,7 @@ function populateMainTable(ini = false, showMessage = false) {
     showLoading();
     $.ajax({
         type: "POST",
-        url: "/" + mainURL + "-load-items",
+        url: `${mainURL}/load-items`,
         dataType: "json",
         success: function (response) {
             hideLoading();
@@ -137,7 +139,10 @@ function findById(uuid, isReadOnly = false, duplicate = false) {
     showLoading();
     $.ajax({
         type: "GET",
-        url: `/enrollments/${uuid}`,
+        url: `${mainURL}/load-item`,
+        data: {
+            id: uuid,
+        },
         dataType: "json",
         success: function (response) {
             hideLoading();
@@ -231,7 +236,7 @@ function createDocumentListItem(doc, isReadOnly = false) {
 function getLatestEnrollment(id) {
     $.ajax({
         type: "GET",
-        url: `/students/${id}/latest-enrollment`,
+        url: `${studentsApiURL}/${id}/latest-enrollment`,
         dataType: "json",
         success: function (response) {
             var new_grade_levels = Object.keys(grade_levels);
@@ -253,7 +258,7 @@ function getLatestEnrollment(id) {
 function deleteById(id) {
     $.ajax({
         type: "POST",
-        url: "/" + mainURL + "-delete-data",
+        url: `${mainURL}/delete-data`,
         data: { id: id },
         dataType: "json",
         success: function (response) {
@@ -305,7 +310,7 @@ $("#formNew").submit(function (e) {
 
         $.ajax({
             type: "POST",
-            url: "/" + mainURL + "-save-data",
+            url: `${mainURL}/save-data`,
             dataType: "json",
             data: formData,
             success: function (response) {
@@ -414,7 +419,7 @@ function populateTuitionFeesSection(grade_level, enrollment_fees = [], duplicate
     } else {
         $.ajax({
             type: "POST",
-            url: "/FEES-options-all",
+            url: `${feesApiURL}/options-all`,
             dataType: "json",
             data: { grade_level: grade_level },
             success: function (response) {
@@ -559,7 +564,7 @@ function initFileInputs() {
             formData.append('enrollment_id', enrollmentId);
 
             const uploadPromise = $.ajax({
-                url: '/enrollments/document/upload',
+                url: `${mainURL}/document/upload`,
                 type: 'POST',
                 data: formData,
                 processData: false,
@@ -599,7 +604,7 @@ function deleteDocument(id) {
     deleteConfirmation(id, function(id) {
         $.ajax({
             type: "DELETE",
-            url: `/enrollments/document/${id}`,
+            url: `${mainURL}/document/${id}`,
             success: function (response) {
                 showToast(response.remarks, response.message);
                 if (response.success) {

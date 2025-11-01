@@ -6,7 +6,10 @@ window.tblHistoryDT;
 
 let modalBtnNew = $("#modal-btn-new");
 
-let mainURL = "client-admin/PAYMENT";
+let mainURL = "/api/client-admin/payments";
+let parentsApiUrl = "/api/client-admin/parents";
+let studnetsApirUrl = "/api/client-admin/students";
+let feesApirUrl = "/api/client-admin/fees";
 
 let modalTitle = {
     create: "New Payment Details",
@@ -36,7 +39,7 @@ function populateMainTable(ini = false, showMessage = false) {
     showLoading();
     $.ajax({
         type: "POST",
-        url: "/" + mainURL + "-load-items",
+        url: `${mainURL}/load-items`,
         dataType: "json",
         success: function (response) {
             hideLoading();
@@ -314,7 +317,7 @@ function findById(id, isReadOnly = false) {
     var modal = $("#modal-payment-histories");
     $.ajax({
         type: "POST",
-        url: "/" + mainURL + "-load-item",
+        url: `${mainURL}/load-item`,
         data: {
             id: id,
         },
@@ -342,7 +345,7 @@ function findById(id, isReadOnly = false) {
 function deleteById(id) {
     $.ajax({
         type: "POST",
-        url: "/" + mainURL + "-delete-data",
+        url: `${mainURL}/delete-data`,
         data: {
             id: id,
         },
@@ -404,7 +407,7 @@ $("#formNew").submit(function (e) {
     if (formValidationByID("formNew")) {
         $.ajax({
             type: "POST",
-            url: "/" + mainURL + "-save-data",
+            url: `${mainURL}/save-data`,
             dataType: "json",
             data: formData,
             success: function (response) {
@@ -434,6 +437,7 @@ $("#formNew").submit(function (e) {
 
 function displayList(studentList = true) {
     let listURL = studentList ? "STUDENT" : "PARENT";
+    let listApiURL = studentList ? studnetsApirUrl : parentsApiUrl;
     let listObj = studentList ? "students" : "parents";
     let id = "select" + listObj;
     let name = listObj + "_name";
@@ -447,7 +451,7 @@ function displayList(studentList = true) {
     if (local_data.list[listObj].length === 0) {
         $.ajax({
             type: "POST",
-            url: "/" + listURL + "-options",
+            url: `${listApiURL}/options`,
             dataType: "json",
             success: function (response) {
                 local_data.list[listObj] = response;
@@ -471,7 +475,7 @@ function displayList(studentList = true) {
 
 function getStudentFees(student_id = false, ini = true) {
     let parent_id = null;
-    let url = "/FEES-student";
+    let url = `${feesApirUrl}/student`;
     if (ini) {
         divStudentFees.empty();
     }
@@ -480,7 +484,7 @@ function getStudentFees(student_id = false, ini = true) {
     }
     if (!student_id) {
         parent_id = $("#selectparents").val();
-        url = "/FEES-parent";
+        url = `${feesApirUrl}/parent`;
         if (parent_id === undefined) {
             return;
         }

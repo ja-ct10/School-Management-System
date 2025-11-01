@@ -51,7 +51,7 @@ class ParentsController extends Controller
             ],
         ];
 
-        return view('parent.parents')->with($data);
+        return view('client-admin.parents')->with($data);
     }
 
     public function minData(Request $request)
@@ -154,8 +154,9 @@ class ParentsController extends Controller
         $user_id = "";
         if ($request->id) {
             $parentInfo = $this->mainModel::where('uuid', $request->id)->first();
-            $user_id = $parentInfo->user->uuid;
+            $user_id = $parentInfo->user->id;
         }
+
         // Validate the request data from User
         $validator = Validator::make($request->all(), NewUser::rules($user_id), NewUser::$messages);
         if ($validator->fails()) {

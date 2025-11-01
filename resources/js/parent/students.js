@@ -1,8 +1,9 @@
 let tblMain = $("#tblMain");
-let tblMainDT, model;
+window.tblMainDT;
+window.model;
 let modalBtnNew = $("#modal-btn-new");
 
-let mainURL = "parent/students/STUDENT";
+let mainURL = "/api/parent/students";
 
 let modalTitle = {
     create: "New Student Details",
@@ -10,73 +11,12 @@ let modalTitle = {
     view: "Student Details",
 };
 
-
-/** Start Find by ID */
-function findById(id, isReadOnly = false, duplicate = false) {
-    readOnly("formNew", isReadOnly);
-    showLoading();
-    $.ajax({
-        type: "POST",
-        url: "/" + mainURL + "-load-item",
-        data: {
-            id: id,
-        },
-        dataType: "json",
-        success: function (response) {
-            hideLoading();
-            showToast(response.remarks, response.message);
-            var item = response.data.item;
-            if (item) {
-                let resetNames = [
-                    "_uuid",
-                    "username",
-                    "first_name",
-                    "email",
-                    "date_of_birth",
-                    "gender",
-                ];
-                $("#formNew")
-                    .find("[name]")
-                    .map(function () {
-                        let name = $(this).attr("name");
-                        if (item[name] !== null || item[name] !== undefined) {
-                            switch (name) {
-                                case "id":
-                                    let _uuid = duplicate ? "" : item._uuid;
-                                    $(this).val(_uuid);
-                                    break;
-                                default:
-                                    let value =
-                                        duplicate && resetNames.includes(name)
-                                            ? ""
-                                            : item[name];
-                                    $(this).val(value);
-                                    break;
-                            }
-                        } else {
-                            // console.log(name + "is not declared");
-                        }
-                    });
-                let title = duplicate ? modalTitle.create : modalTitle.edit;
-                $("#modal-new .modal-title").html(title);
-                $("#modal-new").modal("show");
-            }
-        },
-        error: function (xhr, status, error) {
-            console.log(xhr);
-            hideLoading();
-            return showToast("error", "Internal Error!");
-        },
-    });
-}
-/** End Find by ID */
-
 /** Start Populate main Table List */
 function populateMainTable(ini = false, showMessage = false) {
     showLoading();
     $.ajax({
         type: "POST",
-        url: "/" + mainURL + "-load-items",
+        url: `${mainURL}/load-items`,
         dataType: "json",
         success: function (response) {
             hideLoading();
@@ -197,11 +137,71 @@ function updateTableRow(id = null, value) {
 }
 /** End function add/edit row from table */
 
+/** Start Find by ID */
+function findById(id, isReadOnly = false, duplicate = false) {
+    readOnly("formNew", isReadOnly);
+    showLoading();
+    $.ajax({
+        type: "POST",
+        url: `${mainURL}/load-item`,
+        data: {
+            id: id,
+        },
+        dataType: "json",
+        success: function (response) {
+            hideLoading();
+            showToast(response.remarks, response.message);
+            var item = response.data.item;
+            if (item) {
+                let resetNames = [
+                    "_uuid",
+                    "username",
+                    "first_name",
+                    "email",
+                    "date_of_birth",
+                    "gender",
+                ];
+                $("#formNew")
+                    .find("[name]")
+                    .map(function () {
+                        let name = $(this).attr("name");
+                        if (item[name] !== null || item[name] !== undefined) {
+                            switch (name) {
+                                case "id":
+                                    let _uuid = duplicate ? "" : item._uuid;
+                                    $(this).val(_uuid);
+                                    break;
+                                default:
+                                    let value =
+                                        duplicate && resetNames.includes(name)
+                                            ? ""
+                                            : item[name];
+                                    $(this).val(value);
+                                    break;
+                            }
+                        } else {
+                            // console.log(name + "is not declared");
+                        }
+                    });
+                let title = duplicate ? modalTitle.create : modalTitle.edit;
+                $("#modal-new .modal-title").html(title);
+                $("#modal-new").modal("show");
+            }
+        },
+        error: function (xhr, status, error) {
+            console.log(xhr);
+            hideLoading();
+            return showToast("error", "Internal Error!");
+        },
+    });
+}
+/** End Find by ID */
+
 /** Start Delete by ID */
 function deleteById(id) {
     $.ajax({
         type: "POST",
-        url: "/" + mainURL + "-delete-data",
+        url: `${mainURL}/delete-data`,
         data: {
             id: id,
         },
@@ -258,7 +258,7 @@ $("#formNew").submit(function (e) {
     if (formValidationByID("formNew")) {
         $.ajax({
             type: "POST",
-            url: "/" + mainURL + "-save-data",
+            url: `${mainURL}/save-data`,
             dataType: "json",
             data: formData,
             success: function (response) {
@@ -291,6 +291,7 @@ $("#formNew").submit(function (e) {
 $(document).ready(function (e) {
     populateMainTable(true, false);
 });
+
 
 // Make functions global
 window.findById = findById;
