@@ -38,7 +38,7 @@ var inputFromParent = $("#inputFromParent");
 function populateMainTable(ini = false, showMessage = false) {
     showLoading();
     $.ajax({
-        type: "POST",
+        type: "GET",
         url: `${mainURL}/load-items`,
         dataType: "json",
         success: function (response) {
@@ -316,7 +316,7 @@ function findById(id, isReadOnly = false) {
     showLoading();
     var modal = $("#modal-payment-histories");
     $.ajax({
-        type: "POST",
+        type: "GET",
         url: `${mainURL}/load-item`,
         data: {
             id: id,
@@ -450,7 +450,7 @@ function displayList(studentList = true) {
 
     if (local_data.list[listObj].length === 0) {
         $.ajax({
-            type: "POST",
+            type: "GET",
             url: `${listApiURL}/options`,
             dataType: "json",
             success: function (response) {
@@ -490,7 +490,7 @@ function getStudentFees(student_id = false, ini = true) {
         }
     }
     $.ajax({
-        type: "POST",
+        type: "GET",
         url: url,
         data: {
             parent_id: parent_id,

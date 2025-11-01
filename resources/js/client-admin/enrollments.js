@@ -23,7 +23,7 @@ let getFees = true; // this use for duplicate enrollment, onchange of student wi
 function populateMainTable(ini = false, showMessage = false) {
     showLoading();
     $.ajax({
-        type: "POST",
+        type: "GET",
         url: `${mainURL}/load-items`,
         dataType: "json",
         success: function (response) {
@@ -418,7 +418,7 @@ function populateTuitionFeesSection(grade_level, enrollment_fees = [], duplicate
         generateElementsForFeesSection(enrollment_fees, duplicate);
     } else {
         $.ajax({
-            type: "POST",
+            type: "GET",
             url: `${feesApiURL}/options-all`,
             dataType: "json",
             data: { grade_level: grade_level },
