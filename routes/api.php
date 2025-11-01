@@ -85,56 +85,56 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
 
             // Parents
             Route::prefix('parents')->name('parents.')->group(function () {
-                Route::post('/load-item', [ClientParentsController::class, 'loadItem']);
-                Route::post('/load-items', [ClientParentsController::class, 'loadItems']);
+                Route::get('/load-item', [ClientParentsController::class, 'loadItem']);
+                Route::get('/load-items', [ClientParentsController::class, 'loadItems']);
                 Route::post('/save-data', [ClientParentsController::class, 'saveData']);
                 Route::post('/delete-data', [ClientParentsController::class, 'deleteData']);
-                Route::post('/min-data', [ClientParentsController::class, 'minData']);
+                Route::get('/min-data', [ClientParentsController::class, 'minData']);
 
-                Route::post('/options', [ClientParentsController::class, 'selectOptions']);
+                Route::get('/options', [ClientParentsController::class, 'selectOptions']);
             });
 
             // Users
             Route::prefix('users')->name('users.')->group(function () {
-                Route::post('/load-item', [ClientUsersController::class, 'loadItem']);
-                Route::post('/load-items', [ClientUsersController::class, 'loadItems']);
+                Route::get('/load-item', [ClientUsersController::class, 'loadItem']);
+                Route::get('/load-items', [ClientUsersController::class, 'loadItems']);
                 Route::post('/save-data', [ClientUsersController::class, 'saveData']);
                 Route::post('/delete-data', [ClientUsersController::class, 'deleteData']);
-                Route::post('/min-data', [ClientUsersController::class, 'minData']);
+                Route::get('/min-data', [ClientUsersController::class, 'minData']);
             });
             // Students
             Route::prefix('students')->name('students.')->group(function () {
-                Route::post('/load-item', [ClientStudentsController::class, 'loadItem']);
-                Route::post('/load-items', [ClientStudentsController::class, 'loadItems']);
+                Route::get('/load-item', [ClientStudentsController::class, 'loadItem']);
+                Route::get('/load-items', [ClientStudentsController::class, 'loadItems']);
                 Route::post('/save-data', [ClientStudentsController::class, 'saveData']);
                 Route::post('/delete-data', [ClientStudentsController::class, 'deleteData']);
-                Route::post('/min-data', [ClientStudentsController::class, 'minData']);
+                Route::get('/min-data', [ClientStudentsController::class, 'minData']);
                 Route::get('/{id}/latest-enrollment', [ClientStudentsController::class, 'getLatestEnrollment']);
 
-                Route::post('/options', [ClientStudentsController::class, 'selectOptions']);
+                Route::get('/options', [ClientStudentsController::class, 'selectOptions']);
             });
             // Fees
             Route::prefix('fees')->name('fees.')->group(function () {
-                Route::post('/load-item', [ClientFeesController::class, 'loadItem']);
-                Route::post('/load-items', [ClientFeesController::class, 'loadItems']);
+                Route::get('/load-item', [ClientFeesController::class, 'loadItem']);
+                Route::get('/load-items', [ClientFeesController::class, 'loadItems']);
                 Route::post('/save-data', [ClientFeesController::class, 'saveData']);
                 Route::post('/delete-data', [ClientFeesController::class, 'deleteData']);
-                Route::post('/min-data', [ClientFeesController::class, 'minData']);
+                Route::get('/min-data', [ClientFeesController::class, 'minData']);
 
                 // Fees & dropdown options
-                Route::post('/student', [ClientFeesController::class, 'student']);
-                Route::post('/parent', [ClientFeesController::class, 'parent']);
-                Route::post('/options', [ClientFeesController::class, 'selectOptions2']);
-                Route::post('/options-all', [ClientFeesController::class, 'selectOptions2']);
+                Route::get('/student', [ClientFeesController::class, 'student']);
+                Route::get('/parent', [ClientFeesController::class, 'parent']);
+                Route::get('/options', [ClientFeesController::class, 'selectOptions2']);
+                Route::get('/options-all', [ClientFeesController::class, 'selectOptions2']);
             });
 
             // Enrollments
             Route::prefix('enrollments')->name('enrollments.')->group(function () {
-                Route::post('/load-item', [ClientEnrollmentsController::class, 'loadItem']);
-                Route::post('/load-items', [ClientEnrollmentsController::class, 'loadItems']);
+                Route::get('/{uuid}', [ClientEnrollmentsController::class, 'loadDetailedItem']);
+                Route::get('/load-items', [ClientEnrollmentsController::class, 'loadItems']);
                 Route::post('/save-data', [ClientEnrollmentsController::class, 'saveData']);
                 Route::post('/delete-data', [ClientEnrollmentsController::class, 'deleteData']);
-                Route::post('/min-data', [ClientEnrollmentsController::class, 'minData']);
+                Route::get('/min-data', [ClientEnrollmentsController::class, 'minData']);
 
                 Route::post('/document/upload', [ClientEnrollmentsController::class, 'uploadDocument']);
                 Route::delete('/document/{id}', [ClientEnrollmentsController::class, 'deleteDocument']);
@@ -142,11 +142,11 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
 
             // Payments
             Route::prefix('payments')->name('payments.')->group(function () {
-                Route::post('/load-item', [ClientPaymentsController::class, 'loadItem']);
-                Route::post('/load-items', [ClientPaymentsController::class, 'loadItems']);
+                Route::get('/load-item', [ClientPaymentsController::class, 'loadItem']);
+                Route::get('/load-items', [ClientPaymentsController::class, 'loadItems']);
                 Route::post('/save-data', [ClientPaymentsController::class, 'saveData']);
                 Route::post('/delete-data', [ClientPaymentsController::class, 'deleteData']);
-                Route::post('/min-data', [ClientPaymentsController::class, 'minData']);
+                Route::get('/min-data', [ClientPaymentsController::class, 'minData']);
             });
         });
 
@@ -168,45 +168,48 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
             });
 
             Route::prefix('students')->name('students.')->group(function () {
-                Route::post('/load-item', [ParentStudentsController::class, 'loadItem']);
-                Route::post('/load-items', [ParentStudentsController::class, 'loadItems']);
+                Route::get('/load-item', [ParentStudentsController::class, 'loadItem']);
+                Route::get('/load-items', [ParentStudentsController::class, 'loadItems']);
                 Route::post('/save-data', [ParentStudentsController::class, 'saveData']);
                 Route::post('/delete-data', [ParentStudentsController::class, 'deleteData']);
-                Route::post('/min-data', [ParentStudentsController::class, 'minData']);
+                Route::get('/min-data', [ParentStudentsController::class, 'minData']);
                 Route::get('/{id}/latest-enrollment', [ParentStudentsController::class, 'getLatestEnrollment']);
 
-                Route::post('/options', [ParentStudentsController::class, 'selectOptions']);
+                Route::get('/options', [ParentStudentsController::class, 'selectOptions']);
             });
 
             // Parents
             Route::prefix('parents')->name('parents.')->group(function () {
-                Route::post('/options', [ClientParentsController::class, 'selectOptions']);
+                Route::get('/options', [ClientParentsController::class, 'selectOptions']);
             });
 
             // Enrollments
             Route::prefix('enrollments')->name('enrollments.')->group(function () {
-                Route::post('/load-item', [ParentEnrollmentsController::class, 'loadItem']);
-                Route::post('/load-items', [ParentEnrollmentsController::class, 'loadItems']);
-                Route::post('/save-data', [ParentEnrollmentsController::class, 'saveData']);
-                Route::post('/delete-data', [ParentEnrollmentsController::class, 'deleteData']);
-                Route::post('/min-data', [ParentEnrollmentsController::class, 'minData']);
+                Route::get('/{uuid}', [ParentEnrollmentsController::class, 'loadDetailedItem']);
+                Route::get('/', [ParentEnrollmentsController::class, 'loadItems']);
+                Route::post('/', [ParentEnrollmentsController::class, 'saveData']);
+                Route::delete('/', [ParentEnrollmentsController::class, 'deleteData']);
+                Route::get('/min-data', [ParentEnrollmentsController::class, 'minData']);
+
+                Route::post('/document/upload', [ParentEnrollmentsController::class, 'uploadDocument']);
+                Route::delete('/document/{id}', [ParentEnrollmentsController::class, 'deleteDocument']);
             });
 
             Route::prefix('payments')->name('payments.')->group(function () {
-                Route::post('/load-item', [ParentPaymentsController::class, 'loadItem']);
-                Route::post('/load-items', [ParentPaymentsController::class, 'loadItems']);
+                Route::get('/load-item', [ParentPaymentsController::class, 'loadItem']);
+                Route::get('/load-items', [ParentPaymentsController::class, 'loadItems']);
                 Route::post('/save-data', [ParentPaymentsController::class, 'saveData']);
                 Route::post('/delete-data', [ParentPaymentsController::class, 'deleteData']);
-                Route::post('/min-data', [ParentPaymentsController::class, 'minData']);
+                Route::get('/min-data', [ParentPaymentsController::class, 'minData']);
             });
 
             // Fees
             Route::prefix('fees')->name('fees.')->group(function () {
                 // Fees & dropdown options
-                Route::post('/student', [ClientFeesController::class, 'student']);
-                Route::post('/parent', [ClientFeesController::class, 'parent']);
-                Route::post('/options', [ClientFeesController::class, 'selectOptions2']);
-                Route::post('/options-all', [ClientFeesController::class, 'selectOptions2']);
+                Route::get('/student', [ClientFeesController::class, 'student']);
+                Route::get('/parent', [ClientFeesController::class, 'parent']);
+                Route::get('/options', [ClientFeesController::class, 'selectOptions2']);
+                Route::get('/options-all', [ClientFeesController::class, 'selectOptions2']);
             });
         });
 
@@ -219,5 +222,5 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
     Route::post('/update-user-account', [ClientUsersController::class, 'updateUserAccount']);
 
     Route::post('/activate', [StandardController::class, 'activate']);
-    Route::post('/lists', [StandardController::class, 'lists']);
+    Route::get('/lists', [StandardController::class, 'lists']);
 });

@@ -23,8 +23,8 @@ let getFees = true; // this use for duplicate enrollment, onchange of student wi
 function populateMainTable(ini = false, showMessage = false) {
     showLoading();
     $.ajax({
-        type: "POST",
-        url: `${mainURL}/load-items`,
+        type: "GET",
+        url: `${mainURL}/`,
         dataType: "json",
         success: function (response) {
             hideLoading();
@@ -139,10 +139,7 @@ function findById(uuid, isReadOnly = false, duplicate = false) {
     showLoading();
     $.ajax({
         type: "GET",
-        url: `${mainURL}/load-item`,
-        data: {
-            id: uuid,
-        },
+        url: `${mainURL}/${uuid}`,
         dataType: "json",
         success: function (response) {
             hideLoading();
@@ -257,8 +254,8 @@ function getLatestEnrollment(id) {
 
 function deleteById(id) {
     $.ajax({
-        type: "POST",
-        url: `${mainURL}/delete-data`,
+        type: "DELETE",
+        url: `${mainURL}/`,
         data: { id: id },
         dataType: "json",
         success: function (response) {
@@ -310,7 +307,7 @@ $("#formNew").submit(function (e) {
 
         $.ajax({
             type: "POST",
-            url: `${mainURL}/save-data`,
+            url: `${mainURL}/`,
             dataType: "json",
             data: formData,
             success: function (response) {
@@ -418,7 +415,7 @@ function populateTuitionFeesSection(grade_level, enrollment_fees = [], duplicate
         generateElementsForFeesSection(enrollment_fees, duplicate);
     } else {
         $.ajax({
-            type: "POST",
+            type: "GET",
             url: `${feesApiURL}/options-all`,
             dataType: "json",
             data: { grade_level: grade_level },

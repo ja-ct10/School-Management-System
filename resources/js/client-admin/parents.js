@@ -15,7 +15,7 @@ let modalTitle = {
 function populateMainTable(ini = false, showMessage = false) {
     showLoading();
     $.ajax({
-        type: "POST",
+        type: "GET",
         url: `${mainURL}/load-items`,
         dataType: "json",
         success: function (response) {
@@ -140,7 +140,7 @@ function findById(id, isReadOnly = false) {
     readOnly("formNew", isReadOnly);
     showLoading();
     $.ajax({
-        type: "POST",
+        type: "GET",
         url: `${mainURL}/load-item`,
         data: {
             id: id,

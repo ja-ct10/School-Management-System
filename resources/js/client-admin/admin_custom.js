@@ -46,7 +46,7 @@ var NO_TIME_IN = "--:--";
 
 var local_data = {}; // stored like cache any values
 
-var selectFltrSchoolYear = $("#selectFltrSchoolYear");
+window.selectFltrSchoolYear = $("#selectFltrSchoolYear");
 
 function showToast(icon, title, position = "top-end", timer = 3000) {
     var Toast = Swal.mixin({
@@ -758,4 +758,4 @@ window.formValidation = formValidation;
 window.createObjKey = createObjKey;
 window.formatNumberWithCommas = formatNumberWithCommas;
 window.removeCommas = removeCommas;
- 
+window.fltrSchoolYear = fltrSchoolYear;

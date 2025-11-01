@@ -174,8 +174,8 @@ class EnrollmentsController extends Controller
                 'student.studentInfo',
                 'enrollment_fees',
                 'enrollment_fees.fee',
-                'school_year',
-                'documents'
+                'school_year'/* ,
+                'documents' */
             ])
             ->first();
         return response()->json($item);
