@@ -10,7 +10,7 @@ $("#updatePassword").submit(function (e) {
     if (formValidation(formData)) {
         $.ajax({
             type: "POST",
-            url: "/change-password",
+            url: "/api/change-password",
             dataType: "json",
             data: formData,
             success: function (response) {
@@ -44,7 +44,7 @@ $("#updateProfile").submit(function (e) {
     if (formValidation(formData)) {
         $.ajax({
             type: "POST",
-            url: "/update-user-account",
+            url: "/api/update-user-account",
             dataType: "json",
             data: formData,
             success: function (response) {

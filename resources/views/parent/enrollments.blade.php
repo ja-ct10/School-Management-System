@@ -383,6 +383,6 @@
         });
     </script>
 
-    <script src="{{ mix('js/client-admin/admin_custom.js') }}"></script>
-    <script src="{{ mix('js/client-admin/enrollments.js') }}"></script>
+    <script src="{{ mix('js/parent/admin_custom.js') }}"></script>
+    <script src="{{ mix('js/parent/enrollments.js') }}"></script>
 @stop

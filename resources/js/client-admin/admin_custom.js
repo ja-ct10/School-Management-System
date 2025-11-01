@@ -3,6 +3,7 @@ $.ajaxSetup({
     headers: {
         "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr("content"),
     },
+    xhrFields: { withCredentials: true },
 });
 /** End of Ajax Setup Config */
 
@@ -532,7 +533,7 @@ function activate(is_active, id, model) {
     var btnInactive = `<button class="btn btn-warning" onclick="activate(1, '${id}', '${model}')">Inactive</button>`;
     $.ajax({
         type: "POST",
-        url: "/activate",
+        url: "/api/activate",
         data: {
             id: id,
             is_active: is_active,

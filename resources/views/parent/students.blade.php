@@ -256,6 +256,6 @@
         const grade_levels = @json($grade_levels);
     </script>
 
-    <script src="{{ mix('js/client-admin/admin_custom.js') }}"></script>
-    <script src="{{ mix('js/client-admin/students.js') }}"></script>
+    <script src="{{ mix('js/parent/admin_custom.js') }}"></script>
+    <script src="{{ mix('js/parent/students.js') }}"></script>
 @stop
