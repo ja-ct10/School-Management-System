@@ -294,6 +294,7 @@ return [
             'type' => 'fullscreen-widget',
             'topnav_right' => false,
         ],
+        
         [
             'text' => 'Dashboard',
             'url'  => 'dashboard',
@@ -335,6 +336,12 @@ return [
             'url'  => 'users',
             'icon' => 'fas fa-users-cog',
             'can'  => 'is-client-admin',
+        ],
+        [
+            'text' => 'Home',
+            'url'  => 'home',
+            'icon' => 'fas fa-fw fa-tachometer-alt',
+            'can'  => 'is-parent',
         ],
         [
             'text' => 'Dashboard',

@@ -179,6 +179,11 @@ Route::middleware(['auth', 'verified', 'check_profile'])->group(function () {
             Route::post('/PAYMENT-save-data', [ParentPaymentsController::class, 'saveData']);
             Route::post('/PAYMENT-delete-data', [ParentPaymentsController::class, 'deleteData']);
             Route::post('/PAYMENT-min-data', [ParentPaymentsController::class, 'minData']);
+
+            // Home (Announcements)
+            Route::get('/home', function () {
+                return view('parent.home');
+            })->name('home.index');
         });
 
     /*
