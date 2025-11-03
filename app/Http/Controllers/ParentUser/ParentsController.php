@@ -107,8 +107,6 @@ class ParentsController extends Controller
                 ->select([
                     $this->mainTbl . '.uuid AS _uuid',
                     $this->mainTbl . '.is_active',
-                    $this->mainTbl . '.marriage_at',
-                    $this->mainTbl . '.place_of_marriage',
                     $this->mainTbl . '.occupation',
                     'users.username',
                     'users.last_name',
@@ -167,8 +165,6 @@ class ParentsController extends Controller
         }
 
         $standardData = [
-            'marriage_at' => $request->marriage_at,
-            'place_of_marriage' => $request->place_of_marriage,
             'occupation' => $request->occupation,
 
             'is_active' => $request->is_active,

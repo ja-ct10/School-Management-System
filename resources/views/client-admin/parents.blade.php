@@ -168,36 +168,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="card card-warning card-outline">
-                                        <div class="card-header">
-                                            <h3 class="card-title text-bold"><i class="fas fa-ring"></i> Marriage
-                                                Information</h3>
-                                        </div>
-                                        <div class="card-body">
-                                            <div class="row">
-                                                <div class="col-md-6">
-                                                    <div class="form-group">
-                                                        <label for="inputMarriageDate">Marriage Date</label>
-                                                        <div class="input-group">
-                                                            <div class="input-group-prepend">
-                                                                <span class="input-group-text"><i
-                                                                        class="fas fa-calendar-alt"></i></span>
-                                                            </div>
-                                                            <input type="date" class="form-control" name="marriage_at"
-                                                                id="inputMarriageDate">
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <div class="form-group">
-                                                        <label for="textareaMarriagePlace">Marriage Place</label>
-                                                        <textarea name="place_of_marriage" id="textareaMarriagePlace" class="form-control" cols="30" rows="2"
-                                                            placeholder="Enter Place of Marriage"></textarea>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+
                                     <div class="card card-danger card-outline">
                                         <div class="card-header">
                                             <h3 class="card-title text-bold"><i class="fas fa-cog"></i> System</h3>

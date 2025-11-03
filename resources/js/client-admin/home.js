@@ -764,13 +764,16 @@ function addAnnouncementToDOM(announcement) {
         <div class="card announcement-card" data-announcement-id="${announcement.id}">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="card-title mb-0">${announcement.title}</h5>
-                <div class="btn-group">
-                    <button class="btn btn-sm btn-outline-primary edit-announcement">
-                        <i class="fas fa-edit"></i>
-                    </button>
-                    <button class="btn btn-sm btn-outline-danger delete-announcement">
-                        <i class="fas fa-trash"></i>
-                    </button>
+                <div class="card-tools">
+                    <div class="dropdown">
+                        <button class="btn btn-tool" type="button" id="dropdownMenuButton-${announcement.id}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuButton-${announcement.id}">
+                            <a class="dropdown-item edit-announcement" href="#"><i class="fas fa-edit mr-2"></i> Edit</a>
+                            <a class="dropdown-item delete-announcement" href="#"><i class="fas fa-trash mr-2"></i> Delete</a>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="card-body">
