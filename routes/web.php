@@ -197,6 +197,8 @@ Route::middleware(['auth', 'verified', 'check_profile'])->group(function () {
     |--------------------------------------------------------------------------
     */
     Route::get('/enrollments/{enrollment}', [ParentEnrollmentsController::class, 'loadDetailedItem'])->name('enrollments.show');
+    Route::post('/enrollments/document/upload', [ParentEnrollmentsController::class, 'uploadDocument']);
+    Route::delete('/enrollments/document/{id}', [ParentEnrollmentsController::class, 'deleteDocument']);
     Route::get('/user_account', [UsersController::class, 'getUserAccount']);
     Route::post('/change-password', [UsersController::class, 'changePassword'])->name('change.password');
     Route::post('/update-user-account', [UsersController::class, 'updateUserAccount']);
