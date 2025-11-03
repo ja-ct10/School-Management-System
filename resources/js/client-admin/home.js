@@ -190,6 +190,11 @@ setTimeout(() => {
 }, 500);
 
 $(document).ready(function() {
+    // Handle modal cancel buttons
+    $(document).on('click', '[data-dismiss="modal"]', function(e) {
+        $(this).closest('.modal').modal('hide');
+    });
+
     // Initialize comment functionality
     initializeComments();
 
@@ -382,11 +387,24 @@ $(document).ready(function() {
         const announcementCard = $(this).closest('.announcement-card');
         const announcementId = announcementCard.data('announcement-id');
 
-        if (confirm('Are you sure you want to delete this announcement? This action cannot be undone.')) {
-            deleteAnnouncementSimulation(announcementId);
-            announcementCard.remove();
-            showNotification('Announcement deleted successfully!', 'success');
-        }
+        // Store the announcement ID in the modal's data attribute
+        $('#delete-announcement-modal').data('announcement-id', announcementId);
+
+        // Show the modal
+        $('#delete-announcement-modal').modal('show');
+    });
+
+    // Handle confirm delete button click
+    $(document).on('click', '#confirm-delete-announcement-btn', function() {
+        const announcementId = $('#delete-announcement-modal').data('announcement-id');
+        const announcementCard = $(`.announcement-card[data-announcement-id="${announcementId}"]`);
+
+        deleteAnnouncementSimulation(announcementId);
+        announcementCard.remove();
+        showNotification('Announcement deleted successfully!', 'success');
+
+        // Hide the modal
+        $('#delete-announcement-modal').modal('hide');
     });
 
     // Handle announcement form submission
