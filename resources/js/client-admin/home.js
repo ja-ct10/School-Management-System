@@ -779,9 +779,9 @@ function addAnnouncementToDOM(announcement) {
             <div class="card-footer">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <button class="btn btn-link p-0 like-btn {{ $announcement->is_liked ? 'liked' : '' }}" data-type="announcement" data-id="{{ $announcement->id }}">
-                            <i class="fas fa-thumbs-up {{ $announcement->is_liked ? 'text-primary' : '' }}"></i>
-                            <span class="like-count">{{ $announcement->likes_count }}</span>
+                        <button class="btn btn-link p-0 like-btn ${announcement.is_liked ? 'liked' : ''}" data-type="announcement" data-id="${announcement.id}">
+                            <i class="fas fa-thumbs-up ${announcement.is_liked ? 'text-primary' : ''}"></i>
+                            <span class="like-count">${announcement.likes_count}</span>
                         </button>
                         <a href="#" class="card-link ml-3" data-toggle="collapse" data-target="#comments-${announcement.id}">
                             <i class="fas fa-comments"></i> Comments (${announcement.comments_count})
