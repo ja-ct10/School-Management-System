@@ -602,7 +602,7 @@ function deleteDocument(id) {
             url: `/enrollments/document/${id}`,
             success: function (response) {
                 showToast(response.remarks, response.message);
-                if (response.success) {
+                if (response.remarks === "success") {
                     $(`.document-list-item[data-id="${id}"]`).remove();
                 }
             },
@@ -702,3 +702,4 @@ window.findById = findById;
 window.populateMainTable = populateMainTable;
 window.deleteById = deleteById;
 window.updateTableRow = updateTableRow;
+window.deleteDocument = deleteDocument;

@@ -371,10 +371,14 @@ class EnrollmentsController extends Controller
 
             $document->delete();
 
-            return response()->json(['success' => true, 'message' => 'Document deleted successfully.']);
+            $this->DATA["remarks"] = "success";
+            $this->DATA["message"] = "Document deleted successfully.";
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => 'Failed to delete document.'], 500);
+            $this->DATA["remarks"] = "error";
+            $this->DATA["message"] = "Failed to delete document.";
         }
+
+        return response()->json($this->DATA);
     }
 
     public function selectOptions($filters = null, $select = null)
