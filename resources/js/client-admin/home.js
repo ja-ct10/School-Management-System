@@ -780,9 +780,9 @@ function restoreOriginalComment(commentElement) {
 function addAnnouncementToDOM(announcement) {
     const announcementHtml = `
         <div class="card announcement-card" data-announcement-id="${announcement.id}">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="card-title mb-0">${announcement.title}</h5>
-                <div class="card-tools">
+            <div class="card-header">
+                <h5 class="card-title mb-0 float-left">${announcement.title}</h5>
+                <div class="card-tools float-right">
                     <button type="button" class="btn btn-tool edit-announcement" title="Edit">
                         <i class="fas fa-edit"></i>
                     </button>

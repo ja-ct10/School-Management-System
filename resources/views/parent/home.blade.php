@@ -62,31 +62,8 @@
             'author' => 'Admin Office',
             'likes_count' => 15,
             'is_liked' => false,
-            'comments_count' => 3,
-            'comments' => collect([
-                (object)[
-                    'id' => 1,
-                    'user_name' => 'Maria Santos',
-                    'text' => 'Thank you for the information!',
-                    'created_at' => '2025-10-29',
-                    'is_owner' => false,
-                    'likes_count' => 3,
-                    'is_liked' => true,
-                    'replies' => collect([
-                        (object)['id' => 4, 'user_name' => 'Admin Office', 'text' => 'You\'re welcome!', 'created_at' => '2025-10-29', 'is_owner' => false, 'likes_count' => 1, 'is_liked' => false, 'replies' => collect([])]
-                    ])
-                ],
-                (object)[
-                    'id' => 2,
-                    'user_name' => 'Juan Dela Cruz',
-                    'text' => 'What are the requirements needed?',
-                    'created_at' => '2025-10-30',
-                    'is_owner' => false,
-                    'likes_count' => 5,
-                    'is_liked' => false,
-                    'replies' => collect([])
-                ],
-            ])
+            'comments_count' => 0,
+            'comments' => collect([])
         ],
         (object)[
             'id' => 2,
@@ -96,21 +73,8 @@
             'author' => 'Academic Affairs',
             'likes_count' => 8,
             'is_liked' => true,
-            'comments_count' => 2,
-            'comments' => collect([
-                (object)[
-                    'id' => 3,
-                    'user_name' => 'Ana Reyes',
-                    'text' => 'Looking forward to meeting the teachers.',
-                    'created_at' => '2025-10-26',
-                    'is_owner' => false,
-                    'likes_count' => 2,
-                    'is_liked' => false,
-                    'replies' => collect([
-                        (object)['id' => 5, 'user_name' => 'Teacher John', 'text' => 'We look forward to meeting you too!', 'created_at' => '2025-10-26', 'is_owner' => false, 'likes_count' => 0, 'is_liked' => false, 'replies' => collect([])]
-                    ])
-                ],
-            ])
+            'comments_count' => 0,
+            'comments' => collect([])
         ],
         (object)[
             'id' => 3,

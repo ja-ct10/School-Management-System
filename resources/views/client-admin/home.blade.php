@@ -144,16 +144,16 @@
         <div class="container-fluid">
             @foreach($announcements as $announcement)
                 <div class="card announcement-card" data-announcement-id="{{ $announcement->id }}">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <h5 class="card-title mb-0">{{ $announcement->title }}</h5>
-                    <div class="card-tools">
-                        <button type="button" class="btn btn-tool edit-announcement" title="Edit">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                        <button type="button" class="btn btn-tool delete-announcement" title="Delete">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </div>
+                    <div class="card-header">
+                        <h5 class="card-title mb-0 float-left">{{ $announcement->title }}</h5>
+                        <div class="card-tools float-right">
+                            <button type="button" class="btn btn-tool edit-announcement" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button type="button" class="btn btn-tool delete-announcement" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
                     </div>
                     <div class="card-body">
                         <p class="card-text">{{ $announcement->content }}</p>
