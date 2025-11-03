@@ -196,6 +196,7 @@ Route::middleware(['auth', 'verified', 'check_profile'])->group(function () {
     | SHARED / ACCOUNT / UTILITIES
     |--------------------------------------------------------------------------
     */
+    Route::get('/enrollments/{enrollment}', [ParentEnrollmentsController::class, 'loadDetailedItem'])->name('enrollments.show');
     Route::get('/user_account', [UsersController::class, 'getUserAccount']);
     Route::post('/change-password', [UsersController::class, 'changePassword'])->name('change.password');
     Route::post('/update-user-account', [UsersController::class, 'updateUserAccount']);
