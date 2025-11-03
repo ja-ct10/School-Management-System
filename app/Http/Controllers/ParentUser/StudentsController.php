@@ -29,13 +29,7 @@ class StudentsController extends Controller
 
     public function index()
     {
-        /* $access = $this->validateUserAccess($this->title);
-        if (!$access) {
-            return redirect("forbidden", 303);
-        } */
-
         $data = [
-            //"access" => $access,
             "title" => $this->title,
             "card_title" => $this->title . " List",
             "ths" => [
@@ -59,7 +53,10 @@ class StudentsController extends Controller
 
     public function minData(Request $request)
     {
+        $user = Auth::user();
+        
         $this->DATA["data"]["items"] = $this->mainModel::where('is_deleted', 0)
+            ->where('parent_user_id', $user->id) // ✅ Filter by logged-in parent
             ->select(
                 $this->mainTbl . '.id as _uuid',
                 $this->mainTbl . '.name',
@@ -77,9 +74,12 @@ class StudentsController extends Controller
 
     public function loadItems(Request $request)
     {
+        $user = Auth::user();
+        
         $wheres = [
             ["users.is_deleted", 0],
             ["users.Profile", 2],
+            [$this->mainTbl . '.parent_user_id', $user->id], // ✅ Always filter by logged-in parent
         ];
 
         $items = User::where($wheres)
@@ -100,28 +100,21 @@ class StudentsController extends Controller
                         WHEN enrollments.grade_level IS NOT NULL 
                         THEN enrollments.grade_level 
                         ELSE 'NOT ENROLLED' 
-                     END AS grade_level")
+                    END AS grade_level")
             ])
-            ->where(function ($query) {
-                $query->whereNull('enrollments.created_at')
-                    ->orWhere('enrollments.created_at', function ($query) {
-                        $query->selectRaw('MAX(created_at)')
-                            ->from('enrollments')
-                            ->where('enrollments.student_id', '=', DB::raw('users.id')) // Ensure it matches the user
-                            ->where('enrollments.is_deleted', 0);
-                    });
-            })
-            ->orderBy('enrollments.created_at', 'desc')
             ->orderBy('users.last_name')
             ->orderBy('users.first_name')
             ->get();
 
-
-        if (count($items) > 0) {
+        if ($items->count() > 0) {
             $this->DATA["remarks"] = "success";
             $this->DATA["message"] = "Data found successfully!";
             $this->DATA["data"]["items"] = $items;
             $this->DATA["data"]["tbl"] = array_search($this->mainModel, $this->MODELS);
+        } else {
+            $this->DATA["remarks"] = "warning";
+            $this->DATA["message"] = "No students found for this parent.";
+            $this->DATA["data"]["items"] = [];
         }
 
         return response()->json($this->DATA);
@@ -129,23 +122,23 @@ class StudentsController extends Controller
 
     public function loadItem(Request $request)
     {
+        $user = Auth::user();
+        
         if ($request->has('id')) {
             $this->DATA["data"]["item"] = $this->mainModel::where($this->mainTbl . ".uuid", $request->id)
+                ->where($this->mainTbl . '.parent_user_id', $user->id) // ✅ Security: Ensure parent owns this student
                 ->join("users", $this->mainTbl . '.user_id', '=', 'users.id')
                 ->join("users AS parent", $this->mainTbl . '.parent_user_id', '=', 'parent.id')
                 ->select([
                     $this->mainTbl . '.uuid AS _uuid',
                     $this->mainTbl . '.is_active',
-
                     $this->mainTbl . '.parent_relation_id',
                     $this->mainTbl . '.gender',
                     $this->mainTbl . '.date_of_birth',
                     $this->mainTbl . '.address',
                     $this->mainTbl . '.nationality',
                     $this->mainTbl . '.religion',
-
                     'parent.uuid as parent_user_id',
-
                     'users.username',
                     'users.last_name',
                     'users.first_name',
@@ -159,6 +152,9 @@ class StudentsController extends Controller
             if ($this->DATA["data"]["item"]) {
                 $this->DATA["remarks"] = "success";
                 $this->DATA["message"] = "Data found successfully!";
+            } else {
+                $this->DATA["remarks"] = "warning";
+                $this->DATA["message"] = "No data found!";
             }
         }
 
@@ -167,40 +163,47 @@ class StudentsController extends Controller
 
     public function loadDetailedItem($uuid)
     {
+        $user = Auth::user();
+        
         $item = Students::where($this->mainTbl . '.uuid', $uuid)
+            ->where($this->mainTbl . '.parent_user_id', $user->id) // ✅ Security check
             ->with([
                 'parent',
                 'user',
                 'enrollments'
             ])
             ->first();
+            
+        if (!$item) {
+            return response()->json(['error' => 'Student not found or unauthorized'], 404);
+        }
+        
         return response()->json($item);
     }
 
     public function getLatestEnrollment($uuid)
     {
+        $user = Auth::user();
+        
         $item = Students::where($this->mainTbl . '.uuid', $uuid)
+            ->where($this->mainTbl . '.parent_user_id', $user->id) // ✅ Security check
             ->with([
                 'parent',
                 'user',
                 'enrollments'
             ])
             ->first();
+            
+        if (!$item) {
+            return response()->json(['error' => 'Student not found or unauthorized'], 404);
+        }
+        
         return response()->json($item->enrollments()->orderBy('id', 'desc')->first());
     }
 
     public function saveData(Request $request)
     {
-        /* $access = $this->validateUserAccess($this->title);
-        // access with less than 2 can't add or edit
-        if ($access < 2) {
-            return redirect('forbidden', 303);
-        }
-        // access 2 can't edit item, so if id has value then return
-        if ($request->id && $access == 2) {
-            return redirect('unauthorized', 303);
-        } */
-
+        $user = Auth::user();
         // Validate the request data
         $validator = \Validator::make($request->all(), $this->mainModel::rules($request->id), $this->mainModel::$messages);
         if ($validator->fails()) {
@@ -213,7 +216,16 @@ class StudentsController extends Controller
 
         $user_id = "";
         if ($request->id) {
-            $studentInfo = $this->mainModel::where('uuid', $request->id)->first();
+            $studentInfo = $this->mainModel::where('uuid', $request->id)
+                ->where('parent_user_id', $user->id)
+                ->first();
+
+            if (!$studentInfo) {
+                $this->DATA["remarks"] = "error";
+                $this->DATA["message"] = "Student not found or you don't have permission to edit.";
+                return response()->json($this->DATA);
+            }
+            
             $user_id = $studentInfo->user->uuid;
         }
         // Validate the request data from User
@@ -226,11 +238,10 @@ class StudentsController extends Controller
             return response()->json($this->DATA);
         }
 
-        // for future, implement extra validation if parent exist/active/deleted??
-        $request["parent_user_id"] = User::where("uuid", $request->parent_user_id)->value("id");
+        $parent_user_id = $user->id;
 
         $standardData = [
-            'parent_user_id' => $request->parent_user_id,
+            'parent_user_id' => $parent_user_id,
             'parent_relation_id' => $request->parent_relation_id,
             'gender' => $request->gender,
             'date_of_birth' => $request->date_of_birth,
@@ -257,69 +268,68 @@ class StudentsController extends Controller
         ];
 
         // Wrap the database operations in a try-catch block
-        // try {
-        //     // Start a database transaction
-        //     DB::beginTransaction();
+        DB::beginTransaction();
+        try {
+            if ($request->has('id') && $request->id) {
+                $_uuid = $request->id;
+                $model = $this->mainModel::where('uuid', $_uuid)
+                    ->where('parent_user_id', $user->id) // ✅ Double-check ownership
+                    ->firstOrFail();
+                    
+                $updateData = ['updated_by' => Auth::id()];
+                $mergedData = array_merge($standardData, $updateData);
+                $model->update($mergedData);
 
-        // Check if the ID is present in the request
-        if ($request->has('id') && $request->id) {
-            // If ID is present, update an existing record
-            $_uuid = $request->id;
-            $model = $this->mainModel::where('uuid', $_uuid)->firstOrFail();
-            $updateData = [
-                'updated_by' => Auth::id(),
-            ];
-            $mergedData = array_merge($standardData, $updateData);
-            $model->update($mergedData);
+                $user_record = NewUser::where('id', $model->user_id)->firstOrFail();
+                $mergedData = array_merge($userData, $updateData);
+                $user_record->update($mergedData);
 
-            $user_id = $model->user_id;
-            $user = NewUser::where('id', $user_id)->firstOrFail();
-            $mergedData = array_merge($userData, $updateData);
-            $user->update($mergedData);
+                $this->DATA["message"] = "Data successfully saved in database!";
+            } else {
+                $_uuid = Str::uuid();
+                $insertData = [
+                    'created_by' => Auth::id(),
+                    'uuid' => $_uuid,
+                ];
 
-            $this->DATA["message"] = "Data successfully saved in database!";
-        } else {
-            // If ID is not present, create a new record
-            $_uuid = Str::uuid();
-            $insertData = [
-                'created_by' => Auth::id(),
-                'uuid' => $_uuid,
-            ];
+                $userData["password"] = Hash::make($request->username);
+                $mergedData = array_merge($userData, $insertData);
+                $user_record = new NewUser($mergedData);
+                $user_record->save();
+                $insertData["user_id"] = $user_record->id;
 
-            $userData["password"] = Hash::make($request->username);
-            $mergedData = array_merge($userData, $insertData);
-            $user = new NewUser($mergedData);
-            $user->save();
-            $insertData["user_id"] = $user->id;
+                $mergedData = array_merge($standardData, $insertData);
+                $model = new $this->mainModel($mergedData);
+                $model->save();
 
-            $mergedData = array_merge($standardData, $insertData);
-            $model = new $this->mainModel($mergedData);
-            $model->save();
+                $this->DATA["message"] = "Data successfully inserted in database!";
+            }
+            
+            $standardData["_uuid"] = $_uuid;
+            $this->DATA["data"]["item"] = array_merge($standardData, $userData);
 
-            $this->DATA["message"] = "Data successfully inserted in database!";
+            DB::commit();
+            $this->DATA["remarks"] = "success";
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $this->DATA["remarks"] = "error";
+            $this->DATA["message"] = print_r($e);
         }
-        $standardData["_uuid"] = $_uuid;
-        $this->DATA["data"]["item"] = array_merge($standardData, $userData);;
-
-        // Commit the transaction if everything is successful
-        DB::commit();
-        $this->DATA["remarks"] = "success";
-        // } catch (\Exception $e) {
-        //     // An exception occurred, rollback the transaction
-        //     DB::rollBack();
-        //     $this->DATA["remarks"] = "error";
-        //     $this->DATA["message"] = print_r($e);
-        // }
 
         return response()->json($this->DATA);
     }
 
     public function deleteData(Request $request)
     {
+        $user = Auth::user();
+
         DB::beginTransaction();
         try {
             // If ID is present, update an existing record
-            $model = $this->mainModel::where('uuid', $request->id)->firstOrFail();
+            $model = $this->mainModel::where('uuid', $request->id)
+                ->where('parent_user_id', $user->id)
+                ->firstOrFail();
+
             $model->update([
                 'is_deleted' => 1,
                 'updated_by' => Auth::id(),
@@ -339,13 +349,14 @@ class StudentsController extends Controller
 
     public function selectOptions($filters = null, $select = null)
     {
+        $user = Auth::user();
         $this->mainModel = 'App\\Models\\User'; // Set your model class name here
         $this->mainTbl = 'users'; // Set your table name here
-        $where = [];
 
-        // Exclude deleted
-        $where[] = [$this->mainTbl . '.is_deleted', 0];
-        $where[] = [$this->mainTbl . '.Profile', 2]; // student profile is 2
+        $where = [
+            [$this->mainTbl . '.is_deleted', 0],
+            [$this->mainTbl . '.Profile', 2],
+        ];
 
         if ($filters) {
             foreach ($filters as $filter_key => $filter_value) {
@@ -361,6 +372,8 @@ class StudentsController extends Controller
         }
 
         return $this->mainModel::where($where)
+            ->join('student_infos', 'student_infos.user_id', '=', 'users.id')
+            ->where('student_infos.parent_user_id', $user->id) // ✅ Filter by parent
             ->select($select)
             ->orderBy($this->mainTbl . ".last_name")
             ->orderBy($this->mainTbl . ".first_name")
