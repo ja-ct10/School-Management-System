@@ -134,6 +134,11 @@ Route::middleware(['auth', 'verified', 'check_profile'])->group(function () {
             Route::post('/PAYMENT-save-data', [ClientPaymentsController::class, 'saveData']);
             Route::post('/PAYMENT-delete-data', [ClientPaymentsController::class, 'deleteData']);
             Route::post('/PAYMENT-min-data', [ClientPaymentsController::class, 'minData']);
+
+            // Home (Announcements)
+            Route::get('/home', function () {
+                return view('client-admin.home');
+            })->name('home.index');
         });
 
     /*
