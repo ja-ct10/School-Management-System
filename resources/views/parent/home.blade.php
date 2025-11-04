@@ -1,5 +1,5 @@
 {{-- 
-    TODO BACKEND: Create ParentController@index method
+    BACKEND: Create ParentController@index method
 
     Required Data to Pass:
     -------------------
@@ -107,7 +107,6 @@
                 <div class="card announcement-card" data-announcement-id="{{ $announcement->id }}">
                     <div class="card-header">
                         <h5 class="card-title">{{ $announcement->title }}</h5>
-                        <small class="text-muted">By {{ $announcement->author }} on {{ \Carbon\Carbon::parse($announcement->date)->format('M d, Y') }}</small>
                     </div>
                     <div class="card-body">
                         <p class="card-text">{{ $announcement->content }}</p>
@@ -123,6 +122,7 @@
                                     <i class="fas fa-comments"></i> Comments ({{ $announcement->comments_count }})
                                 </a>
                             </div>
+                            <small class="text-muted">By {{ $announcement->author }} on {{ \Carbon\Carbon::parse($announcement->date)->format('M d, Y') }}</small>
                         </div>
                         <div id="comments-{{ $announcement->id }}" class="collapse mt-3">
                             <div class="comment-section">
