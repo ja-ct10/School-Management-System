@@ -34,13 +34,13 @@
  * - Return consistent JSON responses
  */
 
-// Shared Announcement Store using localStorage
+//Announcement Store using localStorage
 function getAnnouncements() {
     const stored = localStorage.getItem('school_announcements');
     if (stored) {
         return JSON.parse(stored);
     }
-    // Return default sample data if nothing stored
+    
     return [
         {
             id: 1,
@@ -155,16 +155,9 @@ function deleteAnnouncementSimulation(id) {
     return true;
 }
 
-// Use YOUR existing JavaScript patterns:
-// - Do you use jQuery or vanilla JS?
-// - Do you use modules/classes or functions?
-// - What's your error handling pattern?
-// - How do you show notifications (toastr, sweet alert, custom)?
-
-// IMPORTANT: Include commented-out fetch() calls with detailed TODO
 
 /*
-TODO BACKEND: Uncomment this when API endpoint is ready
+BackEnd:Uncomment this when API endpoint is ready...
 
 fetch(`/api/announcements/${announcementId}/comments`, {
     method: 'POST',
@@ -206,7 +199,7 @@ $(document).ready(function() {
         const id = btn.data('id');
         const isLiked = btn.hasClass('liked');
 
-        // TODO BACKEND: Replace with actual API call
+        //BACKEND: Replace with actual API call
         toggleLikeSimulation(type, id, btn, isLiked);
     });
 
@@ -222,7 +215,7 @@ $(document).ready(function() {
             return;
         }
 
-        // TODO BACKEND: Replace with actual API call
+        //BACKEND: Replace with actual API call
         addCommentSimulation(announcementId, commentText, form);
     });
 
@@ -272,7 +265,7 @@ $(document).ready(function() {
             return;
         }
 
-        // TODO BACKEND: Replace with actual API call
+        //BACKEND: Replace with actual API call
         addReplySimulation(parentType, parentId, replyText, form);
     });
 
@@ -311,7 +304,7 @@ $(document).ready(function() {
         const commentId = commentElement.attr('id').replace('comment-', '');
 
         if (confirm('Are you sure you want to delete this comment?')) {
-            // TODO BACKEND: Replace with actual API call
+            //BACKEND: Replace with actual API call
             deleteCommentSimulation(commentId, commentElement);
         }
     });
@@ -323,7 +316,7 @@ $(document).ready(function() {
         const replyId = replyElement.attr('id').replace('reply-', '');
 
         if (confirm('Are you sure you want to delete this reply?')) {
-            // TODO BACKEND: Replace with actual API call
+            //BACKEND: Replace with actual API call
             deleteReplySimulation(replyId, replyElement);
         }
     });
@@ -914,7 +907,7 @@ function getCsrfToken() {
     return document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 }
 
-// TODO BACKEND: Uncomment and modify these functions when API is ready
+//BACKEND: Uncomment and modify these functions when API is ready
 
 /*
 async function addComment(announcementId, commentText) {
