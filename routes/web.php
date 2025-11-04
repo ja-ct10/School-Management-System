@@ -18,7 +18,8 @@ use App\Http\Controllers\ClientAdmin\{
     StudentsController as ClientStudentsController,
     FeesController as ClientFeesController,
     EnrollmentsController as ClientEnrollmentsController,
-    PaymentsController as ClientPaymentsController
+    PaymentsController as ClientPaymentsController,
+    HomeController as ClientHomeController
 };
 
 // Parent Controllers
@@ -29,7 +30,8 @@ use App\Http\Controllers\ParentUser\{
     StudentsController as ParentStudentsController,
     FeesController as ParentFeesController,
     EnrollmentsController as ParentEnrollmentsController,
-    PaymentsController as ParentPaymentsController
+    PaymentsController as ParentPaymentsController,
+    HomeController as ParentHomeController
 };
 
 // ------------------------------------------------------------
@@ -87,6 +89,9 @@ Route::middleware(['auth', 'verified', 'check_profile'])->group(function () {
 
             // Payments
             Route::get('/payments', [ClientPaymentsController::class, 'index'])->name('payments.index');
+
+            // Home (Announcements, Comments, Likes)
+            Route::get('/home', [ClientHomeController::class, 'index'])->name('home.index');
         });
 
     /*
@@ -110,6 +115,9 @@ Route::middleware(['auth', 'verified', 'check_profile'])->group(function () {
 
             // Payments
             Route::get('/payments', [ParentPaymentsController::class, 'index'])->name('payments.index');
+
+            // Home (Announcements, Comments, Likes)
+            Route::get('/home', [ParentHomeController::class, 'index'])->name('home.index');
         });
 
     /*
