@@ -22,6 +22,15 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 /*
 |--------------------------------------------------------------------------
+| Parent Registration API
+|--------------------------------------------------------------------------
+*/
+
+// Parent registration API with full backend implementation
+Route::post('/parents/register', [App\Http\Controllers\Api\ParentRegistrationController::class, 'register']);
+
+/*
+|--------------------------------------------------------------------------
 | Announcement Comments API
 |--------------------------------------------------------------------------
 | TODO BACKEND: Create AnnouncementCommentController with these methods
