@@ -42,6 +42,11 @@ use App\Http\Controllers\ParentUser\{
 // ------------------------------------------------------------
 Auth::routes(['verify' => true]);
 
+// Parent Registration Route
+Route::get('/parent/register', function () {
+    return view('auth.parent-registration');
+})->name('parent.register');
+
 Route::get('/', fn() => redirect()->route('login'));
 
 // ------------------------------------------------------------
