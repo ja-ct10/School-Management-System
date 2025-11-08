@@ -15,7 +15,9 @@ class Payments extends Model
         'enrollment_fee_id',
         'amount',
         'mop_id',
-
+        'proof_of_payment',
+        'status',
+        'remarks',
         'uuid',
         'created_by',
         'updated_by',
@@ -26,11 +28,11 @@ class Payments extends Model
     // Validation rules
     public static function rules($id = null)
     {
-        $rules = [
-            // 'student_id' => ['required'],
+        return [
+            'status' => ['required', Rule::in(['Pending', 'Approved', 'Rejected'])],
+            'remarks' => 'nullable|string',
+            'proof_of_payment' => 'required|file|mimes:png,jpeg,jpg|max:2048'
         ];
-
-        return $rules;
     }
 
     // Custom error messages
