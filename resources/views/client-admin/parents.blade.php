@@ -262,11 +262,7 @@
                                                 <input type="text" class="form-control" name="suffix"
                                                     id="inputSuffix" placeholder="e.g. Jr., Sr., III">
                                             </div>
-                                            <div class="form-group">
-                                                <label for="inputBirthdate">Birthdate</label>
-                                                <input type="date" class="form-control" name="birthdate"
-                                                    id="inputBirthdate">
-                                            </div>
+
                                             <div class="form-group">
                                                 <label for="selectGender">Gender</label>
                                                 <select name="gender" id="selectGender" class="form-control">

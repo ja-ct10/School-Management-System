@@ -17,7 +17,7 @@ class Parents extends Model
         'middle_name',
         'last_name',
         'suffix',
-        'birthdate',
+
         'gender',
         'civil_status',
         'occupation',

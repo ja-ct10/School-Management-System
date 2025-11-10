@@ -22,9 +22,7 @@ const initializeFormValidation = () => {
             last_name: {
                 required: true
             },
-            birthdate: {
-                required: true
-            },
+
             gender: {
                 required: true
             },
@@ -56,9 +54,7 @@ const initializeFormValidation = () => {
             last_name: {
                 required: "Last name is required"
             },
-            birthdate: {
-                required: "Birthdate is required"
-            },
+
             gender: {
                 required: "Please select your gender"
             },
@@ -184,7 +180,7 @@ const resetForm = () => {
 };
 
 const nextTab = () => {
-    const personalFields = ['first_name', 'last_name', 'birthdate', 'gender', 'civil_status', 'occupation'];
+    const personalFields = ['first_name', 'last_name', 'gender', 'civil_status', 'occupation'];
     let isValid = true;
 
     personalFields.forEach(field => {

@@ -26,7 +26,7 @@ class ParentRegistrationController extends Controller
             'middle_name' => 'nullable|string|max:255',
             'last_name' => 'required|string|max:255',
             'suffix' => 'nullable|string|max:50',
-            'birthdate' => 'required|date|before:today',
+
             'gender' => 'required|in:Male,Female,Other',
             'civil_status' => 'required|in:Single,Married,Widowed,Divorced',
             'occupation' => 'required|string|max:255',
@@ -82,7 +82,7 @@ class ParentRegistrationController extends Controller
                 'middle_name' => $request->middle_name,
                 'last_name' => $request->last_name,
                 'suffix' => $request->suffix,
-                'birthdate' => $request->birthdate,
+
                 'gender' => $request->gender,
                 'civil_status' => $request->civil_status,
                 'occupation' => $request->occupation,

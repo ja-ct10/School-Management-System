@@ -170,7 +170,7 @@ class ParentsController extends Controller
             'middle_name' => $request->middle_name,
             'last_name' => $request->last_name,
             'suffix' => $request->suffix,
-            'birthdate' => $request->birthdate,
+
             'gender' => $request->gender,
             'civil_status' => $request->civil_status,
             'occupation' => $request->occupation,

@@ -85,16 +85,7 @@
                 <span class="invalid-feedback" role="alert" id="suffix_error"></span>
             </div>
 
-            {{-- Birthdate --}}
-            <div class="input-group mb-3">
-                <input type="date" id="birthdate" name="birthdate" class="form-control" required>
-                <div class="input-group-append">
-                    <div class="input-group-text">
-                        <span class="fas fa-calendar {{ config('adminlte.classes_auth_icon', '') }}"></span>
-                    </div>
-                </div>
-                <span class="invalid-feedback" role="alert" id="birthdate_error"></span>
-            </div>
+
 
             {{-- Gender --}}
             <div class="input-group mb-3">
