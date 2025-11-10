@@ -166,7 +166,22 @@ class ParentsController extends Controller
         }
 
         $standardData = [
+            'first_name' => $request->first_name,
+            'middle_name' => $request->middle_name,
+            'last_name' => $request->last_name,
+            'suffix' => $request->suffix,
+            'birthdate' => $request->birthdate,
+            'gender' => $request->gender,
+            'civil_status' => $request->civil_status,
             'occupation' => $request->occupation,
+            'house_no' => $request->house_no,
+            'street_name' => $request->street_name,
+            'barangay' => $request->barangay,
+            'city' => $request->city,
+            'province' => $request->province,
+            'telephone' => $request->tel_no,
+            'cellphone' => $request->cp_no,
+            'email' => $request->email,
 
             'is_active' => $request->is_active,
         ];

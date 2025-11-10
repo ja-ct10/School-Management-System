@@ -283,3 +283,12 @@ body .main-sidebar[class*="sidebar-dark-"] {
         transform: translateY(0);
     }
 }
+
+/* Fix for all form dropdown heights */
+.form-control.select, .form-control[is="select"], select.form-control {
+  height: auto !important;
+  min-height: calc(2.25rem + 2px);
+  line-height: 1.5 !important;
+  padding: 0.375rem 0.75rem !important;
+  vertical-align: middle !important;
+}

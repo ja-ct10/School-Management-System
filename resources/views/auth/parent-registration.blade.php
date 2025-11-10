@@ -2,6 +2,9 @@
 
 @section('adminlte_css_pre')
 <link rel="stylesheet" href="{{ asset('vendor/icheck-bootstrap/icheck-bootstrap.min.css') }}">
+<link rel="stylesheet" href="{{ asset('css/form_styles.css') }}">
+<link rel="stylesheet" href="{{ asset('css/toast.css') }}">
+
 @stop
 
 @php( $login_url = View::getSection('login_url') ?? config('adminlte.login_url', 'login') )
@@ -33,6 +36,7 @@
 </ul>
 
 <form id="registrationForm">
+    @csrf
     <input type="hidden" name="role" value="parent">
 
     <div class="tab-content" id="registrationTabContent">
@@ -125,9 +129,20 @@
                 <span class="invalid-feedback" role="alert" id="civil_status_error"></span>
             </div>
 
+            {{-- Occupation --}}
+            <div class="input-group mb-3">
+                <input type="text" id="occupation" name="occupation" class="form-control" required placeholder="Occupation">
+                <div class="input-group-append">
+                    <div class="input-group-text">
+                        <span class="fas fa-briefcase {{ config('adminlte.classes_auth_icon', '') }}"></span>
+                    </div>
+                </div>
+                <span class="invalid-feedback" role="alert" id="occupation_error"></span>
+            </div>
+
             <div class="row">
                 <div class="col-12">
-                    <button type="button" class="btn btn-block {{ config('adminlte.classes_auth_btn', 'btn-flat btn-primary') }}" onclick="nextTab()">Next</button>
+                    <button type="button" id="nextTabBtn" class="btn btn-block {{ config('adminlte.classes_auth_btn', 'btn-flat btn-primary') }}">Next</button>
                     @if($login_url)
                     <p class="text-center mt-3 mb-0">
                         <a href="{{ $login_url }}">
@@ -256,7 +271,7 @@
 
             <div class="row">
                 <div class="col-6">
-                    <button type="button" class="btn btn-block btn-secondary" onclick="prevTab()">Previous</button>
+                    <button type="button" id="prevTabBtn" class="btn btn-block btn-secondary">Previous</button>
                 </div>
                 <div class="col-6">
                     <button type="button" id="registerBtn" class="btn btn-block {{ config('adminlte.classes_auth_btn', 'btn-flat btn-primary') }}">Register</button>
@@ -267,23 +282,29 @@
 </form>
 @stop
 
+<!-- Success Modal -->
+<div class="modal fade" id="successModal" tabindex="-1" role="dialog" aria-labelledby="successModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="successModalLabel">Registration Successful</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="successMessage">Registration successful! Welcome to the system.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="continueBtn">Continue to Login</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @push('js')
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+<script src="{{ asset('js/toast.js') }}"></script>
 <script src="{{ asset('js/parent/parent-registration.js') }}"></script>
-<script>
-function nextTab() {
-    $('#personal-tab').removeClass('active');
-    $('#personal').removeClass('show active');
-    $('#contact-tab').addClass('active');
-    $('#contact').addClass('show active');
-}
-
-function prevTab() {
-    $('#contact-tab').removeClass('active');
-    $('#contact').removeClass('show active');
-    $('#personal-tab').addClass('active');
-    $('#personal').addClass('show active');
-}
-</script>
 @endpush
