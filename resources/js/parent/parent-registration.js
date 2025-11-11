@@ -140,6 +140,11 @@ const handleSuccess = (response) => {
     // Show success modal instead of redirecting
     $('#successModal').modal('show');
     $('#successMessage').text('Registration successful. Check your email to verify your account and receive your login credentials.');
+
+    // Handle continue button click
+    $('#continueBtn').on('click', function() {
+        window.location.href = '/login';
+    });
 };
 
 const handleError = (xhr) => {

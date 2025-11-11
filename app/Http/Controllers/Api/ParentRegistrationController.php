@@ -42,7 +42,7 @@ class ParentRegistrationController extends Controller
             'province' => 'required|string|max:255',
             'telephone' => 'nullable|string|max:20',
             'cellphone' => ['required', 'string', new PhilippineMobileRule],
-            'email' => 'required|string|email|max:255|unique:users,email',
+            'email' => 'required|string|email|max:255',
             'role' => 'required|in:parent',
         ]);
 
