@@ -23,11 +23,13 @@ class ParentWelcomeVerification extends Mailable implements ShouldQueue
      * @param string $plainPassword
      * @return void
      */
-    public function __construct($user, $plainPassword)
+    public function __construct($user, $plainPassword = null)
     {
         $this->user = $user;
         $this->plainPassword = $plainPassword;
-        $this->verificationUrl = URL::to('/verify-email/' . $user->email_verification_token);
+        $this->verificationUrl = URL::signedRoute('parent.verification.verify', [
+            'token' => $user->email_verification_token,
+        ]);
     }
 
     /**
@@ -41,7 +43,6 @@ class ParentWelcomeVerification extends Mailable implements ShouldQueue
                     ->view('emails.parent-welcome-verification')
                     ->with([
                         'user' => $this->user,
-                        'plainPassword' => $this->plainPassword,
                         'verificationUrl' => $this->verificationUrl,
                     ]);
     }

@@ -90,12 +90,12 @@ function prepareTableRow(value) {
         `<a href="javascript:void(0)" class="btn btn-warning btn-sm btn-flat ${canActivate}" onclick="activate(1, '${data_id}', '${model}')">Inactive</a>`;
 
     // Email verification badge
-    var emailVerifiedBadge = value.email_verified_at ?
+    var emailVerifiedBadge = value.is_verified ?
         '<span class="badge badge-success">Verified</span>' :
         '<span class="badge badge-warning">Unverified</span>';
 
     // Resend verification button (only for unverified)
-    var resendBtn = !value.email_verified_at ?
+    var resendBtn = !value.is_verified ?
         `<a href="javascript:void(0)" class="btn btn-secondary btn-sm btn-flat" title="Resend Verification" onclick="resendVerification('${value.email}')"><i class="fas fa-envelope"></i> Resend</a>` :
         '<span class="text-muted">N/A</span>';
 
@@ -120,9 +120,9 @@ function prepareTableRow(value) {
         trimData(value.email, "N/A"),
         trimData(value.contacts, "N/A"),
         btnStatus,
+        btnActions,
         emailVerifiedBadge,
         resendBtn,
-        btnActions,
     ];
 }
 /** End prepareTableRow */

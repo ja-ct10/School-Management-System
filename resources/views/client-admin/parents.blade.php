@@ -170,12 +170,12 @@
                                                 </div>
                                                 <div class="col-md-6">
                                                     <div class="form-group">
-                                                        <label for="selectCity">City / Municipality</label>
+                                                        <label for="selectCity">City / Municipality <span class="text-danger">*</span></label>
                                                         <div class="input-group">
                                                             <div class="input-group-prepend">
                                                                 <span class="input-group-text"><i class="fas fa-city"></i></span>
                                                             </div>
-                                                            <select name="city" id="selectCity" class="form-control">
+                                                            <select name="city" id="selectCity" class="form-control required">
                                                                 <option value="">Select City/Municipality</option>
                                                                 <option value="Manila">Manila</option>
                                                                 <option value="Quezon City">Quezon City</option>
@@ -193,12 +193,12 @@
                                                 </div>
                                             </div>
                                             <div class="form-group">
-                                                <label for="selectProvince">Province</label>
+                                                <label for="selectProvince">Province <span class="text-danger">*</span></label>
                                                 <div class="input-group">
                                                     <div class="input-group-prepend">
                                                         <span class="input-group-text"><i class="fas fa-map"></i></span>
                                                     </div>
-                                                    <select name="province" id="selectProvince" class="form-control">
+                                                    <select name="province" id="selectProvince" class="form-control required">
                                                         <option value="">Select Province</option>
                                                         <option value="Metro Manila">Metro Manila</option>
                                                         <option value="Cebu">Cebu</option>

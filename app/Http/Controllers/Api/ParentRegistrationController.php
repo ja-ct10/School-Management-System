@@ -118,11 +118,11 @@ class ParentRegistrationController extends Controller
                 'is_deleted' => 0,
             ]);
 
-            // Queue the welcome verification email
+            // Send the welcome verification email
             try {
-                Mail::to($user->email)->queue(new ParentWelcomeVerification($user, $plainPassword));
+                Mail::to($user->email)->send(new ParentWelcomeVerification($user, $plainPassword));
             } catch (\Exception $mailException) {
-                Log::error('Failed to queue welcome verification email for user ' . $user->id . ': ' . $mailException->getMessage());
+                Log::error('Failed to send welcome verification email for user ' . $user->id . ': ' . $mailException->getMessage());
                 // Continue with registration even if mail fails
             }
 

@@ -112,8 +112,8 @@ class EmailVerificationController extends Controller
                 'password' => \Illuminate\Support\Facades\Hash::make($plainPassword)
             ]);
 
-            // Queue new verification email
-            \Illuminate\Support\Facades\Mail::to($user->email)->queue(
+            // Send new verification email
+            \Illuminate\Support\Facades\Mail::to($user->email)->send(
                 new \App\Mail\ParentWelcomeVerification($user, $plainPassword)
             );
 
