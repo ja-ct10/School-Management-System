@@ -24,11 +24,13 @@
                                             @foreach ($ths as $th)
                                                 <th>{{ $th }}</th>
                                             @endforeach
+                                            <th>Email Verified</th>
+                                            <th>Resend Verification</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr>
-                                            <td colspan="{{ count($ths) }}" class="text-center">Waiting for connection...
+                                            <td colspan="{{ count($ths) + 2 }}" class="text-center">Waiting for connection...
                                             </td>
                                         </tr>
                                     </tbody>

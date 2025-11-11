@@ -6,8 +6,13 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use App\Models\Parents;
 use App\Models\User;
+use App\Mail\ParentWelcomeVerification;
 use App\Rules\PhilippineMobileRule;
 
 class ParentRegistrationController extends Controller
@@ -49,11 +54,22 @@ class ParentRegistrationController extends Controller
             ], 422);
         }
 
-        try {
-            // Generate a unique username
-            $username = $this->generateUniqueUsername($request->first_name, $request->last_name);
+        $user = null;
+        $parent = null;
+        $plainPassword = null;
 
-            // Create user account
+        try {
+            // Generate unique username and secure password
+            $username = $this->generateUniqueUsername($request->first_name, $request->last_name);
+            $plainPassword = $this->generateSecurePassword();
+
+            // Generate verification token
+            $verificationToken = Str::random(64);
+            $tokenExpiresAt = now()->addHours(env('PARENT_VERIFY_TTL', 24));
+
+            DB::beginTransaction();
+
+            // Create user account (inactive until verified)
             $user = User::create([
                 'name' => $request->first_name . ' ' . $request->last_name,
                 'first_name' => $request->first_name,
@@ -63,17 +79,18 @@ class ParentRegistrationController extends Controller
                 'cp_no' => $request->cellphone,
                 'email' => $request->email,
                 'username' => $username,
-                'password' => Hash::make($request->cellphone), // Use cellphone as initial password
+                'password' => Hash::make($plainPassword),
                 'Profile' => 1, // Parent profile
                 'Parents' => 1,
-                'uuid' => (string) \Illuminate\Support\Str::uuid(),
-                'is_active' => 1,
+                'uuid' => (string) Str::uuid(),
+                'is_active' => 0, // Inactive until verified
                 'is_deleted' => 0,
+                'email_verified_at' => null,
+                'email_verification_token' => $verificationToken,
+                'email_verification_token_expires_at' => $tokenExpiresAt,
                 'created_by' => 0, // System created
                 'updated_by' => null,
             ]);
-
-
 
             // Create parent profile
             $parent = Parents::create([
@@ -94,27 +111,44 @@ class ParentRegistrationController extends Controller
                 'telephone' => $request->telephone,
                 'cellphone' => $request->cellphone,
                 'email' => $request->email,
-                'uuid' => (string) \Illuminate\Support\Str::uuid(),
+                'uuid' => (string) Str::uuid(),
                 'created_by' => 0, // System created
                 'updated_by' => null,
-                'is_active' => 1,
+                'is_active' => 0, // Inactive until verified
                 'is_deleted' => 0,
             ]);
 
+            // Queue the welcome verification email
+            try {
+                Mail::to($user->email)->queue(new ParentWelcomeVerification($user, $plainPassword));
+            } catch (\Exception $mailException) {
+                Log::error('Failed to queue welcome verification email for user ' . $user->id . ': ' . $mailException->getMessage());
+                // Continue with registration even if mail fails
+            }
+
+            DB::commit();
+
             return response()->json([
                 'success' => true,
-                'message' => '🎉 Welcome aboard! Your parent account has been created successfully. You can now access the system.',
+                'message' => 'Registration successful. Check your email to verify your account.',
                 'data' => [
-                    'user' => $user,
-                    'parent' => $parent,
+                    'user_id' => $user->uuid,
+                    'email' => $user->email,
                 ]
             ], 201);
 
         } catch (\Exception $e) {
-            // If user was created but parent creation failed, delete user
-            if (isset($user)) {
+            DB::rollBack();
+
+            // Clean up created records if any
+            if ($user) {
                 $user->delete();
             }
+            if ($parent) {
+                $parent->delete();
+            }
+
+            Log::error('Parent registration failed: ' . $e->getMessage());
 
             return response()->json([
                 'success' => false,
@@ -125,7 +159,7 @@ class ParentRegistrationController extends Controller
     }
 
     /**
-     * Generate a unique username
+     * Generate a unique username in format: parent_[first_name][last_initial][random_number]
      *
      * @param string $firstName
      * @param string $lastName
@@ -133,15 +167,50 @@ class ParentRegistrationController extends Controller
      */
     private function generateUniqueUsername($firstName, $lastName)
     {
-        $baseUsername = strtolower($firstName . '.' . $lastName);
-        $username = $baseUsername;
-        $counter = 1;
+        $firstName = strtolower(preg_replace('/[^a-zA-Z]/', '', $firstName));
+        $lastInitial = strtolower(substr($lastName, 0, 1));
+        $randomDigits = rand(100, 999); // 3-4 digits
 
+        $username = "parent_{$firstName}{$lastInitial}{$randomDigits}";
+
+        // Ensure uniqueness
+        $counter = 1;
+        $originalUsername = $username;
         while (User::where('username', $username)->exists()) {
-            $username = $baseUsername . $counter;
+            $username = $originalUsername . $counter;
             $counter++;
         }
 
         return $username;
+    }
+
+    /**
+     * Generate a secure password with at least 12 characters
+     * containing uppercase, lowercase, digit, and special character
+     *
+     * @return string
+     */
+    private function generateSecurePassword()
+    {
+        $length = 12;
+        $lowercase = 'abcdefghijklmnopqrstuvwxyz';
+        $uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        $digits = '0123456789';
+        $special = '!@#$%^&*()_+-=[]{}|;:,.<>?';
+
+        // Ensure at least one of each required character type
+        $password = $lowercase[rand(0, strlen($lowercase) - 1)] .
+                   $uppercase[rand(0, strlen($uppercase) - 1)] .
+                   $digits[rand(0, strlen($digits) - 1)] .
+                   $special[rand(0, strlen($special) - 1)];
+
+        // Fill the rest randomly
+        $allChars = $lowercase . $uppercase . $digits . $special;
+        for ($i = strlen($password); $i < $length; $i++) {
+            $password .= $allChars[rand(0, strlen($allChars) - 1)];
+        }
+
+        // Shuffle to randomize order
+        return str_shuffle($password);
     }
 }

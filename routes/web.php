@@ -47,6 +47,10 @@ Route::get('/parent/register', function () {
     return view('auth.parent-registration');
 })->name('parent.register');
 
+// Email Verification Routes
+Route::get('/verify-email/{token}', [App\Http\Controllers\Auth\EmailVerificationController::class, 'verify'])->name('parent.verification.verify');
+Route::post('/parent/resend-verification', [App\Http\Controllers\Auth\EmailVerificationController::class, 'resend'])->middleware('throttle:3,15')->name('parent.verification.resend');
+
 Route::get('/', fn() => redirect()->route('login'));
 
 // ------------------------------------------------------------

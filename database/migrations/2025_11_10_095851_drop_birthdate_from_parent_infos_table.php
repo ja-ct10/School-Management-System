@@ -13,9 +13,10 @@ class DropBirthdateFromParentInfosTable extends Migration
      */
     public function up()
     {
-        Schema::table('parent_infos', function (Blueprint $table) {
-            $table->dropColumn('birthdate');
-        });
+        // Column 'birthdate' was never added, so no need to drop
+        // Schema::table('parent_infos', function (Blueprint $table) {
+        //     $table->dropColumn('birthdate');
+        // });
     }
 
     /**

@@ -137,10 +137,9 @@ const submitRegistration = () => {
 const handleSuccess = (response) => {
     clearAllErrors();
 
-    toast.success(response.message || 'Registration successful! Welcome to the system.', 5000, 'Success');
-    setTimeout(() => {
-        window.location.href = '/login';
-    }, 3000);
+    // Show success modal instead of redirecting
+    $('#successModal').modal('show');
+    $('#successMessage').text('Registration successful. Check your email to verify your account and receive your login credentials.');
 };
 
 const handleError = (xhr) => {

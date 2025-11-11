@@ -89,6 +89,16 @@ function prepareTableRow(value) {
         `<a href="javascript:void(0)" class="btn btn-success btn-sm btn-flat ${canActivate}" onclick="activate(0, '${data_id}', '${model}')">Active</a>` :
         `<a href="javascript:void(0)" class="btn btn-warning btn-sm btn-flat ${canActivate}" onclick="activate(1, '${data_id}', '${model}')">Inactive</a>`;
 
+    // Email verification badge
+    var emailVerifiedBadge = value.email_verified_at ?
+        '<span class="badge badge-success">Verified</span>' :
+        '<span class="badge badge-warning">Unverified</span>';
+
+    // Resend verification button (only for unverified)
+    var resendBtn = !value.email_verified_at ?
+        `<a href="javascript:void(0)" class="btn btn-secondary btn-sm btn-flat" title="Resend Verification" onclick="resendVerification('${value.email}')"><i class="fas fa-envelope"></i> Resend</a>` :
+        '<span class="text-muted">N/A</span>';
+
     var btnActions = "N/A";
     switch (4) {
         case 1:
@@ -110,6 +120,8 @@ function prepareTableRow(value) {
         trimData(value.email, "N/A"),
         trimData(value.contacts, "N/A"),
         btnStatus,
+        emailVerifiedBadge,
+        resendBtn,
         btnActions,
     ];
 }
@@ -228,6 +240,8 @@ modalBtnNew.click(function (e) {
 
 $("#formNew").submit(function (e) {
     e.preventDefault(e);
+    var submitBtn = $(this).find('button[type="submit"]');
+    submitBtn.prop('disabled', true);
     showLoading("Saving parent...");
     var formData = $(this).serializeArray();
 
@@ -237,6 +251,7 @@ $("#formNew").submit(function (e) {
             url: "/" + mainURL + "-save-data",
             dataType: "json",
             data: formData,
+            timeout: 30000, // 30 seconds timeout
             success: function (response) {
                 if (response.remarks == "success") {
                     updateTableRow(
@@ -244,23 +259,31 @@ $("#formNew").submit(function (e) {
                         response.data.item
                     );
                     $("#modal-new").modal("hide");
+                    $("#formNew").trigger("reset");
                 } else if (response.remarks == "warning") {
                     var inputErr = response.data.inputErr;
                     if (inputErr) {
-                        return inputErrToField(inputErr);
+                        inputErrToField(inputErr);
                     }
                 }
                 hideLoading();
-                return showToast(response.remarks, response.message);
+                submitBtn.prop('disabled', false);
+                showToast(response.remarks, response.message);
             },
             error: function (xhr, status, error) {
                 console.log(xhr);
                 hideLoading();
-                return showToast("error", "Internal Error!");
+                submitBtn.prop('disabled', false);
+                if (status === 'timeout') {
+                    showToast("error", "Request timed out. Please try again.");
+                } else {
+                    showToast("error", "Internal Error!");
+                }
             },
         });
     } else {
         hideLoading();
+        submitBtn.prop('disabled', false);
     }
 });
 
@@ -268,8 +291,38 @@ $(document).ready(function (e) {
     populateMainTable(true, false);
 });
 
+// Resend verification email
+function resendVerification(email) {
+    if (!confirm('Are you sure you want to resend the verification email to ' + email + '?')) {
+        return;
+    }
+
+    showLoading('Sending verification email...');
+
+    $.ajax({
+        type: "POST",
+        url: "/parent/resend-verification",
+        data: {
+            email: email,
+            _token: $('meta[name="csrf-token"]').attr('content')
+        },
+        dataType: "json",
+        success: function (response) {
+            hideLoading();
+            showToast(response.success ? 'success' : 'error', response.message);
+        },
+        error: function (xhr, status, error) {
+            hideLoading();
+            console.log(xhr);
+            const message = xhr.responseJSON?.message || 'Failed to send verification email.';
+            showToast('error', message);
+        },
+    });
+}
+
 // Make functions global
 window.findById = findById;
 window.populateMainTable = populateMainTable;
 window.deleteById = deleteById;
 window.updateTableRow = updateTableRow;
+window.resendVerification = resendVerification;

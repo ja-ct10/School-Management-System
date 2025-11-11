@@ -35,7 +35,10 @@ class User extends Authenticatable implements MustVerifyEmail
         'is_deleted',
         'created_by',
         'updated_by',
-        'token_api'
+        'token_api',
+        'email_verified_at',
+        'email_verification_token',
+        'email_verification_token_expires_at'
     ];
 
     protected $hidden = [
