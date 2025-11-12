@@ -51,7 +51,7 @@ class StudentsController extends Controller
             "grade_levels" => $this->GRADE_LEVELS,
         ];
 
-        $parents = new ParentsController;
+        $parents = new ParentsController(new \App\Services\ParentService);
         $data["parents"] = $parents->selectOptions();
 
         return view('client-admin.students')->with($data);
