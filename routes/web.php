@@ -90,7 +90,7 @@ Route::middleware(['auth', 'verified', 'check_profile'])->group(function () {
             // Payments
             Route::get('/payments', [ClientPaymentsController::class, 'index'])->name('payments.index');
 
-            // Home (Announcements, Comments, Likes)
+            // Home 
             Route::get('/home', [ClientHomeController::class, 'index'])->name('home.index');
         });
 
@@ -116,7 +116,7 @@ Route::middleware(['auth', 'verified', 'check_profile'])->group(function () {
             // Payments
             Route::get('/payments', [ParentPaymentsController::class, 'index'])->name('payments.index');
 
-            // Home (Announcements, Comments, Likes)
+            // Home 
             Route::get('/home', [ParentHomeController::class, 'index'])->name('home.index');
         });
 
