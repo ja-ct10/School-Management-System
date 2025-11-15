@@ -131,120 +131,62 @@ class ParentsController extends Controller
 
     public function saveData(Request $request)
     {
-        /* $access = $this->validateUserAccess($this->title);
-        // access with less than 2 can't add or edit
-        if ($access < 2) {
-            return redirect('forbidden', 303);
-        }
-        // access 2 can't edit item, so if id has value then return
-        if ($request->id && $access == 2) {
-            return redirect('unauthorized', 303);
-        } */
-
         // Validate the request data
-        $validator = Validator::make($request->all(), $this->mainModel::rules($request->id), Parents::$messages);
+        $validator = \Validator::make($request->all(), $this->mainModel::rules($request->id), $this->mainModel::$messages);
         if ($validator->fails()) {
-            // Validation failed
             $this->DATA["remarks"] = "warning";
             $this->DATA["message"] = "Please check fields.";
             $this->DATA["data"]["inputErr"] = $validator->errors();
             return response()->json($this->DATA);
         }
 
-        $user_id = "";
-        if ($request->id) {
-            $parentInfo = $this->mainModel::where('uuid', $request->id)->first();
-            $user_id = $parentInfo->user->id;
+        $mop_id = MOP::where('uuid', $request->mode_of_payment)->value('id');
+
+        // Handle file upload for proof of payment
+        $proof_of_payment_path = null;
+        if ($request->hasFile('proof_of_payment')) {
+            $file = $request->file('proof_of_payment');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $proof_of_payment_path = $file->storeAs('proof_of_payments', $filename, 'public');
         }
 
-        // Validate the request data from User
-        $validator = Validator::make($request->all(), NewUser::rules($user_id), NewUser::$messages);
-        if ($validator->fails()) {
-            // Validation failed
-            $this->DATA["remarks"] = "warning";
-            $this->DATA["message"] = "Please check fields.";
-            $this->DATA["data"]["inputErr"] = $validator->errors();
-            return response()->json($this->DATA);
-        }
-
-        $standardData = [
-            'marriage_at' => $request->marriage_at,
-            'place_of_marriage' => $request->place_of_marriage,
-            'occupation' => $request->occupation,
-
-            'is_active' => $request->is_active,
-        ];
-
-        $userData = [
-            'username' => $request->username,
-            'name' => $request->first_name . " " . $request->last_name,
-            'last_name' => $request->last_name,
-            'first_name' => $request->first_name,
-            'middle_name' => $request->middle_name,
-            'email' => $request->email,
-            'tel_no' => $request->tel_no,
-            'cp_no' => $request->cp_no,
-
-            'email_verified_at' => now(),
-            'Profile' => 1, // parent profile
-            'is_active' => $request->is_active,
-        ];
-
-        // Wrap the database operations in a try-catch block
         try {
-            // Start a database transaction
             DB::beginTransaction();
 
-            // Check if the ID is present in the request
-            if ($request->has('id') && $request->id) {
-                // If ID is present, update an existing record
-                $_uuid = $request->id;
-                $model = $this->mainModel::where('uuid', $_uuid)->firstOrFail();
-                $updateData = [
-                    'updated_by' => Auth::id(),
-                ];
-                $mergedData = array_merge($standardData, $updateData);
-                $model->update($mergedData);
+            foreach ($request->all() as $key => $value) {
+                if (strpos($key, 'payment__') !== false) {
+                    if (!$value || $value == 0) {
+                        continue;
+                    }
+                    $enrollment_fee_id = explode('__', $key)[1];
+                    $enrollment_fee_id = EnrollmentFees::where('uuid', $enrollment_fee_id)->value('id');
 
-                $user_id = $model->user_id;
-                $user = NewUser::where('id', $user_id)->firstOrFail();
-                $mergedData = array_merge($userData, $updateData);
-                $user->update($mergedData);
+                    $_uuid = Str::uuid();
+                    $insertData = [
+                        'created_by' => Auth::id(),
+                        'uuid' => $_uuid,
+                        'enrollment_fee_id' => $enrollment_fee_id,
+                        'amount' => $value,
+                        'mop_id' => $mop_id,
+                        'status' => $request->status ?? 'Pending', // Add status
+                        'remarks' => $request->remarks, // Add remarks
+                        'proof_of_payment' => $proof_of_payment_path, // Add proof of payment filepath
+                        'is_active' => 1,
+                        'is_deleted' => 0,
+                    ];
 
-                $this->DATA["message"] = "Data successfully saved in database!";
-            } else {
-                // If ID is not present, create a new record
-                $_uuid = Str::uuid();
-                $insertData = [
-                    'created_by' => Auth::id(),
-                    'uuid' => $_uuid,
-                ];
-
-                $userData["password"] = Hash::make($request->username);
-                $mergedData = array_merge($userData, $insertData);
-                $user = new NewUser($mergedData);
-                $user->save();
-                $insertData["user_id"] = $user->id;
-
-                $mergedData = array_merge($standardData, $insertData);
-                $model = new $this->mainModel($mergedData);
-                $model->save();
-
-                $this->DATA["message"] = "Data successfully inserted in database!";
+                    $model = new $this->mainModel($insertData);
+                    $model->save();
+                }
             }
-            $standardData["_uuid"] = $_uuid;
-            $this->DATA["data"]["item"] = array_merge($standardData, $userData);
 
-            // Commit the transaction if everything is successful
             DB::commit();
             $this->DATA["remarks"] = "success";
-        } catch (
-            Exception $e
-        ) {
-            // An exception occurred, rollback the transaction
+            $this->DATA["message"] = "Payments successfully posted.";
+        } catch (\Exception $e) {
             DB::rollBack();
             $this->DATA["remarks"] = "error";
-            $this->DATA["message"] = $e->getMessage();
+            $this->DATA["message"] = print_r($e);
         }
 
         return response()->json($this->DATA);
