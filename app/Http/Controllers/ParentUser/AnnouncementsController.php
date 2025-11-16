@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Auth;
 
 class AnnouncementsController extends Controller
 {
-    protected $DATA;
+    public $DATA;
 
     public function __construct()
     {

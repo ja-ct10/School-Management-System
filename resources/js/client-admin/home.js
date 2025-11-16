@@ -22,7 +22,10 @@ function loadAnnouncements() {
         success: function (response) {
             hideLoading();
             showToast(response.remarks, response.message);
-            var items = response.data.items;
+
+            // FIX HERE
+            var items = response.data.announcements;
+
             if (items && items.length > 0) {
                 populateAnnouncements(items);
             } else {
@@ -37,6 +40,7 @@ function loadAnnouncements() {
         },
     });
 }
+
 
 function populateAnnouncements(items) {
     announcementContainer.empty();
@@ -60,14 +64,14 @@ function prepareAnnouncementHtml(item) {
     var likedIconClass = item.is_liked ? 'text-primary' : '';
 
     return `
-        <div class="card announcement-card" data-announcement-id="${item.id}">
+        <div class="card announcement-card" data-announcement-id="${item.uuid}">
             <div class="card-header">
                 <h5 class="card-title mb-0 float-left">${trimData(item.title, 'N/A')}</h5>
                 <div class="card-tools float-right">
-                    <button type="button" class="btn btn-tool edit-announcement" title="Edit" data-id="${item.id}">
+                    <button type="button" class="btn btn-tool edit-announcement" title="Edit" data-id="${item.uuid}">
                         <i class="fas fa-edit"></i>
                     </button>
-                    <button type="button" class="btn btn-tool delete-announcement" title="Delete" data-id="${item.id}">
+                    <button type="button" class="btn btn-tool delete-announcement" title="Delete" data-id="${item.uuid}">
                         <i class="fas fa-trash"></i>
                     </button>
                 </div>
@@ -78,21 +82,21 @@ function prepareAnnouncementHtml(item) {
             <div class="card-footer">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <button class="btn btn-link p-0 like-btn ${likedClass}" data-type="announcement" data-id="${item.id}">
+                        <button class="btn btn-link p-0 like-btn ${likedClass}" data-type="announcement" data-id="${item.uuid}">
                             <i class="fas fa-thumbs-up ${likedIconClass}"></i>
                             <span class="like-count">${item.likes_count}</span>
                         </button>
-                        <a href="#" class="card-link ml-3 toggle-comments" data-target="#comments-${item.id}">
+                        <a href="#" class="card-link ml-3 toggle-comments" data-target="#comments-${item.uuid}">
                             <i class="fas fa-comments"></i> Comments (${item.comments_count})
                         </a>
                     </div>
                     <small class="text-muted">By ${trimData(item.author, 'Admin Office')} on ${convertDate(item.date, 'N/A')}</small>
                 </div>
-                <div id="comments-${item.id}" class="collapse mt-3">
+                <div id="comments-${item.uuid}" class="collapse mt-3">
                     <div class="comment-section">
                         ${commentsHtml}
                     </div>
-                    <form class="add-comment-form mt-3" data-announcement-id="${item.id}">
+                    <form class="add-comment-form mt-3" data-announcement-id="${item.uuid}">
                         <div class="form-group">
                             <textarea class="form-control" rows="2" placeholder="Write a comment..." required></textarea>
                         </div>
@@ -327,16 +331,21 @@ function deleteCommentReply(type, id) {
 /** Start Add/Edit Announcement */
 function saveAnnouncement() {
     var formData = $("#announcement-form").serializeArray();
-    var hiddenId = $("input[name='id']").val();
-    
+    var hiddenId = $("input[name='id']").val().trim();
+
+    // Decide URL based on hidden ID
+    var url = hiddenId ? `${mainURL}/update-data` : `${mainURL}/save-data`;
+
     showLoading("Saving announcement...");
+
     $.ajax({
         type: "POST",
-        url: `${mainURL}/save`,
+        url: url,
         data: formData,
         dataType: "json",
         success: function (response) {
             hideLoading();
+
             if (response.remarks == "success") {
                 $("#announcement-modal").modal("hide");
                 loadAnnouncements(); // Reload to update UI
@@ -346,6 +355,7 @@ function saveAnnouncement() {
                     inputErrToField(inputErr);
                 }
             }
+
             showToast(response.remarks, response.message);
         },
         error: function (xhr, status, error) {
@@ -357,28 +367,30 @@ function saveAnnouncement() {
     });
 }
 
-function findAnnouncementById(id) {
+
+function findAnnouncementById(uuid) {
     showLoading();
     $.ajax({
         type: "GET",
         url: `${mainURL}/load-item`,
         data: {
-            id: id,
+            id: uuid,
         },
         dataType: "json",
+
         success: function (response) {
             hideLoading();
             if (response.remarks == "success") {
-                var item = response.data.item;
+                var item = response.data.announcement;
                 if (item) {
-                    $("input[name='id']").val(item.id);
+                    $("input[name='id']").val(item.uuid);
                     $("#announcement-title").val(item.title);
                     $("#announcement-content").val(item.content);
                     $("#announcement-modal .modal-title").html(modalTitle.edit);
                     $("#announcement-modal").modal("show");
                 }
             }
-            showToast(response.remarks, response.message);
+            /* showToast(response.remarks, response.message); */
         },
         error: function (xhr, status, error) {
             hideLoading();
@@ -392,7 +404,7 @@ function findAnnouncementById(id) {
 function deleteAnnouncement(id) {
     $.ajax({
         type: "POST",
-        url: `${mainURL}/delete`,
+        url: `${mainURL}/delete-data`,
         data: {
             id: id,
         },

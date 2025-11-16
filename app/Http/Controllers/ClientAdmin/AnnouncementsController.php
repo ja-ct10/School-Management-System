@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 
 class AnnouncementsController extends Controller
 {
-    protected $DATA;
+    public $DATA;
 
     public function __construct()
     {
@@ -64,12 +64,12 @@ class AnnouncementsController extends Controller
                     }]);
                 })
                 ->orderBy('created_at', 'desc')
-                ->get()
-                ->map(function($announcement) use ($user) {
+                ->get();
+              /*   ->map(function($announcement) use ($user) {
                     $announcement->user_has_liked = $user && $announcement->likes->isNotEmpty();
                     unset($announcement->likes); // Remove the likes collection after checking
                     return $announcement;
-                });
+                }); */
 
             $this->DATA["remarks"] = "success";
             $this->DATA["message"] = "Data found successfully!";

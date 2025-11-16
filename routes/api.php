@@ -24,6 +24,7 @@ use App\Http\Controllers\ClientAdmin\{
     AnnouncementsController as ClientAnnouncementsController,
     CommentsController as ClientCommentsController,
     LikesController as ClientLikesController
+    
 };
 
 // Parent Controllers
@@ -38,6 +39,7 @@ use App\Http\Controllers\ParentUser\{
     AnnouncementsController as ParentAnnouncementsController,
     CommentsController as ParentCommentsController,
     LikesController as ParentLikesController
+    
 };
 
 
@@ -157,27 +159,28 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
 
             // Announcements
             Route::prefix('announcements')->name('announcements.')->group(function () {
-                Route::get('/load-item', [ClientHomeController::class, 'loadAnnouncement']);
-                Route::get('/load-items', [ClientHomeController::class, 'loadAnnouncements']);
-                Route::post('/save-data', [ClientHomeController::class, 'saveAnnouncement']);
-                Route::post('/update-data', [ClientHomeController::class, 'updateAnnouncement']);
-                Route::post('/delete-data', [ClientHomeController::class, 'deleteAnnouncement']);
-                Route::get('/min-data', [ClientHomeController::class, 'announcementMinData']);
+                Route::get('/load-item', [ClientAnnouncementsController::class, 'loadAnnouncement']);
+                Route::get('/load-items', [ClientAnnouncementsController::class, 'loadAnnouncements']);
+                Route::post('/save-data', [ClientAnnouncementsController::class, 'saveAnnouncement']);
+                Route::post('/update-data', [ClientAnnouncementsController::class, 'updateAnnouncement']);
+                Route::post('/delete-data', [ClientAnnouncementsController::class, 'deleteAnnouncement']);
+                Route::get('/min-data', [ClientAnnouncementsController::class, 'announcementMinData']);
+
             });
             // Comments
             Route::prefix('comments')->name('comments.')->group(function () {
-                Route::get('/load-item', [ClientHomeController::class, 'loadComment']);
-                Route::get('/load-items', [ClientHomeController::class, 'loadComments']);
-                Route::post('/save-data', [ClientHomeController::class, 'saveComment']);
-                Route::post('/update-data', [ClientHomeController::class, 'updateComment']);
-                Route::post('/delete-data', [ClientHomeController::class, 'deleteComment']);
-                Route::get('/min-data', [ClientHomeController::class, 'minCommentsData']);
+                Route::get('/load-item', [ClientCommentsController::class, 'loadComment']);
+                Route::get('/load-items', [ClientCommentsController::class, 'loadComments']);
+                Route::post('/save-data', [ClientCommentsController::class, 'saveComment']);
+                Route::post('/update-data', [ClientCommentsController::class, 'updateComment']);
+                Route::post('/delete-data', [ClientCommentsController::class, 'deleteComment']);
+                Route::get('/min-data', [ClientCommentsController::class, 'minCommentsData']);
             });
             
             // Likes
             Route::prefix('likes')->name('likes.')->group(function () {
-                Route::post('/toggle', [ClientHomeController::class, 'toggleLike']);
-                Route::get('/load-items', [ClientHomeController::class, 'loadLikes']);
+                Route::post('/toggle', [ClientLikesController::class, 'toggleLike']);
+                Route::get('/load-items', [ClientLikesController::class, 'loadLikes']);
             });
         });
 
@@ -245,9 +248,13 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
 
             // Announcements
             Route::prefix('announcements')->name('announcements.')->group(function () {
-                Route::get('/load-item', [ParentHomeController::class, 'loadAnnouncement']);
-                Route::get('/load-items', [ParentHomeController::class, 'loadAnnouncements']);
-                Route::get('/min-data', [ParentHomeController::class, 'announcementMinData']);
+                Route::get('/load-item', [ParentAnnouncementsController::class, 'loadAnnouncement']);
+                Route::get('/load-items', [ParentAnnouncementsController::class, 'loadAnnouncements']);
+                Route::get('/min-data', [ParentAnnouncementsController::class, 'announcementMinData']);
+                
+                        /* http://127.0.0.1:8000/api/parent/announcements/load-items */
+
+                
             });
             // Comments
             Route::prefix('comments')->name('comments.')->group(function () {

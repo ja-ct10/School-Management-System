@@ -14,6 +14,6 @@ class HomeController extends Controller
             "card_title" => "School Announcements",
         ];
 
-        return view('home', $data);
+        return view('parent.home', $data);
     }
 }
