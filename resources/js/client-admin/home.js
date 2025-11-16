@@ -13,7 +13,6 @@ $.ajaxSetup({
     }
 });
 
-/** Start Load Announcements */
 function loadAnnouncements() {
     showLoading();
     $.ajax({
@@ -38,9 +37,7 @@ function loadAnnouncements() {
         },
     });
 }
-/** End Load Announcements */
 
-/** Start Populate Announcements */
 function populateAnnouncements(items) {
     announcementContainer.empty();
     $.each(items, function (index, item) {
@@ -48,9 +45,7 @@ function populateAnnouncements(items) {
         announcementContainer.append(announcementHtml);
     });
 }
-/** End Populate Announcements */
 
-/** Start Prepare Announcement HTML */
 function prepareAnnouncementHtml(item) {
     var commentsHtml = '';
     if (item.comments && item.comments.length > 0) {
@@ -108,9 +103,8 @@ function prepareAnnouncementHtml(item) {
         </div>
     `;
 }
-/** End Prepare Announcement HTML */
 
-/** Start Prepare Comment HTML */
+
 function prepareCommentHtml(comment, isReply = false, depth = 0) {
     var marginLeft = depth * 20;
     var itemClass = isReply ? 'reply' : 'comment';
@@ -157,9 +151,8 @@ function prepareCommentHtml(comment, isReply = false, depth = 0) {
         </div>
     `;
 }
-/** End Prepare Comment HTML */
 
-/** Start Like Announcement/Comment/Reply */
+
 function likeAnnouncement(type, id) {
     $.ajax({
         type: "POST",
@@ -194,9 +187,7 @@ function likeAnnouncement(type, id) {
         },
     });
 }
-/** End Like Announcement/Comment/Reply */
 
-/** Start Post Comment */
 function postComment(announcementId, text) {
     $.ajax({
         type: "POST",
@@ -229,9 +220,7 @@ function postComment(announcementId, text) {
         },
     });
 }
-/** End Post Comment */
 
-/** Start Post Reply */
 function postReply(commentId, text) {
     $.ajax({
         type: "POST",
@@ -272,9 +261,7 @@ function postReply(commentId, text) {
         },
     });
 }
-/** End Post Reply */
 
-/** Start Delete Comment/Reply */
 function deleteCommentReply(type, id) {
     if (confirm("Are you sure you want to delete this " + type + "?")) {
         $.ajax({
@@ -336,7 +323,6 @@ function deleteCommentReply(type, id) {
         });
     }
 }
-/** End Delete Comment/Reply */
 
 /** Start Add/Edit Announcement */
 function saveAnnouncement() {
@@ -370,9 +356,7 @@ function saveAnnouncement() {
         },
     });
 }
-/** End Add/Edit Announcement */
 
-/** Start Find Announcement by ID */
 function findAnnouncementById(id) {
     showLoading();
     $.ajax({
@@ -404,9 +388,7 @@ function findAnnouncementById(id) {
         },
     });
 }
-/** End Find Announcement by ID */
 
-/** Start Delete Announcement */
 function deleteAnnouncement(id) {
     $.ajax({
         type: "POST",
@@ -433,9 +415,7 @@ function deleteAnnouncement(id) {
         },
     });
 }
-/** End Delete Announcement */
 
-/** Start Update Comment Count */
 function updateCommentCount(id, type, increment) {
     var selector = type === 'announcement' ? `.toggle-comments[data-target="#comments-${id}"]` : `.view-replies-link[data-comment-id="${id}"]`;
     var link = $(selector);
@@ -457,9 +437,7 @@ function updateCommentCount(id, type, increment) {
         }
     }
 }
-/** End Update Comment Count */
 
-/** Start Event Bindings */
 $(document).ready(function () {
     loadAnnouncements();
 
@@ -570,7 +548,6 @@ $(document).ready(function () {
         saveAnnouncement();
     });
 });
-/** End Event Bindings */
 
 // Make functions global
 window.loadAnnouncements = loadAnnouncements;
