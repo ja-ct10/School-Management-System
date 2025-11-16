@@ -67,8 +67,15 @@ Route::middleware(['auth', 'verified', 'check_profile'])->group(function () {
         ->name('client-admin.')
         ->group(function () {
 
+            // Home
+            Route::get('/home', function () {
+                return view('client-admin.home');
+            })->name('home.index');
+
             // Dashboard
             Route::get('/dashboard', [ClientDashboardsController::class, 'index'])->name('dashboard.index');
+
+            
 
             // Parents
             Route::get('/parents', [ClientParentsController::class, 'index'])->name('parents.index');
