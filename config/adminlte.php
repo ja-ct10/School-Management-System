@@ -345,6 +345,14 @@ return [
             'icon' => 'fas fa-users-cog',
             'can'  => 'is-client-admin',
         ],
+
+        [
+            'text' => 'Home',
+            'url'  => 'home',
+            'icon' => 'fas fa-fw fa-tachometer-alt',
+            'can'  => 'is-parent',
+        ],
+        
         [
             'text' => 'Dashboard',
             'url'  => 'dashboard',

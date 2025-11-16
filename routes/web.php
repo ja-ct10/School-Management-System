@@ -67,10 +67,13 @@ Route::middleware(['auth', 'verified', 'check_profile'])->group(function () {
         ->name('client-admin.')
         ->group(function () {
 
-            // Home
+            // Home 
             Route::get('/home', function () {
                 return view('client-admin.home');
             })->name('home.index');
+            // Home
+            /* Route::get('/home', [ClientHomeController::class, 'index'])->name('home.index'); */
+
 
             // Dashboard
             Route::get('/dashboard', [ClientDashboardsController::class, 'index'])->name('dashboard.index');
@@ -105,6 +108,12 @@ Route::middleware(['auth', 'verified', 'check_profile'])->group(function () {
         ->middleware('parent_only')
         ->name('parent.')
         ->group(function () {
+
+            // Home --> Parent Home Page  xx
+            Route::get('/home', function () {
+                return view('parent.home');
+            })->name('home.index');
+            
 
             // Dashboard
             Route::get('/dashboard', [ParentDashboardsController::class, 'index'])->name('dashboard.index');

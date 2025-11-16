@@ -126,6 +126,7 @@
 @section('title', 'Home')
 
 @section('content_header')
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <div class="page-header d-flex justify-content-between align-items-center">
         <h1>Announcements</h1>
         <button class="btn btn-primary" id="add-announcement-btn">
@@ -137,53 +138,55 @@
 @section('content')
     <div class="page-content">
         <div class="container-fluid">
-            @foreach($announcements as $announcement)
-                <div class="card announcement-card" data-announcement-id="{{ $announcement->id }}">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0 float-left">{{ $announcement->title }}</h5>
-                        <div class="card-tools float-right">
-                            <button type="button" class="btn btn-tool edit-announcement" title="Edit">
-                                <i class="fas fa-edit"></i>
-                            </button>
-                            <button type="button" class="btn btn-tool delete-announcement" title="Delete">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        <p class="card-text">{{ $announcement->content }}</p>
-                    </div>
-                    <div class="card-footer">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div>
-                                <button class="btn btn-link p-0 like-btn {{ $announcement->is_liked ? 'liked' : '' }}" data-type="announcement" data-id="{{ $announcement->id }}">
-                                    <i class="fas fa-thumbs-up {{ $announcement->is_liked ? 'text-primary' : '' }}"></i>
-                                    <span class="like-count">{{ $announcement->likes_count }}</span>
+            <div id="announcement-container">
+                @foreach($announcements as $announcement)
+                    <div class="card announcement-card" data-announcement-id="{{ $announcement->id }}">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0 float-left">{{ $announcement->title }}</h5>
+                            <div class="card-tools float-right">
+                                <button type="button" class="btn btn-tool edit-announcement" title="Edit" data-id="{{ $announcement->id }}">
+                                    <i class="fas fa-edit"></i>
                                 </button>
-                                <a href="#" class="card-link ml-3" data-toggle="collapse" data-target="#comments-{{ $announcement->id }}">
-                                    <i class="fas fa-comments"></i> Comments ({{ $announcement->comments_count }})
-                                </a>
+                                <button type="button" class="btn btn-tool delete-announcement" title="Delete" data-id="{{ $announcement->id }}">
+                                    <i class="fas fa-trash"></i>
+                                </button>
                             </div>
-                            <small class="text-muted">By {{ $announcement->author }} on {{ \Carbon\Carbon::parse($announcement->date)->format('M d, Y') }}</small>
                         </div>
-                        <div id="comments-{{ $announcement->id }}" class="collapse mt-3">
-                            <div class="comment-section">
-                                @forelse($announcement->comments as $comment)
-                                    @include('parent.comment', ['item' => $comment, 'isReply' => false])
-                                @empty
-                                    <p>No comments yet.</p>
-                                @endforelse
-                            </div>
-                            <form class="add-comment-form mt-3">
-                                <div class="form-group">
-                                    <textarea class="form-control" rows="2" placeholder="Write a comment..."></textarea>
+                        <div class="card-body">
+                            <p class="card-text">{{ $announcement->content }}</p>
+                        </div>
+                        <div class="card-footer">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <button class="btn btn-link p-0 like-btn {{ $announcement->is_liked ? 'liked' : '' }}" data-type="announcement" data-id="{{ $announcement->id }}">
+                                        <i class="fas fa-thumbs-up {{ $announcement->is_liked ? 'text-primary' : '' }}"></i>
+                                        <span class="like-count">{{ $announcement->likes_count }}</span>
+                                    </button>
+                                    <a href="#" class="card-link ml-3 toggle-comments" data-target="#comments-{{ $announcement->id }}">
+                                        <i class="fas fa-comments"></i> Comments ({{ $announcement->comments_count }})
+                                    </a>
                                 </div>
-                                <button type="submit" class="btn btn-primary btn-sm">Post Comment</button>
-                            </form>
+                                <small class="text-muted">By {{ $announcement->author }} on {{ \Carbon\Carbon::parse($announcement->date)->format('M d, Y') }}</small>
+                            </div>
+                            <div id="comments-{{ $announcement->id }}" class="collapse mt-3">
+                                <div class="comment-section">
+                                    @forelse($announcement->comments as $comment)
+                                        @include('parent.comment', ['item' => $comment, 'isReply' => false])
+                                    @empty
+                                        <p>No comments yet.</p>
+                                    @endforelse
+                                </div>
+                                <form class="add-comment-form mt-3" data-announcement-id="{{ $announcement->id }}">
+                                    <div class="form-group">
+                                        <textarea class="form-control" rows="2" placeholder="Write a comment..." required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-sm">Post Comment</button>
+                                </form>
+                            </div>
                         </div>
                     </div>
-                </div>
-            @endforeach
+                @endforeach
+            </div>
         </div>
     </div>
 
@@ -193,16 +196,20 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="announcement-modal-label">Add New Announcement</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
                 </div>
                 <form id="announcement-form">
                     <div class="modal-body">
+                        <input type="hidden" name="id" value="">
                         <div class="form-group">
                             <label for="announcement-title">Title</label>
-                            <input type="text" class="form-control" id="announcement-title" required>
+                            <input type="text" class="form-control" id="announcement-title" name="title" required>
                         </div>
                         <div class="form-group">
                             <label for="announcement-content">Content</label>
-                            <textarea class="form-control" id="announcement-content" rows="4" required></textarea>
+                            <textarea class="form-control" id="announcement-content" name="content" rows="4" required></textarea>
                         </div>
                     </div>
                     <div class="modal-footer">
