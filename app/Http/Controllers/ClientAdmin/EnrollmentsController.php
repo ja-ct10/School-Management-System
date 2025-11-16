@@ -22,6 +22,9 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
+use App\Mail\EnrollmentSubmitted;
+use Illuminate\Support\Facades\Mail;
+
 
 class EnrollmentsController extends Controller
 {

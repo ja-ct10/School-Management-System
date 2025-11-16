@@ -21,7 +21,20 @@ class EnrollmentSubmitted extends Mailable
     {
         $this->enrollment = $enrollment;
         $this->studentName = $enrollment->student->first_name . ' ' . $enrollment->student->last_name;
-        $this->parentName = auth()->user()->first_name . ' ' . auth()->user()->last_name;
+        
+        // For ClientAdmin: get parent name from parent user
+        // For ParentUser: get from authenticated user
+        if (auth()->check() && auth()->user()->Profile == 1) {
+            // If current user is a parent
+            $this->parentName = auth()->user()->first_name . ' ' . auth()->user()->last_name;
+        } elseif ($enrollment->student->studentInfo && $enrollment->student->studentInfo->parent_user_id) {
+            // If admin created it, get parent name from student info
+            $parent = \App\Models\User::find($enrollment->student->studentInfo->parent_user_id);
+            $this->parentName = $parent ? ($parent->first_name . ' ' . $parent->last_name) : 'Parent';
+        } else {
+            $this->parentName = 'Parent';
+        }
+        
         $this->gradeLevel = $enrollment->grade_level;
         $this->schoolYear = $enrollment->school_year->name;
     }
