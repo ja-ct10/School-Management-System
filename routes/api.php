@@ -256,10 +256,15 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
                 Route::get('/load-item', [ParentAnnouncementsController::class, 'loadAnnouncement']);
                 Route::get('/load-items', [ParentAnnouncementsController::class, 'loadAnnouncements']);
                 Route::get('/min-data', [ParentAnnouncementsController::class, 'announcementMinData']);
-                
+
+                Route::post('/like', [ParentLikesController::class, 'toggleLike']);
+                Route::post('/comment', [ParentCommentsController::class, 'saveComment']);
+                Route::post('/reply', [ParentCommentsController::class, 'saveComment']);
+                Route::post('/delete-comment', [ParentCommentsController::class, 'deleteComment']);
+                Route::post('/delete-reply', [ParentCommentsController::class, 'deleteComment']);
                         /* http://127.0.0.1:8000/api/parent/announcements/load-items */
 
-                
+
             });
             // Comments
             Route::prefix('comments')->name('comments.')->group(function () {
