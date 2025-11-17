@@ -45,10 +45,28 @@ class AnnouncementsController extends Controller
                 ->where('is_active', 1)
                 ->with([
                     'user:id,uuid,username',
-                    'comments' => function ($query) {
+                    'comments' => function ($query) use ($user) {
                         $query->where('is_deleted', 0)
                             ->where('is_active', 1)
-                            ->whereNull('reply_id');
+                            ->whereNull('reply_id')
+                            ->with(['user:id,uuid,username'])
+                            ->with(['replies' => function($replyQuery) use ($user) {
+                                $replyQuery->where('is_deleted', 0)
+                                    ->where('is_active', 1)
+                                    ->with(['user:id,uuid,username'])
+                                    ->withCount('likes as likes_count')
+                                    ->when($user, function($q) use ($user) {
+                                        $q->with(['likes' => function($likeQuery) use ($user) {
+                                            $likeQuery->where('user_id', $user->id);
+                                        }]);
+                                    });
+                            }])
+                            ->withCount('likes as likes_count')
+                            ->when($user, function($q) use ($user) {
+                                $q->with(['likes' => function($likeQuery) use ($user) {
+                                    $likeQuery->where('user_id', $user->id);
+                                }]);
+                            });
                     }
                 ])
                 ->withCount([
@@ -64,7 +82,32 @@ class AnnouncementsController extends Controller
                     }]);
                 })
                 ->orderBy('created_at', 'desc')
-                ->get();
+                ->get()
+                ->map(function($announcement) use ($user) {
+                    $announcement->user_has_liked = $user && $announcement->likes->isNotEmpty();
+                    unset($announcement->likes);
+
+                    // Map comments to add user_has_liked flag
+                    if ($announcement->comments) {
+                        $announcement->comments->map(function($comment) use ($user) {
+                            $comment->user_has_liked = $user && $comment->likes->isNotEmpty();
+                            unset($comment->likes);
+
+                            // Map replies to add user_has_liked flag
+                            if ($comment->replies) {
+                                $comment->replies->map(function($reply) use ($user) {
+                                    $reply->user_has_liked = $user && $reply->likes->isNotEmpty();
+                                    unset($reply->likes);
+                                    return $reply;
+                                });
+                            }
+
+                            return $comment;
+                        });
+                    }
+
+                    return $announcement;
+                });
               /*   ->map(function($announcement) use ($user) {
                     $announcement->user_has_liked = $user && $announcement->likes->isNotEmpty();
                     unset($announcement->likes); // Remove the likes collection after checking

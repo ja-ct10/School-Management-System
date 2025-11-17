@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Auth;
 
 class LikesController extends Controller
 {
-    protected $DATA;
+    public $DATA;
 
     public function __construct()
     {
@@ -55,10 +55,23 @@ class LikesController extends Controller
             }
 
             // Resolve comment ID
+            // Resolve comment ID
             if ($request->comment_uuid) {
                 $comment = Comments::where('uuid', $request->comment_uuid)
                     ->where('is_deleted', 0)
-                    ->firstOrFail();
+                    ->first();
+
+                if (!$comment) {
+                    // Try finding by ID if UUID fails
+                    $comment = Comments::where('id', $request->comment_uuid)
+                        ->where('is_deleted', 0)
+                        ->first();
+                }
+
+                if (!$comment) {
+                    throw new \Exception("Comment not found.");
+                }
+
                 $commentId = $comment->id;
             }
 

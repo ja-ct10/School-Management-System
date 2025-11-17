@@ -166,6 +166,11 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
                 Route::post('/delete-data', [ClientAnnouncementsController::class, 'deleteAnnouncement']);
                 Route::get('/min-data', [ClientAnnouncementsController::class, 'announcementMinData']);
 
+                Route::post('/reply', [ClientCommentsController::class, 'saveComment']);
+                Route::post('/comment', [ClientCommentsController::class, 'saveComment']);
+                Route::post('/delete-comment', [ClientCommentsController::class, 'deleteComment']);
+                Route::post('/delete-reply', [ClientCommentsController::class, 'deleteComment']);
+
             });
             // Comments
             Route::prefix('comments')->name('comments.')->group(function () {
@@ -258,17 +263,17 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
             });
             // Comments
             Route::prefix('comments')->name('comments.')->group(function () {
-                Route::get('/load-item', [ParentHomeController::class, 'loadComment']);
-                Route::get('/load-items', [ParentHomeController::class, 'loadComments']);
-                Route::post('/save-data', [ParentHomeController::class, 'saveComment']);
-                Route::post('/update-data', [ParentHomeController::class, 'updateComment']);
-                Route::post('/delete-data', [ParentHomeController::class, 'deleteComment']);
-                Route::get('/min-data', [ParentHomeController::class, 'minCommentsData']);
+                Route::get('/load-item', [ParentCommentsController::class, 'loadComment']);
+                Route::get('/load-items', [ParentCommentsController::class, 'loadComments']);
+                Route::post('/save-data', [ParentCommentsController::class, 'saveComment']);
+                Route::post('/update-data', [ParentCommentsController::class, 'updateComment']);
+                Route::post('/delete-data', [ParentCommentsController::class, 'deleteComment']);
+                Route::get('/min-data', [ParentCommentsController::class, 'minCommentsData']);
             });
             // Likes
             Route::prefix('likes')->name('likes.')->group(function () {
-                Route::get('/load-items', [ParentHomeController::class, 'loadLikes']);
-                Route::post('/toggle', [ParentHomeController::class, 'toggleLike']);
+                Route::get('/load-items', [ParentLikesController::class, 'loadLikes']);
+                Route::post('/toggle', [ParentLikesController::class, 'toggleLike']);
             });
         });
 

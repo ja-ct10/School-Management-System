@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 
 class CommentsController extends Controller
 {
-    protected $DATA;
+    public $DATA;
 
     public function __construct()
     {
@@ -21,6 +21,11 @@ class CommentsController extends Controller
             "message" => "No data found.",
             "data" => [],
         ];
+    }
+
+    protected function isAdmin($user)
+    {
+        return $user->Super_Admin == 1;
     }
 
     public function minCommentsData(Request $request)
@@ -234,9 +239,9 @@ class CommentsController extends Controller
                 ->where('is_deleted', 0)
                 ->firstOrFail();
 
-            // Authorization check
+            // Authorization check - Users can only edit their own comments
             $user = Auth::user();
-            if ($comment->user_id !== $user->id && !$this->isAdmin($user)) {
+            if ($comment->user_id !== $user->id) {
                 $this->DATA["remarks"] = "error";
                 $this->DATA["message"] = "Unauthorized to edit this comment.";
                 return response()->json($this->DATA, 403);

@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 
 class CommentsController extends Controller
 {
-    protected $DATA;
+    public $DATA;
 
     public function __construct()
     {
