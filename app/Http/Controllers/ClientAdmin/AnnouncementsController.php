@@ -86,6 +86,8 @@ class AnnouncementsController extends Controller
                 ->map(function($announcement) use ($user) {
                     $announcement->user_has_liked = $user && $announcement->likes->isNotEmpty();
                     unset($announcement->likes);
+                    $announcement->author = 'Admin Office';
+                    $announcement->date = $announcement->created_at->toISOString();
 
                     // Map comments to add user_has_liked flag
                     if ($announcement->comments) {
@@ -167,6 +169,8 @@ class AnnouncementsController extends Controller
 
             $announcement->user_has_liked = $user && $announcement->likes->isNotEmpty();
             unset($announcement->likes);
+            $announcement->author = 'Admin Office';
+            $announcement->date = $announcement->created_at->toISOString();
 
             $this->DATA["remarks"] = "success";
             $this->DATA["message"] = "Data found successfully!";

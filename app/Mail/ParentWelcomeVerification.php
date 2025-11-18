@@ -2,15 +2,11 @@
 
 namespace App\Mail;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
-use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\URL;
 
-class ParentWelcomeVerification extends Mailable implements ShouldQueue
+class ParentWelcomeVerification extends Mailable
 {
-    use Queueable, SerializesModels;
 
     public $user;
     public $plainPassword;

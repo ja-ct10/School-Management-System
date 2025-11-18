@@ -58,6 +58,9 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
+// Parent Registration Route (outside auth middleware)
+Route::post('/parents/register', [App\Http\Controllers\Auth\ParentRegistrationController::class, 'register'])->withoutMiddleware(['auth', 'verified', 'check_profile']);
+
 
 Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function () {
 

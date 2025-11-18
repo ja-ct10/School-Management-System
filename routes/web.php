@@ -39,6 +39,15 @@ use App\Http\Controllers\ParentUser\{
 // ------------------------------------------------------------
 Auth::routes(['verify' => true]);
 
+// Parent Registration Route
+Route::get('/parent/register', function () {
+    return view('auth.parent-registration');
+})->name('parent.register');
+
+// Email Verification Routes
+Route::get('/verify-email/{token}', [App\Http\Controllers\Auth\EmailVerificationController::class, 'verify'])->middleware('signed')->name('parent.verification.verify');
+Route::post('/parent/resend-verification', [App\Http\Controllers\Auth\EmailVerificationController::class, 'resend'])->name('parent.verification.resend');
+
 Route::get('/', fn() => redirect()->route('login'));
 
 // ------------------------------------------------------------
@@ -69,12 +78,8 @@ Route::middleware(['auth', 'verified', 'check_profile'])->group(function () {
         ->name('client-admin.')
         ->group(function () {
 
-            // Home 
-            Route::get('/home', function () {
-                return view('client-admin.home');
-            })->name('home.index');
             // Home
-            /* Route::get('/home', [ClientHomeController::class, 'index'])->name('home.index'); */
+            Route::get('/home', [ClientHomeController::class, 'index'])->name('home.index');
 
 
             // Dashboard
@@ -90,6 +95,7 @@ Route::middleware(['auth', 'verified', 'check_profile'])->group(function () {
 
             // Students
             Route::get('/students', [ClientStudentsController::class, 'index'])->name('students.index');
+            Route::post('/STUDENT-load-item', [ClientStudentsController::class, 'loadItem']);
 
             // Fees
             Route::get('/fees', [ClientFeesController::class, 'index'])->name('fees.index');
@@ -98,10 +104,12 @@ Route::middleware(['auth', 'verified', 'check_profile'])->group(function () {
             Route::get('/enrollments', [ClientEnrollmentsController::class, 'index'])->name('enrollments.index');
 
             // Payments
-            Route::get('/payments', [ClientPaymentsController::class, 'index'])->name('payments.index');
-
-            // Home 
-            Route::get('/home', [ClientHomeController::class, 'index'])->name('home.index');
+            Route::get('/payments', [ClientPaymentsController::class, 'index'])->name('client.payments.index');
+            Route::post('/PAYMENT-load-item', [ClientPaymentsController::class, 'loadItem']);
+            Route::post('/PAYMENT-load-items', [ClientPaymentsController::class, 'loadItems']);
+            Route::post('/PAYMENT-save-data', [ClientPaymentsController::class, 'saveData']);
+            Route::post('/PAYMENT-delete-data', [ClientPaymentsController::class, 'deleteData']);
+            Route::post('/PAYMENT-min-data', [ClientPaymentsController::class, 'minData']);
         });
 
     /*
@@ -129,6 +137,11 @@ Route::middleware(['auth', 'verified', 'check_profile'])->group(function () {
 
             // Payments
             Route::get('/payments', [ParentPaymentsController::class, 'index'])->name('payments.index');
+            Route::post('/PAYMENT-load-item', [ParentPaymentsController::class, 'loadItem']);
+            Route::post('/PAYMENT-load-items', [ParentPaymentsController::class, 'loadItems']);
+            Route::post('/PAYMENT-save-data', [ParentPaymentsController::class, 'saveData']);
+            Route::post('/PAYMENT-delete-data', [ParentPaymentsController::class, 'deleteData']);
+            Route::post('/PAYMENT-min-data', [ParentPaymentsController::class, 'minData']);
         });
 
     /*
@@ -136,7 +149,9 @@ Route::middleware(['auth', 'verified', 'check_profile'])->group(function () {
     | SHARED / ACCOUNT / UTILITIES
     |--------------------------------------------------------------------------
     */
-    Route::get('/user_account', [ClientUsersController::class, 'getUserAccount']);
+    Route::get('/user_account', [UsersController::class, 'getUserAccount']);
+    Route::post('/change-password', [UsersController::class, 'changePassword'])->name('change.password');
+    Route::post('/update-user-account', [UsersController::class, 'updateUserAccount']);
 
     Route::get('/logout', [StandardController::class, 'logout']);
 });

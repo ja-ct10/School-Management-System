@@ -20,6 +20,8 @@ class EmailVerificationController extends Controller
     public function verify($token)
     {
         try {
+            Log::info("Email verification attempt with token: {$token}");
+
             $user = User::where('email_verification_token', $token)
                        ->where('email_verification_token_expires_at', '>', now())
                        ->first();
@@ -32,8 +34,10 @@ class EmailVerificationController extends Controller
             }
 
             if ($user->email_verified_at) {
+                Log::info("User {$user->id} already verified, showing success page");
                 return view('auth.verify-success', [
-                    'message' => 'Your email has already been verified. You can now log in to your account.'
+                    'message' => 'Your email has already been verified. You can now log in to your account.',
+                    'username' => $user->username
                 ]);
             }
 
@@ -51,11 +55,12 @@ class EmailVerificationController extends Controller
             $parent = Parents::where('user_id', $user->id)->first();
             if ($parent) {
                 $parent->update(['is_active' => 1]);
+                Log::info("Parent profile activated for user: {$user->id}");
             }
 
             DB::commit();
 
-            Log::info("Email verified successfully for user: {$user->id}");
+            Log::info("Email verified successfully for user: {$user->id}, account activated");
 
             return view('auth.verify-success', [
                 'message' => 'Your email has been verified successfully! You can now log in to your account.',
@@ -64,7 +69,10 @@ class EmailVerificationController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Email verification failed: ' . $e->getMessage());
+            Log::error('Email verification failed: ' . $e->getMessage(), [
+                'token' => $token,
+                'trace' => $e->getTraceAsString()
+            ]);
 
             return view('auth.verify-error', [
                 'message' => 'Verification failed. Please try again or contact support.'

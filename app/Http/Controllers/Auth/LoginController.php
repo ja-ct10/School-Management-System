@@ -74,7 +74,7 @@ class LoginController extends Controller
         }
 
         // Regular Parent user
-        return redirect()->route('parent.dashboard.index');
+        return redirect()->route('parent.home.index');
     }
 
     public function showLoginForm()

@@ -58,8 +58,37 @@ function populateTable(items) {
             var dataDT = {
                 columnDefs: [
                     {
-                        targets: 0, // Index of the ID column
+                        targets: 0,
+                        data: '_uuid',
                         visible: false, // Hide the ID column
+                    },
+                    {
+                        targets: 1,
+                        data: 'name',
+                    },
+                    {
+                        targets: 2,
+                        data: 'email',
+                    },
+                    {
+                        targets: 3,
+                        data: 'contacts',
+                    },
+                    {
+                        targets: 4,
+                        data: 'status',
+                    },
+                    {
+                        targets: 5,
+                        data: 'action',
+                    },
+                    {
+                        targets: 6,
+                        data: 'email_verified',
+                    },
+                    {
+                        targets: 7,
+                        data: 'resend',
                     },
                 ],
                 data: rows,
@@ -114,16 +143,16 @@ function prepareTableRow(value) {
             btnActions = `${btnView} ${btnEdit} ${btnDel}`;
             break;
     }
-    return [
-        data_id,
-        trimData(value.name, "N/A").toUpperCase(),
-        trimData(value.email, "N/A"),
-        trimData(value.contacts, "N/A"),
-        btnStatus,
-        btnActions,
-        emailVerifiedBadge,
-        resendBtn,
-    ];
+    return {
+        _uuid: data_id,
+        name: trimData(value.name, "N/A").toUpperCase(),
+        email: trimData(value.email, "N/A"),
+        contacts: trimData(value.contacts, "N/A"),
+        status: btnStatus,
+        action: btnActions,
+        email_verified: emailVerifiedBadge,
+        resend: resendBtn,
+    };
 }
 /** End prepareTableRow */
 
