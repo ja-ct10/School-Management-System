@@ -13,9 +13,22 @@ class Parents extends Model
 
     protected $fillable = [
         'user_id',
-        'marriage_at',
-        'place_of_marriage',
+        'first_name',
+        'middle_name',
+        'last_name',
+        'suffix',
+
+        'gender',
+        'civil_status',
         'occupation',
+        'house_no',
+        'street_name',
+        'barangay',
+        'city',
+        'province',
+        'telephone',
+        'cellphone',
+        'email',
         'uuid',
         'created_by',
         'updated_by',
@@ -51,15 +64,6 @@ class Parents extends Model
     public static function rules($id = null)
     {
         $rules = [
-            'marriage_at' => [
-                'nullable',
-                'date',
-            ],
-            'place_of_marriage' => [
-                'nullable',
-                'string',
-                'max:255',
-            ],
             'occupation' => [
                 'nullable',
                 'string',

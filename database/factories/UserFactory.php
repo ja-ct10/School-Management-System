@@ -16,10 +16,29 @@ class UserFactory extends Factory
     {
         return [
             'name' => $this->faker->name(),
+            'first_name' => $this->faker->firstName(),
+            'middle_name' => $this->faker->firstName(),
+            'last_name' => $this->faker->lastName(),
+            'tel_no' => $this->faker->phoneNumber(),
+            'cp_no' => $this->faker->phoneNumber(),
             'email' => $this->faker->unique()->safeEmail(),
+            'username' => $this->faker->unique()->userName(),
             'email_verified_at' => now(),
             'password' => '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', // password
             'remember_token' => Str::random(10),
+            'Profile' => 0,
+            'Parents' => 0,
+            'Users' => 0,
+            'Students' => 0,
+            'Enrollments' => 0,
+            'Fees' => 0,
+            'Payments' => 0,
+            'Super_Admin' => 0,
+            'uuid' => Str::uuid(),
+            'is_active' => 1,
+            'is_deleted' => 0,
+            'created_by' => 1,
+            'updated_by' => null,
         ];
     }
 

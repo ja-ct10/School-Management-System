@@ -295,7 +295,8 @@ class EnrollmentsController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'document' => 'required|max:2048',
-            'enrollment_id' => 'nullable|string',
+            'enrollment_id' => 'required|string',
+            'document_type' => 'required|string',
         ]);
 
         $validator->sometimes('enrollment_id', Rule::exists('enrollments', 'uuid'), function ($input) {
@@ -307,12 +308,26 @@ class EnrollmentsController extends Controller
         }
 
         $file = $request->file('document');
-        $enrollmentId = $request->input('enrollment_id', 'temp');
+        $enrollmentId = $request->input('enrollment_id');
+        $documentType = $request->input('document_type');
+
+        // Find the enrollment by UUID
+        $enrollment = Enrollments::where('uuid', $enrollmentId)->firstOrFail();
+
+        // Store the file
         $filePath = $file->store('documents/' . $enrollmentId, 'public');
+
+        // Create the document record
+        $document = Document::create([
+            'enrollment_id' => $enrollment->id,
+            'document_type' => $documentType,
+            'file_path' => $filePath,
+            'file_size' => $file->getSize(),
+        ]);
 
         return response()->json([
             'success' => true,
-            'file_path' => $filePath,
+            'document' => $document,
             'message' => 'Document uploaded successfully.'
         ]);
     }
@@ -356,10 +371,14 @@ class EnrollmentsController extends Controller
 
             $document->delete();
 
-            return response()->json(['success' => true, 'message' => 'Document deleted successfully.']);
+            $this->DATA["remarks"] = "success";
+            $this->DATA["message"] = "Document deleted successfully.";
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => 'Failed to delete document.'], 500);
+            $this->DATA["remarks"] = "error";
+            $this->DATA["message"] = "Failed to delete document.";
         }
+
+        return response()->json($this->DATA);
     }
 
     public function selectOptions($filters = null, $select = null)
