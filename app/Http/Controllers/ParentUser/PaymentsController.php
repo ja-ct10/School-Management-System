@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str; // For generating UUIDs
 use Illuminate\Support\Facades\Hash;
 
+use App\Mail\PaymentSubmitted;
+use Illuminate\Support\Facades\Mail;
 
 
 class PaymentsController extends Controller
@@ -292,36 +294,47 @@ class PaymentsController extends Controller
         try {
             DB::beginTransaction();
 
+            $totalPaymentAmount = 0;
+            $paymentDetails = [];
+
             foreach ($request->all() as $key => $value) {
                 if (strpos($key, 'payment__') !== false) {
                     if (!$value || $value == 0) {
                         continue;
                     }
                     $enrollment_fee_id = explode('__', $key)[1];
-                    $enrollment_fee_id = EnrollmentFees::where('uuid', $enrollment_fee_id)->value('id');
+                    $enrollment_fee = EnrollmentFees::where('uuid', $enrollment_fee_id)
+                        ->with('fee')
+                        ->first();
 
                     $_uuid = Str::uuid();
                     $insertData = [
                         'created_by' => Auth::id(),
                         'uuid' => $_uuid,
-                        'enrollment_fee_id' => $enrollment_fee_id,
+                        'enrollment_fee_id' => $enrollment_fee->id,
                         'amount' => $value,
                         'mop_id' => $mop_id,
-                        'status' => $request->status ?? 'Pending',           // ADD
-                        'remarks' => $request->remarks,                       // ADD
-                        'proof_of_payment' => $proof_of_payment_path,        // ADD
+                        'status' => 'Pending', // Payment starts as pending
+                        'remarks' => $request->remarks,
+                        'proof_of_payment' => $proof_of_payment_path,
                         'is_active' => 1,
                         'is_deleted' => 0,
                     ];
 
                     $model = new $this->mainModel($insertData);
                     $model->save();
+
+                    $totalPaymentAmount += $value;
+                    $paymentDetails[] = [
+                        'fee_name' => $enrollment_fee->fee->name ?? 'Fee',
+                        'amount' => $value
+                    ];
                 }
             }
 
             DB::commit();
             $this->DATA["remarks"] = "success";
-            $this->DATA["message"] = "Payments successfully posted.";
+            $this->DATA["message"] = "Payment initiated. Please complete the payment through the payment gateway.";
         } catch (\Exception $e) {
             DB::rollBack();
             $this->DATA["remarks"] = "error";
