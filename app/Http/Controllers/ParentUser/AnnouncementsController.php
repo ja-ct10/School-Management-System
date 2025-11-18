@@ -35,6 +35,42 @@ class AnnouncementsController extends Controller
         return response()->json($this->DATA);
     }
 
+    private function mapCommentsAndReplies($comments, $user)
+    {
+        return $comments->map(function($comment) use ($user) {
+            $comment->user_has_liked = $user && $comment->likes->isNotEmpty();
+            unset($comment->likes);
+
+            // Set permissions
+            $comment->is_owner = $comment->user_id == $user->id;
+            $comment->is_admin = false; // Parents are not admins
+
+            // Map user_name and text
+            $comment->user_name = $comment->user ? $comment->user->username : 'N/A';
+            $comment->text = $comment->comment_text;
+
+            // Map replies to add user_has_liked flag and permissions
+            if ($comment->replies) {
+                $comment->replies->map(function($reply) use ($user) {
+                    $reply->user_has_liked = $user && $reply->likes->isNotEmpty();
+                    unset($reply->likes);
+
+                    // Set permissions
+                    $reply->is_owner = $reply->user_id == $user->id;
+                    $reply->is_admin = false;
+
+                    // Map user_name and text
+                    $reply->user_name = $reply->user ? $reply->user->username : 'N/A';
+                    $reply->text = $reply->comment_text;
+
+                    return $reply;
+                });
+            }
+
+            return $comment;
+        });
+    }
+
     public function loadAnnouncements(Request $request)
     {
         try {
@@ -42,7 +78,32 @@ class AnnouncementsController extends Controller
 
             $announcements = Announcements::where('is_deleted', 0)
                 ->where('is_active', 1) // Only active announcements for parents
-                ->with(['user:id,uuid,username'])
+                ->with([
+                    'user:id,uuid,username',
+                    'comments' => function ($query) use ($user) {
+                        $query->where('is_deleted', 0)
+                            ->where('is_active', 1)
+                            ->whereNull('reply_id')
+                            ->with(['user:id,uuid,username'])
+                            ->with(['replies' => function($replyQuery) use ($user) {
+                                $replyQuery->where('is_deleted', 0)
+                                    ->where('is_active', 1)
+                                    ->with(['user:id,uuid,username'])
+                                    ->withCount('likes as likes_count')
+                                    ->when($user, function($q) use ($user) {
+                                        $q->with(['likes' => function($likeQuery) use ($user) {
+                                            $likeQuery->where('user_id', $user->id);
+                                        }]);
+                                    });
+                            }])
+                            ->withCount('likes as likes_count')
+                            ->when($user, function($q) use ($user) {
+                                $q->with(['likes' => function($likeQuery) use ($user) {
+                                    $likeQuery->where('user_id', $user->id);
+                                }]);
+                            });
+                    }
+                ])
                 ->withCount([
                     'comments as comments_count' => function($query) {
                         $query->where('is_deleted', 0)->where('is_active', 1);
@@ -50,6 +111,7 @@ class AnnouncementsController extends Controller
                     'likes as likes_count'
                 ])
                 ->when($user, function($query) use ($user) {
+                    // Eager load user's likes to avoid N+1
                     $query->with(['likes' => function($q) use ($user) {
                         $q->where('user_id', $user->id);
                     }]);
@@ -58,7 +120,17 @@ class AnnouncementsController extends Controller
                 ->get()
                 ->map(function($announcement) use ($user) {
                     $announcement->user_has_liked = $user && $announcement->likes->isNotEmpty();
-                    unset($announcement->likes); 
+                    unset($announcement->likes);
+
+                    // Set author and date
+                    $announcement->author = $announcement->user ? $announcement->user->username : 'Admin Office';
+                    $announcement->date = $announcement->created_at->format('Y-m-d');
+
+                    // Map comments to add user_has_liked flag and permissions
+                    if ($announcement->comments) {
+                        $announcement->comments = $this->mapCommentsAndReplies($announcement->comments, $user);
+                    }
+
                     return $announcement;
                 });
 
@@ -82,17 +154,34 @@ class AnnouncementsController extends Controller
 
         try {
             $user = Auth::user();
-            
+
             $announcement = Announcements::where('uuid', $request->id)
                 ->where('is_deleted', 0)
                 ->where('is_active', 1) // Only active announcements
                 ->with([
                     'user:id,uuid,username',
-                    'comments' => function ($query) {
+                    'comments' => function ($query) use ($user) {
                         $query->where('is_deleted', 0)
                             ->where('is_active', 1)
+                            ->whereNull('reply_id')
                             ->with(['user:id,uuid,username'])
-                            ->withCount('likes as likes_count');
+                            ->with(['replies' => function($replyQuery) use ($user) {
+                                $replyQuery->where('is_deleted', 0)
+                                    ->where('is_active', 1)
+                                    ->with(['user:id,uuid,username'])
+                                    ->withCount('likes as likes_count')
+                                    ->when($user, function($q) use ($user) {
+                                        $q->with(['likes' => function($likeQuery) use ($user) {
+                                            $likeQuery->where('user_id', $user->id);
+                                        }]);
+                                    });
+                            }])
+                            ->withCount('likes as likes_count')
+                            ->when($user, function($q) use ($user) {
+                                $q->with(['likes' => function($likeQuery) use ($user) {
+                                    $likeQuery->where('user_id', $user->id);
+                                }]);
+                            });
                     }
                 ])
                 ->withCount([
@@ -116,6 +205,11 @@ class AnnouncementsController extends Controller
 
             $announcement->user_has_liked = $user && $announcement->likes->isNotEmpty();
             unset($announcement->likes);
+
+            // Map comments to add user_has_liked flag and permissions
+            if ($announcement->comments) {
+                $announcement->comments = $this->mapCommentsAndReplies($announcement->comments, $user);
+            }
 
             $this->DATA["remarks"] = "success";
             $this->DATA["message"] = "Data found successfully!";

@@ -17,7 +17,7 @@ function loadAnnouncements() {
         success: function (response) {
             hideLoading();
             showToast(response.remarks, response.message);
-            var items = response.data.items;
+            var items = response.data.announcements;
             if (items && items.length > 0) {
                 populateAnnouncements(items);
             } else {
@@ -55,7 +55,7 @@ function prepareAnnouncementHtml(item) {
     var likedIconClass = item.is_liked ? 'text-primary' : '';
 
     return `
-        <div class="card announcement-card" data-announcement-id="${item.id}">
+        <div class="card announcement-card" data-announcement-id="${item.uuid}">
             <div class="card-header">
                 <h5 class="card-title mb-0">${trimData(item.title, 'N/A')}</h5>
             </div>
@@ -65,21 +65,21 @@ function prepareAnnouncementHtml(item) {
             <div class="card-footer">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <button class="btn btn-link p-0 like-btn ${likedClass}" data-type="announcement" data-id="${item.id}">
+                        <button class="btn btn-link p-0 like-btn ${likedClass}" data-type="announcement" data-id="${item.uuid}">
                             <i class="fas fa-thumbs-up ${likedIconClass}"></i>
                             <span class="like-count">${item.likes_count}</span>
                         </button>
-                        <a href="#" class="card-link ml-3 toggle-comments" data-target="#comments-${item.id}">
+                        <a href="#" class="card-link ml-3 toggle-comments" data-target="#comments-${item.uuid}">
                             <i class="fas fa-comments"></i> Comments (${item.comments_count})
                         </a>
                     </div>
                     <small class="text-muted">By ${trimData(item.author, 'Admin Office')} on ${convertDate(item.date, 'N/A')}</small>
                 </div>
-                <div id="comments-${item.id}" class="collapse mt-3">
+                <div id="comments-${item.uuid}" class="collapse mt-3">
                     <div class="comment-section">
                         ${commentsHtml}
                     </div>
-                    <form class="add-comment-form mt-3" data-announcement-id="${item.id}">
+                    <form class="add-comment-form mt-3" data-announcement-id="${item.uuid}">
                         <div class="form-group">
                             <textarea class="form-control" rows="2" placeholder="Write a comment..." required></textarea>
                         </div>
@@ -104,7 +104,7 @@ function prepareCommentHtml(comment, isReply = false, depth = 0) {
             repliesHtml += prepareCommentHtml(reply, true, depth + 1);
         });
     }
-    var deleteBtn = comment.is_owner ? `<a href="#" class="delete-${isReply ? 'reply' : 'comment'} ml-2" data-id="${comment.id}">Delete</a>` : '';
+    var deleteBtn = comment.is_owner ? `<a href="#" class="delete-${isReply ? 'reply' : 'comment'} ml-2" data-id="${comment.uuid}">Delete</a>` : '';
 
     return `
         <div class="${itemClass}" id="${itemId}" ${dataAttr} style="margin-left: ${marginLeft}px;">
@@ -114,7 +114,7 @@ function prepareCommentHtml(comment, isReply = false, depth = 0) {
                     <small class="text-muted">${convertDate(comment.created_at, 'N/A')}</small>
                     <p class="mb-1">${trimData(comment.text, 'N/A')}</p>
                     <div class="comment-actions">
-                        <button class="btn btn-link p-0 like-btn ${likedClass}" data-type="${isReply ? 'reply' : 'comment'}" data-id="${comment.id}">
+                        <button class="btn btn-link p-0 like-btn ${likedClass}" data-type="${isReply ? 'reply' : 'comment'}" data-id="${comment.uuid}">
                             <i class="fas fa-thumbs-up ${likedIconClass}"></i>
                             <span class="like-count">${comment.likes_count}</span>
                         </button>
@@ -139,29 +139,31 @@ function prepareCommentHtml(comment, isReply = false, depth = 0) {
 }
 
 function likeAnnouncement(type, id) {
+    var data = {};
+    if (type === 'announcement') {
+        data.announcement_uuid = id;
+    } else {
+        data.comment_uuid = id;
+    }
+
     $.ajax({
         type: "POST",
         url: `${mainURL}/like`,
-        data: {
-            type: type,
-            id: id,
-        },
+        data: data,
         dataType: "json",
         success: function (response) {
             if (response.remarks == "success") {
                 var btn = $(`.like-btn[data-type="${type}"][data-id="${id}"]`);
                 var countSpan = btn.find('.like-count');
                 var icon = btn.find('i');
-                var currentCount = parseInt(countSpan.text());
-                if (response.data.is_liked) {
+                if (response.data.user_has_liked) {
                     btn.addClass('liked');
                     icon.addClass('text-primary');
-                    countSpan.text(currentCount + 1);
                 } else {
                     btn.removeClass('liked');
                     icon.removeClass('text-primary');
-                    countSpan.text(currentCount - 1);
                 }
+                countSpan.text(response.data.likes_count);
             }
             showToast(response.remarks, response.message);
         },
@@ -178,19 +180,19 @@ function postComment(announcementId, text) {
         type: "POST",
         url: `${mainURL}/comment`,
         data: {
-            announcement_id: announcementId,
-            text: text,
+            announcement_uuid: announcementId,
+            comment_text: text,
         },
         dataType: "json",
         success: function (response) {
             if (response.remarks == "success") {
                 var commentSection = $(`#comments-${announcementId} .comment-section`);
-                
+
                 // Check if "No comments yet" message exists and remove it
                 if (commentSection.find('p').length > 0 && commentSection.find('p').text().trim() === 'No comments yet.') {
                     commentSection.empty();
                 }
-                
+
                 var commentHtml = prepareCommentHtml(response.data.comment, false);
                 commentSection.append(commentHtml);
                 $(`#comments-${announcementId} .add-comment-form textarea`).val('');
@@ -207,34 +209,38 @@ function postComment(announcementId, text) {
 }
 
 function postReply(commentId, text) {
+    // Get announcement UUID from the DOM
+    var announcementId = $(`#comment-${commentId}`).closest('.announcement-card').data('announcement-id');
+
     $.ajax({
         type: "POST",
         url: `${mainURL}/reply`,
         data: {
-            comment_id: commentId,
-            text: text,
+            announcement_uuid: announcementId,
+            comment_text: text,
+            reply_id: commentId,
         },
         dataType: "json",
         success: function (response) {
             if (response.remarks == "success") {
                 var repliesContainer = $(`#replies-${commentId}`);
-                
+
                 // If replies container doesn't exist, create it
                 if (repliesContainer.length === 0) {
                     var commentDiv = $(`#comment-${commentId}`);
                     commentDiv.find('.flex-grow-1').first().append(`<div class="replies mt-3" id="replies-${commentId}"></div>`);
                     repliesContainer = $(`#replies-${commentId}`);
                 }
-                
-                var replyHtml = prepareCommentHtml(response.data.reply, true, 1);
+
+                var replyHtml = prepareCommentHtml(response.data.comment, true, 1);
                 repliesContainer.append(replyHtml);
                 repliesContainer.show();
-                
+
                 // Clear and hide reply form
                 var replyForm = $(`.add-reply-form[data-comment-id="${commentId}"]`);
                 replyForm.find('textarea').val('');
                 replyForm.closest('.reply-form').hide();
-                
+
                 updateCommentCount(commentId, 'comment', 1);
             }
             showToast(response.remarks, response.message);
@@ -261,7 +267,7 @@ function deleteCommentReply(type, id) {
                     // Get parent ID before removing element
                     var element = $(`#${type}-${id}`);
                     var parentId;
-                    
+
                     if (type === 'comment') {
                         parentId = element.closest('.announcement-card').data('announcement-id');
                     } else {
@@ -275,15 +281,15 @@ function deleteCommentReply(type, id) {
                             }
                         }
                     }
-                    
+
                     // Remove the element
                     element.remove();
-                    
+
                     // Update count
                     if (parentId) {
                         updateCommentCount(parentId, type === 'comment' ? 'announcement' : 'comment', -1);
                     }
-                    
+
                     // If no comments left, show "No comments yet" message
                     if (type === 'comment') {
                         var commentSection = $(`#comments-${parentId} .comment-section`);
@@ -312,12 +318,12 @@ function deleteCommentReply(type, id) {
 function updateCommentCount(id, type, increment) {
     var selector = type === 'announcement' ? `.toggle-comments[data-target="#comments-${id}"]` : `.view-replies-link[data-comment-id="${id}"]`;
     var link = $(selector);
-    
+
     if (link.length) {
         var match = link.text().match(/\d+/);
         var currentCount = match ? parseInt(match[0]) : 0;
         var newCount = Math.max(0, currentCount + increment);
-        
+
         if (type === 'announcement') {
             link.html(`<i class="fas fa-comments"></i> Comments (${newCount})`);
         } else {

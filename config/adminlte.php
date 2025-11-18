@@ -298,7 +298,7 @@ return [
         [
             'text' => 'Home',
             'url'  => 'home',
-            'icon' => 'fas fa-fw fa-tachometer-alt',
+            'icon' => 'fas fa-fw fa-home',
             'can'  => 'is-client-admin',
         ],
         
@@ -349,14 +349,7 @@ return [
         [
             'text' => 'Home',
             'url'  => 'home',
-            'icon' => 'fas fa-fw fa-tachometer-alt',
-            'can'  => 'is-parent',
-        ],
-        
-        [
-            'text' => 'Dashboard',
-            'url'  => 'dashboard',
-            'icon' => 'fas fa-fw fa-tachometer-alt',
+            'icon' => 'fas fa-fw fa-home',
             'can'  => 'is-parent',
         ],
         [

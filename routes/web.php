@@ -24,7 +24,6 @@ use App\Http\Controllers\ClientAdmin\{
 
 // Parent Controllers
 use App\Http\Controllers\ParentUser\{
-    DashboardsController as ParentDashboardsController,
     ParentsController as ParentParentsController,
     UsersController as ParentUsersController,
     StudentsController as ParentStudentsController,
@@ -118,11 +117,7 @@ Route::middleware(['auth', 'verified', 'check_profile'])->group(function () {
             Route::get('/home', function () {
                 return view('parent.home');
             })->name('home.index');
-            
-
-            // Dashboard
-            Route::get('/dashboard', [ParentDashboardsController::class, 'index'])->name('dashboard.index');
-
+   
             // Students
             Route::get('/students', [ParentStudentsController::class, 'index'])->name('students.index');
 

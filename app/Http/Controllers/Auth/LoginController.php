@@ -53,19 +53,19 @@ class LoginController extends Controller
     {
         if ($user->Super_Admin == 1) {
             // Client Admin user
-            return redirect()->route('client-admin.dashboard.index');
+            return redirect()->route('client-admin.home.index');
         }
 
         // Regular Parent user
-        return redirect()->route('parent.dashboard.index');
+        return redirect()->route('parent.home.index');
     }
 
     public function showLoginForm()
     {
         if (Auth::check()) {
             return Auth::user()->Super_Admin
-                ? redirect()->route('client-admin.dashboard.index')
-                : redirect()->route('parent.dashboard.index');
+                ? redirect()->route('client-admin.home.index')
+                : redirect()->route('parent.home.index');
         }
 
         return view('auth.login');

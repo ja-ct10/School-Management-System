@@ -90,7 +90,7 @@
                                 <div class="step" data-target="#step-student-details">
                                     <button type="button" class="step-trigger" role="tab">
                                         <span class="bs-stepper-circle"><i class="fas fa-user-graduate"></i></span>
-                                        <span class="bs-stepper-label">Student Details1</span>
+                                        <span class="bs-stepper-label">Student Details</span>
                                     </button>
                                 </div>
                                 <div class="line"></div>
