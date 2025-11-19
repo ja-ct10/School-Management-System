@@ -21,7 +21,7 @@
         <div class="flex-grow-1">
             <strong>{{ $item->user_name ?? 'N/A' }}</strong>
             <small class="text-muted">{{ $item->created_at ? \Carbon\Carbon::parse($item->created_at)->format('M d, Y') : 'N/A' }}</small>
-            <p class="mb-1">{{ $item->text ?? 'N/A' }}</p>
+            <p class="mb-1">{{ $item->comment_text ?? 'N/A' }}</p>
             
             <div class="comment-actions">
                 <button class="btn btn-link p-0 like-btn {{ $likedClass }}" data-type="{{ $isReply ? 'reply' : 'comment' }}" data-id="{{ $item->id }}">
@@ -37,6 +37,9 @@
                 @endif
                 
                 @if($item->is_owner ?? false)
+                    <a href="#" class="edit-{{ $isReply ? 'reply' : 'comment' }} ml-2" data-id="{{ $item->id }}">Edit</a>
+                    <a href="#" class="delete-{{ $isReply ? 'reply' : 'comment' }} ml-2" data-id="{{ $item->id }}">Delete</a>
+                @elseif($item->is_admin ?? false)
                     <a href="#" class="delete-{{ $isReply ? 'reply' : 'comment' }} ml-2" data-id="{{ $item->id }}">Delete</a>
                 @endif
             </div>

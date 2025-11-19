@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 
 class CommentsController extends Controller
 {
-    protected $DATA;
+    public $DATA;
 
     public function __construct()
     {
@@ -21,6 +21,21 @@ class CommentsController extends Controller
             "message" => "No data found.",
             "data" => [],
         ];
+    }
+
+    private function mapComment($comment, $user)
+    {
+        $comment->user_has_liked = $user && $comment->likes->isNotEmpty();
+        unset($comment->likes);
+
+        // Set permissions
+        $comment->is_owner = $comment->user_id == $user->id;
+
+        // Map user_name and text
+        $comment->user_name = $comment->user ? $comment->user->username : 'N/A';
+        $comment->text = $comment->comment_text;
+
+        return $comment;
     }
 
     public function minCommentsData(Request $request)
@@ -79,17 +94,15 @@ class CommentsController extends Controller
                 ->orderBy('created_at', 'desc')
                 ->get()
                 ->map(function($comment) use ($user) {
-                    $comment->user_has_liked = $user && $comment->likes->isNotEmpty();
-                    unset($comment->likes);
-                    
+                    $this->mapComment($comment, $user);
+
                     if ($comment->replies) {
                         $comment->replies->map(function($reply) use ($user) {
-                            $reply->user_has_liked = $user && $reply->likes->isNotEmpty();
-                            unset($reply->likes);
+                            $this->mapComment($reply, $user);
                             return $reply;
                         });
                     }
-                    
+
                     return $comment;
                 });
 
@@ -140,14 +153,12 @@ class CommentsController extends Controller
                 })
                 ->firstOrFail();
 
-            $comment->user_has_liked = $user && $comment->likes->isNotEmpty();
-            unset($comment->likes);
+            $this->mapComment($comment, $user);
 
             // Map replies to add user_has_liked flag
             if ($comment->replies) {
                 $comment->replies->map(function ($reply) use ($user) {
-                    $reply->user_has_liked = $user && $reply->likes->isNotEmpty();
-                    unset($reply->likes);
+                    $this->mapComment($reply, $user);
                     return $reply;
                 });
             }
@@ -200,6 +211,13 @@ class CommentsController extends Controller
             $comment->loadCount('likes as likes_count');
             $comment->user_has_liked = false;
 
+            // Set permissions
+            $comment->is_owner = true; // Since the user just created it
+
+            // Map user_name and text
+            $comment->user_name = $comment->user ? $comment->user->username : 'N/A';
+            $comment->text = $comment->comment_text;
+
             DB::commit();
 
             $this->DATA["remarks"] = "success";
@@ -250,6 +268,13 @@ class CommentsController extends Controller
             ]);
 
             $comment->load('user:id,uuid,username');
+
+            // Set permissions
+            $comment->is_owner = true; // Since the user just updated it
+
+            // Map user_name and text
+            $comment->user_name = $comment->user ? $comment->user->username : 'N/A';
+            $comment->text = $comment->comment_text;
 
             DB::commit();
 

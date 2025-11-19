@@ -1,5 +1,7 @@
 let announcementContainer = $("#announcement-container");
 let mainURL = "/api/client-admin/announcements";
+let commentsURL = "/api/client-admin/comments";
+let likesURL = "/api/client-admin/likes";
 
 let modalTitle = {
     create: "Add New Announcement",
@@ -22,7 +24,10 @@ function loadAnnouncements() {
         success: function (response) {
             hideLoading();
             showToast(response.remarks, response.message);
-            var items = response.data.items;
+
+            // FIX HERE
+            var items = response.data.announcements;
+
             if (items && items.length > 0) {
                 populateAnnouncements(items);
             } else {
@@ -37,6 +42,7 @@ function loadAnnouncements() {
         },
     });
 }
+
 
 function populateAnnouncements(items) {
     announcementContainer.empty();
@@ -60,14 +66,14 @@ function prepareAnnouncementHtml(item) {
     var likedIconClass = item.is_liked ? 'text-primary' : '';
 
     return `
-        <div class="card announcement-card" data-announcement-id="${item.id}">
+        <div class="card announcement-card" data-announcement-id="${item.uuid}">
             <div class="card-header">
                 <h5 class="card-title mb-0 float-left">${trimData(item.title, 'N/A')}</h5>
                 <div class="card-tools float-right">
-                    <button type="button" class="btn btn-tool edit-announcement" title="Edit" data-id="${item.id}">
+                    <button type="button" class="btn btn-tool edit-announcement" title="Edit" data-id="${item.uuid}">
                         <i class="fas fa-edit"></i>
                     </button>
-                    <button type="button" class="btn btn-tool delete-announcement" title="Delete" data-id="${item.id}">
+                    <button type="button" class="btn btn-tool delete-announcement" title="Delete" data-id="${item.uuid}">
                         <i class="fas fa-trash"></i>
                     </button>
                 </div>
@@ -78,21 +84,21 @@ function prepareAnnouncementHtml(item) {
             <div class="card-footer">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <button class="btn btn-link p-0 like-btn ${likedClass}" data-type="announcement" data-id="${item.id}">
+                        <button class="btn btn-link p-0 like-btn ${likedClass}" data-type="announcement" data-id="${item.uuid}">
                             <i class="fas fa-thumbs-up ${likedIconClass}"></i>
                             <span class="like-count">${item.likes_count}</span>
                         </button>
-                        <a href="#" class="card-link ml-3 toggle-comments" data-target="#comments-${item.id}">
+                        <a href="#" class="card-link ml-3 toggle-comments" data-target="#comments-${item.uuid}">
                             <i class="fas fa-comments"></i> Comments (${item.comments_count})
                         </a>
                     </div>
                     <small class="text-muted">By ${trimData(item.author, 'Admin Office')} on ${convertDate(item.date, 'N/A')}</small>
                 </div>
-                <div id="comments-${item.id}" class="collapse mt-3">
+                <div id="comments-${item.uuid}" class="collapse mt-3">
                     <div class="comment-section">
                         ${commentsHtml}
                     </div>
-                    <form class="add-comment-form mt-3" data-announcement-id="${item.id}">
+                    <form class="add-comment-form mt-3" data-announcement-id="${item.uuid}">
                         <div class="form-group">
                             <textarea class="form-control" rows="2" placeholder="Write a comment..." required></textarea>
                         </div>
@@ -110,31 +116,42 @@ function prepareCommentHtml(comment, isReply = false, depth = 0) {
     var itemClass = isReply ? 'reply' : 'comment';
     var itemId = isReply ? `reply-${comment.id}` : `comment-${comment.id}`;
     var dataAttr = isReply ? `data-reply-id="${comment.id}" data-comment-id="${comment.id}"` : `data-comment-id="${comment.id}"`;
-    var likedClass = comment.is_liked ? 'liked' : '';
-    var likedIconClass = comment.is_liked ? 'text-primary' : '';
+    var likedClass = comment.user_has_liked ? 'liked' : '';
+    var likedIconClass = comment.user_has_liked ? 'text-primary' : '';
     var repliesHtml = '';
     if (comment.replies && comment.replies.length > 0) {
         $.each(comment.replies, function (index, reply) {
             repliesHtml += prepareCommentHtml(reply, true, depth + 1);
         });
     }
-    var deleteBtn = comment.is_owner ? `<a href="#" class="delete-${isReply ? 'reply' : 'comment'} ml-2" data-id="${comment.id}">Delete</a>` : '';
+    var editBtn = comment.is_owner ? `<a href="#" class="edit-${isReply ? 'reply' : 'comment'} ml-2" data-id="${comment.id}">Edit</a>` : '';
+    var deleteBtn = comment.is_owner ? `<a href="#" class="delete-${isReply ? 'reply' : 'comment'} ml-2" data-id="${comment.id}">Delete</a>` : (comment.is_admin ? `<a href="#" class="delete-${isReply ? 'reply' : 'comment'} ml-2" data-id="${comment.id}">Delete</a>` : '');
 
     return `
         <div class="${itemClass}" id="${itemId}" ${dataAttr} style="margin-left: ${marginLeft}px;">
             <div class="d-flex justify-content-between align-items-start">
                 <div class="flex-grow-1">
-                    <strong>${trimData(comment.user_name, 'N/A')}</strong>
+                    <strong>${trimData(comment.user && comment.user.username ? comment.user.username : 'N/A', 'N/A')}</strong>
                     <small class="text-muted">${convertDate(comment.created_at, 'N/A')}</small>
-                    <p class="mb-1">${trimData(comment.text, 'N/A')}</p>
+                    <p class="mb-1">${trimData(comment.comment_text, 'N/A')}</p>
                     <div class="comment-actions">
                         <button class="btn btn-link p-0 like-btn ${likedClass}" data-type="${isReply ? 'reply' : 'comment'}" data-id="${comment.id}">
                             <i class="fas fa-thumbs-up ${likedIconClass}"></i>
-                            <span class="like-count">${comment.likes_count}</span>
+                            <span class="like-count">${comment.likes_count || 0}</span>
                         </button>
                         <a href="#" class="reply-link ml-2" data-comment-id="${comment.id}">Reply</a>
                         ${comment.replies && comment.replies.length > 0 ? `<a href="#" class="view-replies-link ml-2" data-comment-id="${comment.id}"><i class="fas fa-reply"></i> View ${comment.replies.length} ${comment.replies.length == 1 ? 'reply' : 'replies'}</a>` : ''}
+                        ${editBtn}
                         ${deleteBtn}
+                    </div>
+                    <div class="edit-form mt-2" style="display: none;">
+                        <form class="update-${isReply ? 'reply' : 'comment'}-form" data-id="${comment.id}">
+                            <div class="form-group">
+                                <textarea class="form-control" rows="2" required>${trimData(comment.comment_text, '')}</textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                            <button type="button" class="btn btn-secondary btn-sm cancel-edit">Cancel</button>
+                        </form>
                     </div>
                     <div class="reply-form mt-2" style="display: none;">
                         <form class="add-reply-form" data-comment-id="${comment.id}">
@@ -154,29 +171,31 @@ function prepareCommentHtml(comment, isReply = false, depth = 0) {
 
 
 function likeAnnouncement(type, id) {
+    var data = {};
+    if (type === 'announcement') {
+        data.announcement_uuid = id;
+    } else {
+        data.comment_uuid = id;
+    }
+
     $.ajax({
         type: "POST",
-        url: `${mainURL}/like`,
-        data: {
-            type: type,
-            id: id,
-        },
+        url: `${likesURL}/toggle`,
+        data: data,
         dataType: "json",
         success: function (response) {
             if (response.remarks == "success") {
                 var btn = $(`.like-btn[data-type="${type}"][data-id="${id}"]`);
                 var countSpan = btn.find('.like-count');
                 var icon = btn.find('i');
-                var currentCount = parseInt(countSpan.text());
-                if (response.data.is_liked) {
+                if (response.data.user_has_liked) {
                     btn.addClass('liked');
                     icon.addClass('text-primary');
-                    countSpan.text(currentCount + 1);
                 } else {
                     btn.removeClass('liked');
                     icon.removeClass('text-primary');
-                    countSpan.text(currentCount - 1);
                 }
+                countSpan.text(response.data.likes_count);
             }
             showToast(response.remarks, response.message);
         },
@@ -193,19 +212,19 @@ function postComment(announcementId, text) {
         type: "POST",
         url: `${mainURL}/comment`,
         data: {
-            announcement_id: announcementId,
-            text: text,
+            announcement_uuid: announcementId,
+            comment_text: text,
         },
         dataType: "json",
         success: function (response) {
             if (response.remarks == "success") {
                 var commentSection = $(`#comments-${announcementId} .comment-section`);
-                
+
                 // Check if "No comments yet" message exists and remove it
                 if (commentSection.find('p').length > 0 && commentSection.find('p').text().trim() === 'No comments yet.') {
                     commentSection.empty();
                 }
-                
+
                 var commentHtml = prepareCommentHtml(response.data.comment, false);
                 commentSection.append(commentHtml);
                 $(`#comments-${announcementId} .add-comment-form textarea`).val('');
@@ -222,34 +241,38 @@ function postComment(announcementId, text) {
 }
 
 function postReply(commentId, text) {
+    // Get announcement UUID from the DOM
+    var announcementId = $(`#comment-${commentId}`).closest('.announcement-card').data('announcement-id');
+
     $.ajax({
         type: "POST",
         url: `${mainURL}/reply`,
         data: {
-            comment_id: commentId,
-            text: text,
+            announcement_uuid: announcementId,
+            comment_text: text,
+            reply_id: commentId,
         },
         dataType: "json",
         success: function (response) {
             if (response.remarks == "success") {
                 var repliesContainer = $(`#replies-${commentId}`);
-                
+
                 // If replies container doesn't exist, create it
                 if (repliesContainer.length === 0) {
                     var commentDiv = $(`#comment-${commentId}`);
                     commentDiv.find('.flex-grow-1').first().append(`<div class="replies mt-3" id="replies-${commentId}"></div>`);
                     repliesContainer = $(`#replies-${commentId}`);
                 }
-                
-                var replyHtml = prepareCommentHtml(response.data.reply, true, 1);
+
+                var replyHtml = prepareCommentHtml(response.data.comment, true, 1);
                 repliesContainer.append(replyHtml);
                 repliesContainer.show();
-                
+
                 // Clear and hide reply form
                 var replyForm = $(`.add-reply-form[data-comment-id="${commentId}"]`);
                 replyForm.find('textarea').val('');
                 replyForm.closest('.reply-form').hide();
-                
+
                 updateCommentCount(commentId, 'comment', 1);
             }
             showToast(response.remarks, response.message);
@@ -327,16 +350,21 @@ function deleteCommentReply(type, id) {
 /** Start Add/Edit Announcement */
 function saveAnnouncement() {
     var formData = $("#announcement-form").serializeArray();
-    var hiddenId = $("input[name='id']").val();
-    
+    var hiddenId = $("input[name='id']").val().trim();
+
+    // Decide URL based on hidden ID
+    var url = hiddenId ? `${mainURL}/update-data` : `${mainURL}/save-data`;
+
     showLoading("Saving announcement...");
+
     $.ajax({
         type: "POST",
-        url: `${mainURL}/save`,
+        url: url,
         data: formData,
         dataType: "json",
         success: function (response) {
             hideLoading();
+
             if (response.remarks == "success") {
                 $("#announcement-modal").modal("hide");
                 loadAnnouncements(); // Reload to update UI
@@ -346,6 +374,7 @@ function saveAnnouncement() {
                     inputErrToField(inputErr);
                 }
             }
+
             showToast(response.remarks, response.message);
         },
         error: function (xhr, status, error) {
@@ -357,28 +386,30 @@ function saveAnnouncement() {
     });
 }
 
-function findAnnouncementById(id) {
+
+function findAnnouncementById(uuid) {
     showLoading();
     $.ajax({
         type: "GET",
         url: `${mainURL}/load-item`,
         data: {
-            id: id,
+            id: uuid,
         },
         dataType: "json",
+
         success: function (response) {
             hideLoading();
             if (response.remarks == "success") {
-                var item = response.data.item;
+                var item = response.data.announcement;
                 if (item) {
-                    $("input[name='id']").val(item.id);
+                    $("input[name='id']").val(item.uuid);
                     $("#announcement-title").val(item.title);
                     $("#announcement-content").val(item.content);
                     $("#announcement-modal .modal-title").html(modalTitle.edit);
                     $("#announcement-modal").modal("show");
                 }
             }
-            showToast(response.remarks, response.message);
+            /* showToast(response.remarks, response.message); */
         },
         error: function (xhr, status, error) {
             hideLoading();
@@ -392,7 +423,7 @@ function findAnnouncementById(id) {
 function deleteAnnouncement(id) {
     $.ajax({
         type: "POST",
-        url: `${mainURL}/delete`,
+        url: `${mainURL}/delete-data`,
         data: {
             id: id,
         },
@@ -534,6 +565,33 @@ $(document).ready(function () {
         }
     });
 
+    // Edit Comment/Reply
+    $(document).on("click", ".edit-comment, .edit-reply", function (e) {
+        e.preventDefault();
+        var type = $(this).hasClass("edit-comment") ? "comment" : "reply";
+        var id = $(this).data("id");
+        var editForm = $(this).closest('.flex-grow-1').find(`.update-${type}-form[data-id="${id}"]`).closest('.edit-form');
+        editForm.toggle();
+    });
+
+    // Cancel Edit
+    $(document).on("click", ".cancel-edit", function (e) {
+        e.preventDefault();
+        $(this).closest(".edit-form").hide();
+        $(this).closest('form').find('textarea').val('');
+    });
+
+    // Update Comment/Reply
+    $(document).on("submit", ".update-comment-form, .update-reply-form", function (e) {
+        e.preventDefault();
+        var type = $(this).hasClass("update-comment-form") ? "comment" : "reply";
+        var id = $(this).data("id");
+        var text = $(this).find("textarea").val().trim();
+        if (text) {
+            updateCommentReply(type, id, text);
+        }
+    });
+
     // Delete Comment/Reply
     $(document).on("click", ".delete-comment, .delete-reply", function (e) {
         e.preventDefault();
@@ -547,12 +605,55 @@ $(document).ready(function () {
         e.preventDefault();
         saveAnnouncement();
     });
+
+    // Close Modal on Cancel Button
+    $(document).on("click", "#announcement-modal .modal-footer .btn-secondary", function () {
+        $("#announcement-modal").modal("hide");
+    });
+
+    // Close Modal on Close (X) Button
+    $(document).on("click", "#announcement-modal .modal-header .close", function () {
+        $("#announcement-modal").modal("hide");
+    });
 });
+
+function updateCommentReply(type, id, text) {
+    $.ajax({
+        type: "POST",
+        url: `${commentsURL}/update-data`,
+        data: {
+            id: id,
+            comment_text: text,
+        },
+        dataType: "json",
+        success: function (response) {
+            if (response.remarks == "success") {
+                var commentDiv = $(`#${type}-${id}`);
+                var commentText = commentDiv.find('p.mb-1');
+                commentText.text(text);
+                
+                // Hide edit form
+                var editForm = commentDiv.find(`.update-${type}-form[data-id="${id}"]`).closest('.edit-form');
+                editForm.hide();
+                
+                showToast(response.remarks, response.message);
+            } else {
+                showToast(response.remarks, response.message);
+            }
+        },
+        error: function (xhr, status, error) {
+            console.log(xhr);
+            var message = xhr.responseJSON?.message || "Internal Error!";
+            showToast("error", message);
+        },
+    });
+}
 
 // Make functions global
 window.loadAnnouncements = loadAnnouncements;
 window.likeAnnouncement = likeAnnouncement;
 window.postComment = postComment;
 window.postReply = postReply;
+window.updateCommentReply = updateCommentReply;
 window.deleteAnnouncement = deleteAnnouncement;
 window.saveAnnouncement = saveAnnouncement;
