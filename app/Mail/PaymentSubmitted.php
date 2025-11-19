@@ -13,17 +13,23 @@ class PaymentSubmitted extends Mailable
     public $paymentData;
     public $parentName;
     public $totalAmount;
+    public $isManual;
 
     public function __construct($paymentData)
     {
         $this->paymentData = $paymentData;
         $this->parentName = $paymentData['parent_name'];
         $this->totalAmount = $paymentData['total_amount'];
+        $this->isManual = $paymentData['is_manual'] ?? false;
     }
 
     public function build()
     {
-        return $this->subject('Payment Confirmation - ₱' . number_format($this->totalAmount, 2))
+        $subject = $this->isManual 
+            ? 'Payment Submission Received - ₱' . number_format($this->totalAmount, 2)
+            : 'Payment Confirmed - ₱' . number_format($this->totalAmount, 2);
+            
+        return $this->subject($subject)
                     ->view('emails.payment-submitted');
     }
 }
