@@ -15,6 +15,7 @@ class NewUser extends Model
         'first_name',
         'middle_name',
         'last_name',
+        'suffix',
         'tel_no',
         'cp_no',
         'email',

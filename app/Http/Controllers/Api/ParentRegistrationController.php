@@ -92,30 +92,30 @@ class ParentRegistrationController extends Controller
                 'updated_by' => null,
             ]);
 
+            // Build address components
+            $houseNoStreet = trim(($request->house_no ?? '') . ' ' . ($request->street_name ?? ''));
+            $addressParts = array_filter([
+                $houseNoStreet,
+                $request->barangay,
+                $request->city,
+                $request->province,
+            ]);
+            $address = implode(', ', $addressParts);
+
             // Create parent profile
             $parent = Parents::create([
                 'user_id' => $user->id,
-                'first_name' => $request->first_name,
-                'middle_name' => $request->middle_name,
-                'last_name' => $request->last_name,
-                'suffix' => $request->suffix,
-
                 'gender' => $request->gender,
                 'civil_status' => $request->civil_status,
                 'occupation' => $request->occupation,
-                'house_no' => $request->house_no,
-                'street_name' => $request->street_name,
+                'house_no_street' => $houseNoStreet,
                 'barangay' => $request->barangay,
-                'city' => $request->city,
+                'city_municipality' => $request->city,
                 'province' => $request->province,
-                'telephone' => $request->telephone,
-                'cellphone' => $request->cellphone,
-                'email' => $request->email,
+                'address' => $address,
                 'uuid' => (string) Str::uuid(),
                 'created_by' => 0, // System created
                 'updated_by' => null,
-                'is_active' => 0, // Inactive until verified
-                'is_deleted' => 0,
             ]);
 
             // Send the welcome verification email

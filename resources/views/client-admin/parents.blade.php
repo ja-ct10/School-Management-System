@@ -170,7 +170,7 @@
                                                 </div>
                                                 <div class="col-md-6">
                                                     <div class="form-group">
-                                                        <label for="selectCity">City / Municipality <span class="text-danger">*</span></label>
+                                                        <label for="selectCity">City / Municipality</label>
                                                         <div class="input-group">
                                                             <div class="input-group-prepend">
                                                                 <span class="input-group-text"><i class="fas fa-city"></i></span>
@@ -193,7 +193,7 @@
                                                 </div>
                                             </div>
                                             <div class="form-group">
-                                                <label for="selectProvince">Province <span class="text-danger">*</span></label>
+                                                <label for="selectProvince">Province</label>
                                                 <div class="input-group">
                                                     <div class="input-group-prepend">
                                                         <span class="input-group-text"><i class="fas fa-map"></i></span>

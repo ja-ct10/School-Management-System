@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\User;
+use App\Models\Students;
 
 class Parents extends Model
 {
@@ -13,27 +15,17 @@ class Parents extends Model
 
     protected $fillable = [
         'user_id',
-        'first_name',
-        'middle_name',
-        'last_name',
-        'suffix',
-
         'gender',
         'civil_status',
         'occupation',
-        'house_no',
-        'street_name',
+        'house_no_street',
         'barangay',
-        'city',
+        'city_municipality',
         'province',
-        'telephone',
-        'cellphone',
-        'email',
+        'address',
         'uuid',
         'created_by',
         'updated_by',
-        'is_active',
-        'is_deleted',
     ];
 
     /**
@@ -45,29 +37,81 @@ class Parents extends Model
     }
 
     /**
-     * The parent belongs to a user account (alias for user)
-     */
-    public function parent()
-    {
-        return $this->belongsTo(User::class, 'user_id');
-    }
-
-    /**
      * Students linked to this parent
      */
     public function students()
     {
         return $this->hasMany(Students::class, 'parent_user_id', 'id');
+        /* return $this->hasMany(Students::class, 'parent_info_id', 'id'); */
     }
 
     // Validation rules
     public static function rules($id = null)
     {
         $rules = [
+            'user_id' => [
+                'required',
+                'integer',
+                'exists:users,id',
+            ],
+            'gender' => [
+                'required',
+                'string',
+                'in:Male,Female',
+            ],
+            'civil_status' => [
+                'required',
+                'string',
+                'in:Single,Married,Widowed,Divorced',
+            ],
             'occupation' => [
                 'nullable',
                 'string',
                 'max:255',
+                'regex:/^[a-zA-Z\s\-\.]+$/',
+            ],
+            'house_no_street' => [
+                'nullable',
+                'string',
+                'max:255',
+                'regex:/^[a-zA-Z0-9\s\-\.\,\#]+$/',
+            ],
+            'barangay' => [
+                'nullable',
+                'string',
+                'max:255',
+                'regex:/^[a-zA-Z\s\-\.]+$/',
+            ],
+            'city_municipality' => [
+                'nullable',
+                'string',
+                'max:255',
+                'regex:/^[a-zA-Z\s\-\.]+$/',
+            ],
+            'province' => [
+                'nullable',
+                'string',
+                'max:255',
+                'regex:/^[a-zA-Z\s\-\.]+$/',
+            ],
+            'address' => [
+                'nullable',
+                'string',
+                'max:500',
+            ],
+            'uuid' => [
+                'nullable',
+                'uuid',
+            ],
+            'created_by' => [
+                'nullable',
+                'integer',
+                'exists:users,id',
+            ],
+            'updated_by' => [
+                'nullable',
+                'integer',
+                'exists:users,id',
             ],
         ];
 

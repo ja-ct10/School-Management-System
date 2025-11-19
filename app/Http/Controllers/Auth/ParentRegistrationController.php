@@ -11,6 +11,7 @@ use App\Models\Parents;
 use App\Models\User;
 use App\Mail\ParentWelcomeVerification;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\DB;
 
 class ParentRegistrationController extends Controller
 {
@@ -33,34 +34,104 @@ class ParentRegistrationController extends Controller
     }
 
     /**
-     * Generate a secure password
-     * Requirements: min 8 chars, 1 upper, 1 lower, 1 number, 1 special !@#$
-     * Avoid confusing characters: O0I1*&
+     * Get a validator for an incoming registration request.
      *
-     * @return string
+     * @param  array  $data
+     * @return \Illuminate\Contracts\Validation\Validator
      */
-    private function generateSecurePassword()
+    protected function validator(array $data)
     {
-        $length = 12;
-        $lowercase = 'abcdefghjkmnpqrstuvwxyz'; // Excluded: i,l,o
-        $uppercase = 'ABCDEFGHJKMNPQRSTUVWXYZ'; // Excluded: I,L,O
-        $digits = '23456789'; // Excluded: 0,1
-        $special = '!@#$'; // Only these special chars
+        return Validator::make($data, [
+            'first_name' => ['required', 'string', 'max:255'],
+            'last_name' => ['required', 'string', 'max:255'],
+            'middle_name' => ['nullable', 'string', 'max:255'],
+            'suffix' => ['nullable', 'string', 'max:10'],
+            'email' => [
+                'required', 'string', 'email', 'max:255', 'unique:users',
+                function ($attribute, $value, $fail) {
+                    if (!Str::endsWith($value, ['@gmail.com', '@yahoo.com'])) {
+                        $fail('Please contact system administrator.');
+                    }
+                },
+            ],
+            'tel_no' => ['nullable', 'string', 'max:20'],
+            'cp_no' => ['nullable', 'string', 'max:11'],
+            'gender' => ['required', 'string', 'max:10'],
+            'civil_status' => ['required', 'string', 'max:20'],
+            'occupation' => ['nullable', 'string', 'max:255'],
+            'house_no_street' => ['nullable', 'string', 'max:255'],
+            'barangay' => ['nullable', 'string', 'max:255'],
+            'city_municipality' => ['nullable', 'string', 'max:255'],
+            'province' => ['nullable', 'string', 'max:255'],
+        ]);
+    }
 
-        // Ensure at least one of each required character type
-        $password = $lowercase[rand(0, strlen($lowercase) - 1)] .
-                   $uppercase[rand(0, strlen($uppercase) - 1)] .
-                   $digits[rand(0, strlen($digits) - 1)] .
-                   $special[rand(0, strlen($special) - 1)];
+    /**
+     * Create a new user instance after a valid registration.
+     *
+     * @param  array  $data
+     * @return \App\Models\User
+     */
+    protected function create(array $data)
+    {
+        return DB::transaction(function () use ($data) {
+            // Concatenate full name
+            $fullName = $data['first_name']
+                        . ' '
+                        . ($data['middle_name'] ?? '')
+                        . ' '
+                        . $data['last_name']
+                        . (!empty($data['suffix']) ? ' ' . $data['suffix'] : '');
+            $fullName = trim(preg_replace('/\s+/', ' ', $fullName));
 
-        // Fill the rest randomly
-        $allChars = $lowercase . $uppercase . $digits . $special;
-        for ($i = strlen($password); $i < $length; $i++) {
-            $password .= $allChars[rand(0, strlen($allChars) - 1)];
-        }
+            // Auto-generate username
+            $username = strtolower($data['first_name'] . '.' . $data['last_name']);
 
-        // Shuffle to randomize order
-        return str_shuffle($password);
+            // Auto-generate password
+            $rawPassword = $data['last_name'] . rand(1000, 9999);
+            $hashedPassword = Hash::make($rawPassword);
+
+            // Create user record
+            $user = User::create([
+                'first_name' => $data['first_name'],
+                'last_name' => $data['last_name'],
+                'middle_name' => $data['middle_name'] ?? null,
+                'suffix' => $data['suffix'] ?? null,
+                'name' => $fullName,
+                'username' => $username,
+                'email' => $data['email'],
+                'tel_no' => $data['tel_no'] ?? null,
+                'cp_no' => $data['cp_no'] ?? null,
+                'password' => $hashedPassword,
+                'Profile' => 1, // Parent
+                'Parents' => 1,
+                'uuid' => Str::uuid(),
+                'is_active' => 0,
+                'created_by' => 1,
+                'email_verification_token' => Str::random(60),
+                'email_verification_token_expires_at' => now()->addHours(24),
+            ]);
+
+            // Concatenate full address
+            $fullAddress = ($data['house_no_street'] ?? '') . ', '
+                         . ($data['barangay'] ?? '') . ', '
+                         . ($data['city_municipality'] ?? '') . ', '
+                         . ($data['province'] ?? '');
+            $fullAddress = trim(preg_replace('/(,\s)+/', ', ', $fullAddress, -1));
+
+            // Create parent_info record
+            Parents::create([
+                'user_id' => $user->id,
+                'gender' => $data['gender'],
+                'civil_status' => $data['civil_status'],
+                'occupation' => $data['occupation'] ?? null,
+                'address' => $fullAddress,
+            ]);
+
+            // Return user with raw password for display or email
+            $user->raw_password = $rawPassword;
+            return $user;
+        });
     }
 
     public function register(Request $request)
@@ -116,27 +187,26 @@ class ParentRegistrationController extends Controller
             'email_verification_token_expires_at' => now()->addHours(24),
         ]);
 
+        // Concatenate full address
+        $fullAddress = ($request->house_no ?? '') . ' ' . ($request->street_name ?? '') . ', ' .
+                       ($request->barangay ?? '') . ', ' . ($request->city ?? '') . ', ' .
+                       ($request->province ?? '');
+        $fullAddress = trim(preg_replace('/(,\s)+/', ', ', $fullAddress, -1));
+
         // Create the parent record
         $parent = Parents::create([
             'user_id' => $user->id,
-            'first_name' => $request->first_name,
-            'middle_name' => $request->middle_name,
-            'last_name' => $request->last_name,
-            'suffix' => $request->suffix,
             'gender' => $request->gender,
             'civil_status' => $request->civil_status,
             'occupation' => $request->occupation,
-            'house_no' => $request->house_no,
-            'street_name' => $request->street_name,
+            'house_no_street' => ($request->house_no ?? '') . ' ' . ($request->street_name ?? ''),
             'barangay' => $request->barangay,
-            'city' => $request->city,
+            'city_municipality' => $request->city,
             'province' => $request->province,
-            'telephone' => $request->telephone,
-            'cellphone' => $request->cellphone,
-            'email' => $request->email,
+            'address' => $fullAddress,
             'uuid' => Str::uuid(),
             'created_by' => 1, // System user
-            'is_active' => 1,
+            'updated_by' => null,
         ]);
 
         // Send verification email
@@ -146,5 +216,32 @@ class ParentRegistrationController extends Controller
             'message' => 'Registration successful. Please check your email for verification and login credentials.',
             'user_id' => $user->id
         ], 201);
+    }
+
+    /**
+     * Generate a secure password with at least 12 characters
+     * containing at least one uppercase, one lowercase, one digit, and one special character
+     *
+     * @return string
+     */
+    private function generateSecurePassword()
+    {
+        $length = 12;
+        $lowercase = 'abcdefghijklmnopqrstuvwxyz';
+        $uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        $digits = '0123456789';
+        $special = '@$!#%&*';
+
+        $password = $lowercase[rand(0, strlen($lowercase) - 1)] .
+                   $uppercase[rand(0, strlen($uppercase) - 1)] .
+                   $digits[rand(0, strlen($digits) - 1)] .
+                   $special[rand(0, strlen($special) - 1)];
+
+        $allChars = $lowercase . $uppercase . $digits . $special;
+        for ($i = strlen($password); $i < $length; $i++) {
+            $password .= $allChars[rand(0, strlen($allChars) - 1)];
+        }
+
+        return str_shuffle($password);
     }
 }
