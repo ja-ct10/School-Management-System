@@ -340,8 +340,8 @@ return [
             'can'  => 'is-client-admin',
         ],
         [
-            'text' => 'Users',
-            'url'  => 'users',
+            'text' => 'Staff',
+            'url'  => 'staff',
             'icon' => 'fas fa-users-cog',
             'can'  => 'is-client-admin',
         ],
