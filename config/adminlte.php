@@ -336,12 +336,14 @@ return [
             'icon' => 'fas fa-users-cog',
             'can'  => 'is-client-admin',
         ],
+    /*
         [
             'text' => 'Dashboard',
             'url'  => 'dashboard',
             'icon' => 'fas fa-fw fa-tachometer-alt',
             'can'  => 'is-parent',
         ],
+*/
         [
             'text' => 'Students',
             'url'  => 'students',
