@@ -16,7 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str; // For generating UUIDs
 use Illuminate\Support\Facades\Hash;
-
+use Illuminate\Support\Facades\Validator;
 
 
 class PaymentsController extends Controller
@@ -241,8 +241,8 @@ class PaymentsController extends Controller
                 ->select(
                     $this->mainTbl . '.amount',
                     $this->mainTbl . '.created_at',
-                    $this->mainTbl . '.status',          
-                    $this->mainTbl . '.remarks',             
+                    $this->mainTbl . '.status',
+                    $this->mainTbl . '.remarks',
                     $this->mainTbl . '.proof_of_payment',
                     'mop.nickname as mop_name',
                     'creator.name as created_by',
@@ -261,9 +261,9 @@ class PaymentsController extends Controller
     }
 
     public function saveData(Request $request)
-        {
+    {
         // Validate the request data
-        $validator = \Validator::make($request->all(), $this->mainModel::rules($request->id), $this->mainModel::$messages);
+        $validator = Validator::make($request->all(), $this->mainModel::rules($request->id), $this->mainModel::$messages);
         if ($validator->fails()) {
             $this->DATA["remarks"] = "warning";
             $this->DATA["message"] = "Please check fields.";
