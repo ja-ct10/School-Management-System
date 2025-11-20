@@ -24,7 +24,7 @@ function populateMainTable(ini = false, showMessage = false) {
     showLoading();
     $.ajax({
         type: "GET",
-        url: `${mainURL}/load-items`,
+        url: `${mainURL}/`,
         dataType: "json",
         success: function (response) {
             hideLoading();
@@ -139,10 +139,7 @@ function findById(uuid, isReadOnly = false, duplicate = false) {
     showLoading();
     $.ajax({
         type: "GET",
-        url: `${mainURL}/load-item`,
-        data: {
-            id: uuid,
-        },
+        url: `${mainURL}/${uuid}`,
         dataType: "json",
         success: function (response) {
             hideLoading();
@@ -257,8 +254,8 @@ function getLatestEnrollment(id) {
 
 function deleteById(id) {
     $.ajax({
-        type: "POST",
-        url: `${mainURL}/delete-data`,
+        type: "DELETE",
+        url: `${mainURL}/`,
         data: { id: id },
         dataType: "json",
         success: function (response) {
@@ -310,7 +307,7 @@ $("#formNew").submit(function (e) {
 
         $.ajax({
             type: "POST",
-            url: `${mainURL}/save-data`,
+            url: `${mainURL}/`,
             dataType: "json",
             data: formData,
             success: function (response) {
