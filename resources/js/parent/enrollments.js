@@ -22,10 +22,21 @@ let getFees = true; // this use for duplicate enrollment, onchange of student wi
 /** Start Populate main Table List */
 function populateMainTable(ini = false, showMessage = false) {
     showLoading();
+    
+    // Get current filter values
+    let filterData = {};
+    if ($('#selectFltrGradeLevel').length && $('#selectFltrGradeLevel').val()) {
+        filterData.grade_level = $('#selectFltrGradeLevel').val();
+    }
+    if ($('#selectFltrSchoolYear').length && $('#selectFltrSchoolYear').val()) {
+        filterData.school_year_id = $('#selectFltrSchoolYear').val();
+    }
+    
     $.ajax({
         type: "GET",
-        url: `${mainURL}/`,
+        url: `${mainURL}/load-items`, // Change from "/" to "/load-items"
         dataType: "json",
+        data: filterData,
         success: function (response) {
             hideLoading();
             if (showMessage) {
@@ -57,7 +68,6 @@ function populateMainTable(ini = false, showMessage = false) {
         },
     });
 }
-
 function populateTable(items) {
     tblMain.find("tbody").empty();
     if (items && items.length > 0) {
