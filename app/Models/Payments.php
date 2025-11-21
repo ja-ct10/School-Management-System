@@ -40,4 +40,9 @@ class Payments extends Model
         // 'name.unique' => 'The name field must be unique.',
         // Add other custom error messages as needed
     ];
+
+    public function enrollmentFee()
+    {
+        return $this->belongsTo(EnrollmentFees::class, 'enrollment_fee_id');
+    }
 }
