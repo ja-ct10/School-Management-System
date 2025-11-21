@@ -153,6 +153,7 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
                 Route::post('/save-data', [ClientPaymentsController::class, 'saveData']);
                 Route::post('/delete-data', [ClientPaymentsController::class, 'deleteData']);
                 Route::get('/min-data', [ClientPaymentsController::class, 'minData']);
+                Route::post('/update-status', [ClientPaymentsController::class, 'updateStatus']); // Add this
             });
 
             // Announcements
@@ -233,7 +234,6 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
                 Route::post('/delete-data', [ParentPaymentsController::class, 'deleteData']);
                 Route::get('/min-data', [ParentPaymentsController::class, 'minData']);
                 Route::post('/webhook', [ParentPaymentsController::class, 'handlePaymentSuccess'])->withoutMiddleware(['auth', 'verified', 'check_profile']);
-
             });
 
             // Fees
