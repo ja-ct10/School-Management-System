@@ -3,7 +3,7 @@ const mix = require('laravel-mix');
 mix.js('resources/js/app.js', 'public/js')
    .js('resources/js/client-admin/admin_custom.js', 'public/js/client-admin')
    .js('resources/js/client-admin/parents.js', 'public/js/client-admin')
-   .js('resources/js/client-admin/users.js', 'public/js/client-admin')
+   .js('resources/js/client-admin/staff.js', 'public/js/client-admin')
    .js('resources/js/client-admin/students.js', 'public/js/client-admin')
    .js('resources/js/client-admin/payments.js', 'public/js/client-admin')
    .js('resources/js/client-admin/fees.js', 'public/js/client-admin')

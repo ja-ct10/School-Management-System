@@ -2,7 +2,7 @@
     "/js/app.js": "/js/app.js",
     "/js/client-admin/admin_custom.js": "/js/client-admin/admin_custom.js",
     "/js/client-admin/parents.js": "/js/client-admin/parents.js",
-    "/js/client-admin/users.js": "/js/client-admin/users.js",
+    "/js/client-admin/staff.js": "/js/client-admin/staff.js",
     "/js/client-admin/students.js": "/js/client-admin/students.js",
     "/js/client-admin/payments.js": "/js/client-admin/payments.js",
     "/js/client-admin/fees.js": "/js/client-admin/fees.js",

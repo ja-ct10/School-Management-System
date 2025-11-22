@@ -3,12 +3,12 @@ window.tblMainDT;
 window.tbl;
 var modalBtnNew = $("#modal-btn-new");
 
-let mainURL = "/api/client-admin/users";
+let mainURL = "/api/client-admin/staff";
 
 var modalTitle = {
-    create: "New User Details",
-    edit: "Edit User Details",
-    view: "User Details",
+    create: "New Staff Details",
+    edit: "Edit Staff Details",
+    view: "Staff Details",
 };
 
 
@@ -129,9 +129,9 @@ function populateTable(items) {
 function prepareTableRow(value) {
     var data_id = value._uuid;
 
-    var btnView = `<i class="fas fa-eye" title="View Record" aria-hidden="true" onclick="findById('${data_id}', true)"></i>`;
-    var btnEdit = `<i class="fas fa-edit" title="Edit Record" aria-hidden="true" onclick="findById('${data_id}', false)"></i>`;
-    var btnDel = `<i class="fas fa-trash" title="Remove Record" aria-hidden="true" onclick="deleteConfirmation('${data_id}',deleteById)"></i>`;
+    var btnView = `<a href="javascript:void(0)" class="btn btn-info btn-sm btn-flat" title="View Record" onclick="findById('${data_id}', true)"><i class="fas fa-search-plus"></i></a>`;
+    var btnEdit = `<a href="javascript:void(0)" class="btn btn-primary btn-sm btn-flat" title="Edit Record" onclick="findById('${data_id}', false)"><i class="fas fa-pencil-alt"></i></a>`;
+    var btnDel = `<a href="javascript:void(0)" class="btn btn-danger btn-sm btn-flat" title="Remove Record" onclick="deleteConfirmation('${data_id}',deleteById)"><i class="fas fa-trash-alt"></i></a>`;
     var canActivate = "";
     var btnActive = `<button class="btn btn-success ${canActivate}" onclick="activate(0, '${data_id}', '${tbl}')">Active</button>`;
     var btnInactive = `<button class="btn btn-warning ${canActivate}" onclick="activate(1, '${data_id}', '${tbl}')">Inactive</button>`;
@@ -145,10 +145,10 @@ function prepareTableRow(value) {
             btnActions = btnView;
             break;
         case 3:
-            btnActions = btnView + " / " + btnEdit;
+            btnActions = btnView + btnEdit;
             break;
         case 4:
-            btnActions = btnView + " / " + btnEdit + " / " + btnDel;
+            btnActions = btnView + btnEdit + btnDel;
             break;
     }
     return [
