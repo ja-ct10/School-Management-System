@@ -48,7 +48,7 @@ class EnrollmentsController extends Controller
             "title" => $this->title,
             "card_title" => $this->title . " List",
             "ths" => [
-                "ID",
+                /* "ID", */
                 "Grade Level",
                 "School Year",
                 "Name",
@@ -88,6 +88,7 @@ class EnrollmentsController extends Controller
             ->select(
                 $this->mainTbl . '.id as _uuid',
                 $this->mainTbl . '.name',
+                $this->mainTbl . '.status',
                 $this->mainTbl . '.is_active'
             )
             ->get();
@@ -102,40 +103,61 @@ class EnrollmentsController extends Controller
 
     public function loadItems(Request $request)
     {
-        $wheres = [
-            ["users.is_deleted", 0],
-            ["users.Profile", 2],
-            [$this->mainTbl . ".is_deleted", 0],
-        ];
-        $items = $this->mainModel::where($wheres)
-            // ->join($this->mainTbl, $this->mainTbl . '.created_by', '=', 'users.id')
-            ->join("users", $this->mainTbl . '.student_id', '=', 'users.id')
-            ->join("school_year", $this->mainTbl . '.school_year_id', '=', 'school_year.id')
-            ->select([
-                $this->mainTbl . '.uuid AS _uuid',
-                DB::raw("CONCAT(users.last_name, ', ', users.first_name) as name"),
-                $this->mainTbl . '.grade_level as grade_level',
-                $this->mainTbl . '.is_new as type',
-                "school_year.name as school_year",
-                // 'users.name',
-                // DB::raw('CONCAT( users.tel_no, " | ", users.CP_no ) AS contacts'),
-                // 'users.email',
-                $this->mainTbl . '.is_active',
-            ])/* 
-            ->get() */;
+        $parentId = Auth::id();
 
+        $items = Enrollments::with([
+            'student.user',      // student_infos → user (for student name)
+            'school_year'
+        ])
+            /* ->whereHas('student', function ($q) use ($parentId) {
+                $q->where('parent_user_id', $parentId);
+            }) */
+            ->where('is_deleted', 0);
 
-        if (count($items->get()) > 0) {
+        // ===== REQUEST-BASED FILTERS =====
+        if ($request->filled('grade_level')) {
+            $items->where('grade_level', $request->grade_level);
+        }
+
+        if ($request->filled('school_year_id')) {
+            $schoolYear = SchoolYears::where('uuid', $request->school_year_id)->first();
+            if ($schoolYear) {
+                $items->where('school_year_id', $schoolYear->id);
+            }
+        }
+
+        if ($request->filled('student_name')) {
+            $searchTerm = '%' . $request->student_name . '%';
+            $items->whereHas('student.user', function ($q) use ($searchTerm) {
+                $q->where(DB::raw("CONCAT(last_name, ', ', first_name)"), 'LIKE', $searchTerm);
+            });
+        }
+
+        if ($request->filled('type')) {
+            $items->where('is_new', $request->type);
+        }
+
+        if ($request->filled('status')) {
+            $items->where('is_active', $request->status);
+        }
+        // ===== END FILTERS =====
+
+        // Execute the query
+        $result = $items->get();
+
+        if ($result->count() > 0) {
             $this->DATA["remarks"] = "success";
             $this->DATA["message"] = "Data found successfully!";
-            $this->DATA["data"]["items"] = $items->get();
-
-            $this->DATA["data"]["model"] = array_search($this->mainModel, $this->MODELS);
+            $this->DATA["data"]["items"] = $result;
+        } else {
+            $this->DATA["remarks"] = "empty";
+            $this->DATA["message"] = "No data found.";
+            $this->DATA["data"]["items"] = [];
         }
-        $this->DATA["data"]["sql"] = $items->toSql();
-
         return response()->json($this->DATA);
     }
+
+
 
     public function loadItem(Request $request)
     {
@@ -152,8 +174,10 @@ class EnrollmentsController extends Controller
                     $this->mainTbl . '.is_active',
                     $this->mainTbl . '.previous_school',
                     $this->mainTbl . '.admitted_to',
-                    "school_year.uuid as school_year_id"/* ,
-                    "fees.uuid as fee_id" */
+                    $this->mainTbl . '.status',
+                    $this->mainTbl . '.remarks',
+                    $this->mainTbl . '.notes',
+                    "school_year.uuid as school_year_id"
                 ])
                 ->first();
 
@@ -171,7 +195,7 @@ class EnrollmentsController extends Controller
         $item = $this->mainModel::where($this->mainTbl . '.uuid', $uuid)
             ->with([
                 'student',
-                'student.studentInfo',
+                //'student.studentInfo',
                 'enrollment_fees',
                 'enrollment_fees.fee',
                 'school_year',
@@ -219,7 +243,9 @@ class EnrollmentsController extends Controller
             'grade_level' => $request->grade_level,
             'fee_info_id' => 0,
             'is_active' => $request->is_active,
-            'notes' => $request->notes
+            'status' => $request->status ?? 'Pending',
+            'remarks' => $request->remarks ?? null,
+            'notes' => $request->notes ?? null,
         ];
 
         try {
@@ -341,7 +367,7 @@ class EnrollmentsController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             $this->DATA["remarks"] = "error";
-            $this->DATA["message"] = print_r($e);
+            $this->DATA["message"] = $e->getMessage();
         }
 
         return response()->json($this->DATA);

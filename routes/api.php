@@ -23,7 +23,7 @@ use App\Http\Controllers\{
 use App\Http\Controllers\ClientAdmin\{
     DashboardsController as ClientDashboardsController,
     ParentsController as ClientParentsController,
-    UsersController as ClientUsersController,
+    StaffController as ClientStaffController,
     StudentsController as ClientStudentsController,
     FeesController as ClientFeesController,
     EnrollmentsController as ClientEnrollmentsController,
@@ -31,14 +31,12 @@ use App\Http\Controllers\ClientAdmin\{
     AnnouncementsController as ClientAnnouncementsController,
     CommentsController as ClientCommentsController,
     LikesController as ClientLikesController
-    
 };
 
 // Parent Controllers
 use App\Http\Controllers\ParentUser\{
-    DashboardsController as ParentDashboardsController,
     ParentsController as ParentParentsController,
-    UsersController as ParentUsersController,
+    StaffController as ParentStaffController,
     StudentsController as ParentStudentsController,
     FeesController as ParentFeesController,
     EnrollmentsController as ParentEnrollmentsController,
@@ -46,7 +44,6 @@ use App\Http\Controllers\ParentUser\{
     AnnouncementsController as ParentAnnouncementsController,
     CommentsController as ParentCommentsController,
     LikesController as ParentLikesController
-    
 };
 
 
@@ -114,13 +111,13 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
                 Route::get('/options', [ClientParentsController::class, 'selectOptions']);
             });
 
-            // Users
-            Route::prefix('users')->name('users.')->group(function () {
-                Route::get('/load-item', [ClientUsersController::class, 'loadItem']);
-                Route::get('/load-items', [ClientUsersController::class, 'loadItems']);
-                Route::post('/save-data', [ClientUsersController::class, 'saveData']);
-                Route::post('/delete-data', [ClientUsersController::class, 'deleteData']);
-                Route::get('/min-data', [ClientUsersController::class, 'minData']);
+            // Staffs
+            Route::prefix('staff')->name('staff.')->group(function () {
+                Route::get('/load-item', [ClientStaffController::class, 'loadItem']);
+                Route::get('/load-items', [ClientStaffController::class, 'loadItems']);
+                Route::post('/save-data', [ClientStaffController::class, 'saveData']);
+                Route::post('/delete-data', [ClientStaffController::class, 'deleteData']);
+                Route::get('/min-data', [ClientStaffController::class, 'minData']);
             });
             // Students
             Route::prefix('students')->name('students.')->group(function () {
@@ -151,9 +148,9 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
             // Enrollments
             Route::prefix('enrollments')->name('enrollments.')->group(function () {
                 Route::get('/{uuid}', [ClientEnrollmentsController::class, 'loadDetailedItem']);
-                Route::get('/load-items', [ClientEnrollmentsController::class, 'loadItems']);
-                Route::post('/save-data', [ClientEnrollmentsController::class, 'saveData']);
-                Route::post('/delete-data', [ClientEnrollmentsController::class, 'deleteData']);
+                Route::get('/', [ClientEnrollmentsController::class, 'loadItems']);
+                Route::post('/', [ClientEnrollmentsController::class, 'saveData']);
+                Route::delete('/', [ClientEnrollmentsController::class, 'deleteData']);
                 Route::get('/min-data', [ClientEnrollmentsController::class, 'minData']);
 
                 Route::post('/document/upload', [ClientEnrollmentsController::class, 'uploadDocument']);
@@ -178,11 +175,14 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
                 Route::post('/delete-data', [ClientAnnouncementsController::class, 'deleteAnnouncement']);
                 Route::get('/min-data', [ClientAnnouncementsController::class, 'announcementMinData']);
 
+                Route::get('/load-archived', [ClientAnnouncementsController::class, 'loadArchivedAnnouncements']);
+                Route::post('/restore', [ClientAnnouncementsController::class, 'restoreAnnouncement']);
+                Route::post('/permanent-delete', [ClientAnnouncementsController::class, 'permanentDeleteAnnouncement']);
+
                 Route::post('/reply', [ClientCommentsController::class, 'saveComment']);
                 Route::post('/comment', [ClientCommentsController::class, 'saveComment']);
                 Route::post('/delete-comment', [ClientCommentsController::class, 'deleteComment']);
                 Route::post('/delete-reply', [ClientCommentsController::class, 'deleteComment']);
-
             });
             // Comments
             Route::prefix('comments')->name('comments.')->group(function () {
@@ -193,7 +193,7 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
                 Route::post('/delete-data', [ClientCommentsController::class, 'deleteComment']);
                 Route::get('/min-data', [ClientCommentsController::class, 'minCommentsData']);
             });
-            
+
             // Likes
             Route::prefix('likes')->name('likes.')->group(function () {
                 Route::post('/toggle', [ClientLikesController::class, 'toggleLike']);
@@ -211,12 +211,6 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
         ->name('parent.')
         ->group(function () {
 
-            Route::prefix('dashboard')->name('dashboard.')->group(function () {
-                Route::get('/enrollments-monthly', [ParentDashboardsController::class, 'getEnrollmentsBarChart'])->name('enrollments_monthly');
-                Route::get('/enrollments-new-re-enrollees', [ParentDashboardsController::class, 'getEnrollmentsPieChart'])->name('enrollments_pie');
-                Route::get('/payment-status', [ParentDashboardsController::class, 'getPaymentStatus'])->name('payment_status');
-                Route::get('/grade-level-bar-chart', [ParentDashboardsController::class, 'getGradeLevelBarChart'])->name('grade_level_bar');
-            });
 
             Route::prefix('students')->name('students.')->group(function () {
                 Route::get('/load-item', [ParentStudentsController::class, 'loadItem']);
@@ -242,6 +236,8 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
                 Route::delete('/', [ParentEnrollmentsController::class, 'deleteData']);
                 Route::get('/min-data', [ParentEnrollmentsController::class, 'minData']);
 
+                Route::post('/ENROLLMENT-get-filtered-students', [ParentEnrollmentsController::class, 'getFilteredStudentsForModal'])->name('enrollments.get-filtered-students');
+
                 Route::post('/document/upload', [ParentEnrollmentsController::class, 'uploadDocument']);
                 Route::delete('/document/{id}', [ParentEnrollmentsController::class, 'deleteDocument']);
             });
@@ -263,7 +259,7 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
                 Route::get('/options-all', [ClientFeesController::class, 'selectOptions2']);
             });
 
-            // Announcements
+             // Announcements
             Route::prefix('announcements')->name('announcements.')->group(function () {
                 Route::get('/load-item', [ParentAnnouncementsController::class, 'loadAnnouncement']);
                 Route::get('/load-items', [ParentAnnouncementsController::class, 'loadAnnouncements']);
@@ -299,8 +295,8 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
     | SHARED / ACCOUNT / UTILITIES
     |--------------------------------------------------------------------------
     */
-    Route::post('/change-password', [ClientUsersController::class, 'changePassword'])->name('change.password');
-    Route::post('/update-user-account', [ClientUsersController::class, 'updateUserAccount']);
+    Route::post('/change-password', [ClientStaffController::class, 'changePassword'])->name('change.password');
+    Route::post('/update-user-account', [ClientStaffController::class, 'updateUserAccount']);
 
     Route::post('/activate', [StandardController::class, 'activate']);
     Route::get('/lists', [StandardController::class, 'lists']);

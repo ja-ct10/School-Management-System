@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 
 // Common Controllers
 use App\Http\Controllers\{
-    UsersController,
+    StaffController,
     StandardController
 };
 
@@ -14,7 +14,7 @@ use App\Http\Controllers\{
 use App\Http\Controllers\ClientAdmin\{
     DashboardsController as ClientDashboardsController,
     ParentsController as ClientParentsController,
-    UsersController as ClientUsersController,
+    StaffController as ClientStaffController,
     StudentsController as ClientStudentsController,
     FeesController as ClientFeesController,
     EnrollmentsController as ClientEnrollmentsController,
@@ -24,9 +24,8 @@ use App\Http\Controllers\ClientAdmin\{
 
 // Parent Controllers
 use App\Http\Controllers\ParentUser\{
-    DashboardsController as ParentDashboardsController,
     ParentsController as ParentParentsController,
-    UsersController as ParentUsersController,
+    UStaffController as ParentStaffController,
     StudentsController as ParentStudentsController,
     FeesController as ParentFeesController,
     EnrollmentsController as ParentEnrollmentsController,
@@ -90,8 +89,8 @@ Route::middleware(['auth', 'verified', 'check_profile'])->group(function () {
             // Parents
             Route::get('/parents', [ClientParentsController::class, 'index'])->name('parents.index');
 
-            // Users
-            Route::get('/users', [ClientUsersController::class, 'index'])->name('users.index');
+            // Staff
+            Route::get('/staff', [ClientStaffController::class, 'index'])->name('staff.index');
 
             // Students
             Route::get('/students', [ClientStudentsController::class, 'index'])->name('students.index');

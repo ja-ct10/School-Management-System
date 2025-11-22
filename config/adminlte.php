@@ -309,7 +309,7 @@ return [
         [
             'text' => 'Home',
             'url'  => 'home',
-            'icon' => 'fas fa-fw fa-tachometer-alt',
+            'icon' => 'fas fa-fw fa-home',
             'can'  => 'is-client-admin',
         ],
         
@@ -351,8 +351,8 @@ return [
             'can'  => 'is-client-admin',
         ],
         [
-            'text' => 'Users',
-            'url'  => 'users',
+            'text' => 'Staff',
+            'url'  => 'staff',
             'icon' => 'fas fa-users-cog',
             'can'  => 'is-client-admin',
         ],

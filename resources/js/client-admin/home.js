@@ -62,8 +62,8 @@ function prepareAnnouncementHtml(item) {
         commentsHtml = '<p>No comments yet.</p>';
     }
 
-    var likedClass = item.is_liked ? 'liked' : '';
-    var likedIconClass = item.is_liked ? 'text-primary' : '';
+    var likedClass = item.user_has_liked ? 'liked' : '';
+    var likedIconClass = item.user_has_liked ? 'text-primary' : '';
 
     return `
         <div class="card announcement-card" data-announcement-id="${item.uuid}">
@@ -285,6 +285,37 @@ function postReply(commentId, text) {
     });
 }
 
+function updateCommentReply(type, id, text) {
+    $.ajax({
+        type: "POST",
+        url: `${commentsURL}/update-data`,
+        data: {
+            id: id,
+            comment_text: text,
+        },
+        dataType: "json",
+        success: function (response) {
+            if (response.remarks == "success") {
+                // Update the comment/reply text in the UI
+                var element = $(`#${type}-${id}`);
+                element.find('p.mb-1').text(text);
+
+                // Hide the edit form
+                element.find('.edit-form').hide();
+
+                // Clear and hide textarea if needed
+                element.find('.edit-form textarea').val('');
+            }
+            showToast(response.remarks, response.message);
+        },
+        error: function (xhr, status, error) {
+            console.log(xhr);
+            var message = xhr.responseJSON?.message || "Internal Error!";
+            showToast("error", message);
+        },
+    });
+}
+
 function deleteCommentReply(type, id) {
     if (confirm("Are you sure you want to delete this " + type + "?")) {
         $.ajax({
@@ -299,7 +330,7 @@ function deleteCommentReply(type, id) {
                     // Get parent ID before removing element
                     var element = $(`#${type}-${id}`);
                     var parentId;
-                    
+
                     if (type === 'comment') {
                         parentId = element.closest('.announcement-card').data('announcement-id');
                     } else {
@@ -313,15 +344,15 @@ function deleteCommentReply(type, id) {
                             }
                         }
                     }
-                    
+
                     // Remove the element
                     element.remove();
-                    
+
                     // Update count
                     if (parentId) {
                         updateCommentCount(parentId, type === 'comment' ? 'announcement' : 'comment', -1);
                     }
-                    
+
                     // If no comments left, show "No comments yet" message
                     if (type === 'comment') {
                         var commentSection = $(`#comments-${parentId} .comment-section`);
@@ -480,6 +511,12 @@ $(document).ready(function () {
         $("#announcement-modal").modal("show");
     });
 
+    // Archive Button
+    $("#archive-btn").click(function () {
+        $("#archive-modal").modal("show");
+        loadArchivedAnnouncements();
+    });
+
     // Edit Announcement
     $(document).on("click", ".edit-announcement", function () {
         var id = $(this).data("id");
@@ -556,7 +593,7 @@ $(document).ready(function () {
         var commentId = $(this).data("comment-id");
         var repliesDiv = $(`#replies-${commentId}`);
         repliesDiv.toggle();
-        
+
         // Update link text
         if (repliesDiv.is(':visible')) {
             $(this).html($(this).html().replace('View', 'Hide'));
@@ -600,6 +637,20 @@ $(document).ready(function () {
         deleteCommentReply(type, id);
     });
 
+    // Restore Announcement
+    $(document).on("click", ".restore-announcement", function () {
+        var id = $(this).data("id");
+        restoreAnnouncement(id);
+    });
+
+    // Permanent Delete Announcement
+    $(document).on("click", ".permanent-delete-announcement", function () {
+        var id = $(this).data("id");
+        if (confirm("Are you sure you want to permanently delete this announcement? This action cannot be undone.")) {
+            permanentDeleteAnnouncement(id);
+        }
+    });
+
     // Save Announcement Form
     $("#announcement-form").submit(function (e) {
         e.preventDefault();
@@ -615,38 +666,124 @@ $(document).ready(function () {
     $(document).on("click", "#announcement-modal .modal-header .close", function () {
         $("#announcement-modal").modal("hide");
     });
+
+    // Close Archive Modal on Cancel Button
+    $(document).on("click", "#archive-modal .modal-footer .btn-secondary", function () {
+        $("#archive-modal").modal("hide");
+    });
+
+    // Close Archive Modal on Close (X) Button
+    $(document).on("click", "#archive-modal .modal-header .close", function () {
+        $("#archive-modal").modal("hide");
+    });
 });
 
-function updateCommentReply(type, id, text) {
+// Archive related functions
+function loadArchivedAnnouncements() {
+    showLoading();
     $.ajax({
-        type: "POST",
-        url: `${commentsURL}/update-data`,
-        data: {
-            id: id,
-            comment_text: text,
-        },
+        type: "GET",
+        url: `${mainURL}/load-archived`,
         dataType: "json",
         success: function (response) {
+            hideLoading();
+            showToast(response.remarks, response.message);
+
             if (response.remarks == "success") {
-                var commentDiv = $(`#${type}-${id}`);
-                var commentText = commentDiv.find('p.mb-1');
-                commentText.text(text);
-                
-                // Hide edit form
-                var editForm = commentDiv.find(`.update-${type}-form[data-id="${id}"]`).closest('.edit-form');
-                editForm.hide();
-                
-                showToast(response.remarks, response.message);
-            } else {
-                showToast(response.remarks, response.message);
+                var archivedItems = response.data.archived_announcements;
+                populateArchivedAnnouncements(archivedItems);
             }
         },
         error: function (xhr, status, error) {
+            hideLoading();
             console.log(xhr);
             var message = xhr.responseJSON?.message || "Internal Error!";
             showToast("error", message);
         },
     });
+}
+
+function populateArchivedAnnouncements(items) {
+    var archiveContainer = $("#archive-container");
+    archiveContainer.empty();
+
+    if (items && items.length > 0) {
+        $.each(items, function (index, item) {
+            var archivedHtml = `
+                <div class="card archived-announcement-card" data-announcement-id="${item.uuid}">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0 float-left">${trimData(item.title, 'N/A')}</h5>
+                        <div class="card-tools float-right">
+                            <button type="button" class="btn btn-tool restore-announcement" title="Restore" data-id="${item.uuid}">
+                                <i class="fas fa-undo"></i>
+                            </button>
+                            <button type="button" class="btn btn-tool permanent-delete-announcement" title="Permanent Delete" data-id="${item.uuid}">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">${trimData(item.content, 'N/A')}</p>
+                    </div>
+                    <div class="card-footer">
+                        <small class="text-muted">By ${trimData(item.author, 'Unknown')} | Deleted on ${convertDate(item.deleted_at, 'N/A')}</small>
+                    </div>
+                </div>
+            `;
+            archiveContainer.append(archivedHtml);
+        });
+    } else {
+        archiveContainer.html('<p>No archived announcements.</p>');
+    }
+}
+
+function restoreAnnouncement(id) {
+    if (confirm("Are you sure you want to restore this announcement?")) {
+        $.ajax({
+            type: "POST",
+            url: `${mainURL}/restore`,
+            data: {
+                id: id,
+            },
+            dataType: "json",
+            success: function (response) {
+                if (response.remarks == "success") {
+                    $(`.archived-announcement-card[data-announcement-id="${id}"]`).remove();
+                    loadArchivedAnnouncements(); // Reload archived list
+                }
+                showToast(response.remarks, response.message);
+            },
+            error: function (xhr, status, error) {
+                console.log(xhr);
+                var message = xhr.responseJSON?.message || "Internal Error!";
+                showToast("error", message);
+            },
+        });
+    }
+}
+
+function permanentDeleteAnnouncement(id) {
+    if (confirm("Are you sure you want to permanently delete this announcement? This action cannot be undone.")) {
+        $.ajax({
+            type: "POST",
+            url: `${mainURL}/permanent-delete`,
+            data: {
+                id: id,
+            },
+            dataType: "json",
+            success: function (response) {
+                if (response.remarks == "success") {
+                    $(`.archived-announcement-card[data-announcement-id="${id}"]`).remove();
+                }
+                showToast(response.remarks, response.message);
+            },
+            error: function (xhr, status, error) {
+                console.log(xhr);
+                var message = xhr.responseJSON?.message || "Internal Error!";
+                showToast("error", message);
+            },
+        });
+    }
 }
 
 // Make functions global
@@ -657,3 +794,6 @@ window.postReply = postReply;
 window.updateCommentReply = updateCommentReply;
 window.deleteAnnouncement = deleteAnnouncement;
 window.saveAnnouncement = saveAnnouncement;
+window.loadArchivedAnnouncements = loadArchivedAnnouncements;
+window.restoreAnnouncement = restoreAnnouncement;
+window.permanentDeleteAnnouncement = permanentDeleteAnnouncement;
