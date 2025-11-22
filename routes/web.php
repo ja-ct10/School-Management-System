@@ -24,7 +24,6 @@ use App\Http\Controllers\ClientAdmin\{
 
 // Parent Controllers
 use App\Http\Controllers\ParentUser\{
-    DashboardsController as ParentDashboardsController,
     ParentsController as ParentParentsController,
     UsersController as ParentUsersController,
     StudentsController as ParentStudentsController,

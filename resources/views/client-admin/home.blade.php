@@ -55,9 +55,14 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <div class="page-header d-flex justify-content-between align-items-center">
         <h1>Announcements</h1>
-        <button class="btn btn-primary" id="add-announcement-btn">
-            <i class="fas fa-plus"></i> Add Announcement
-        </button>
+        <div>
+            <button class="btn btn-secondary mr-2" id="archive-btn">
+                <i class="fas fa-archive"></i> Archive
+            </button>
+            <button class="btn btn-primary" id="add-announcement-btn">
+                <i class="fas fa-plus"></i> Add Announcement
+            </button>
+        </div>
     </div>
 @stop
 
@@ -163,6 +168,28 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
                     <button type="button" class="btn btn-danger" id="confirm-delete-announcement-btn">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Archive Modal -->
+    <div class="modal fade" id="archive-modal" tabindex="-1" role="dialog" aria-labelledby="archive-modal-label" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="archive-modal-label">Archived Announcements</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div id="archive-container">
+                        <!-- Archived announcements will be loaded here -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>

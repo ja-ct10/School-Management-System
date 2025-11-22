@@ -4,7 +4,6 @@ namespace App\Http\Controllers\ParentUser;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\StandardController;
-
 use App\Models\Enrollments;
 use App\Models\EnrollmentFees;
 use App\Models\Students;
@@ -12,7 +11,6 @@ use App\Models\Fees;
 use App\Models\SchoolYears;
 use App\Models\User;
 use App\Models\Document;
-
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,27 +20,23 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
-
 class EnrollmentsController extends Controller
 {
     protected $mainModel;
     protected $mainTbl;
     protected $title;
-
     public function __construct()
     {
         $this->title = 'Enrollments';
         $this->mainModel = 'App\\Models\\Enrollments'; // Set your model class name here
         $this->mainTbl = 'enrollments'; // Set your table name here
     }
-
     public function index()
     {
         /* $access = $this->validateUserAccess($this->title);
         if (!$access) {
              return redirect("forbidden", 303);
         }*/
-
         $data = [
             //"access" => $access,
             "title" => $this->title,
@@ -58,10 +52,8 @@ class EnrollmentsController extends Controller
                 "Action",
             ],
         ];
-
         $students = new StudentsController;
         $data["students"] = $students->selectOptions();
-
         $standard = new StandardController;
         $data["school_years"] = $standard->schoolYearOptions();
         foreach ($data["school_years"] as $school_year) {
@@ -70,18 +62,13 @@ class EnrollmentsController extends Controller
                 break;
             }
         }
-
         $fees = new FeesController;
         $data["fees"] = $fees->selectOptions();
-
         $data["grade_levels"] = $this->GRADE_LEVELS;
-
         /* For Compact parameters */
         $grade_levels = $this->GRADE_LEVELS;
-
         return view('parent.enrollments', compact('grade_levels'))->with($data);
     }
-
     public function minData(Request $request)
     {
         $this->DATA["data"]["items"] = $this->mainModel::where('is_deleted', 0)
@@ -92,15 +79,12 @@ class EnrollmentsController extends Controller
                 $this->mainTbl . '.is_active'
             )
             ->get();
-
         if (count($this->DATA["data"]["items"]) > 0) {
             $this->DATA["remarks"] = "success";
             $this->DATA["message"] = "Data found successfully!";
         }
-
         return response()->json($this->DATA);
     }
-
     public function loadItems(Request $request)
     {
         $parentId = Auth::id();
@@ -114,12 +98,11 @@ class EnrollmentsController extends Controller
             })
             ->where('is_deleted', 0);
 
-        // Filter by grade level
+        // ===== REQUEST-BASED FILTERS =====
         if ($request->filled('grade_level')) {
             $items->where('grade_level', $request->grade_level);
         }
 
-        // Filter by school year
         if ($request->filled('school_year_id')) {
             $schoolYear = SchoolYears::where('uuid', $request->school_year_id)->first();
             if ($schoolYear) {
@@ -127,18 +110,35 @@ class EnrollmentsController extends Controller
             }
         }
 
-        // SQL DEBUG
-        $sql = $items->toSql();
-        $bindings = $items->getBindings();
+        if ($request->filled('student_name')) {
+            $searchTerm = '%' . $request->student_name . '%';
+            $items->whereHas('student.user', function ($q) use ($searchTerm) {
+                $q->where(DB::raw("CONCAT(last_name, ', ', first_name)"), 'LIKE', $searchTerm);
+            });
+        }
 
-        $fullSql = vsprintf(
-            str_replace('?', '%s', $sql),
-            array_map(fn($b) => is_numeric($b) ? $b : "'{$b}'", $bindings)
-        );
+        if ($request->filled('type')) {
+            $items->where('is_new', $request->type);
+        }
 
-        return response()->json([
-            "data" => $items->get(),
-        ]);
+        if ($request->filled('status')) {
+            $items->where('is_active', $request->status);
+        }
+        // ===== END FILTERS =====
+
+        // Execute the query
+        $result = $items->get();
+
+        if ($result->count() > 0) {
+            $this->DATA["remarks"] = "success";
+            $this->DATA["message"] = "Data found successfully!";
+            $this->DATA["data"]["items"] = $result;
+        } else {
+            $this->DATA["remarks"] = "empty";
+            $this->DATA["message"] = "No data found.";
+            $this->DATA["data"]["items"] = [];
+        }
+        return response()->json($this->DATA);
     }
 
 
@@ -168,16 +168,13 @@ class EnrollmentsController extends Controller
                     "fees.uuid as fee_id" */
                 ])
                 ->first();
-
             if ($this->DATA["data"]["item"]) {
                 $this->DATA["remarks"] = "success";
                 $this->DATA["message"] = "Data found successfully!";
             }
         }
-
         return response()->json($this->DATA);
     }
-
     public function loadDetailedItem($uuid)
     {
         $item = $this->mainModel::where($this->mainTbl . '.uuid', $uuid)
@@ -192,7 +189,6 @@ class EnrollmentsController extends Controller
             ->first();
         return response()->json($item);
     }
-
     public function saveData(Request $request)
     {
         /* $access = $this->validateUserAccess($this->title);
@@ -204,7 +200,6 @@ class EnrollmentsController extends Controller
         if ($request->id && $access == 2) {
             return redirect('unauthorized', 303);
         } */
-
         // Validate the request data
         $validator = \Validator::make($request->all(), $this->mainModel::rules($request), $this->mainModel::$messages);
         if ($validator->fails()) {
@@ -218,10 +213,8 @@ class EnrollmentsController extends Controller
         $student = Students::where("uuid", $request->student_id)->first();
 
         $request["student_id"] = $student->id;
-
         $school_year = SchoolYears::where("uuid", $request->school_year_id)->first();
         $request["school_year_id"] = $school_year->id;
-
         $standardData = [
             'student_id' => $request->student_id,
             'is_new' => $request->is_new,
@@ -235,10 +228,8 @@ class EnrollmentsController extends Controller
             'remarks' => $request->remarks ?? null,
             'notes' => $request->notes ?? null,
         ];
-
         try {
             DB::beginTransaction();
-
             if ($request->has('id') && $request->id) {
                 $_uuid = $request->id;
                 $model = $this->mainModel::where('uuid', $_uuid)->firstOrFail();
@@ -247,7 +238,6 @@ class EnrollmentsController extends Controller
                 ];
                 $mergedData = array_merge($standardData, $updateData);
                 $model->update($mergedData);
-
                 $this->DATA["message"] = "Data successfully saved in database!";
             } else {
                 $exists = Enrollments::where('student_id', $standardData["student_id"])
@@ -259,20 +249,16 @@ class EnrollmentsController extends Controller
                     $this->DATA["message"] = "Student with this selected school year already exists.";
                     return response()->json($this->DATA);
                 }
-
                 $_uuid = Str::uuid();
                 $insertData = [
                     'created_by' => Auth::id(),
                     'uuid' => $_uuid,
                 ];
-
                 $mergedData = array_merge($standardData, $insertData);
                 $model = new $this->mainModel($mergedData);
                 $model->save();
-
                 $this->DATA["message"] = "Data successfully inserted in database!";
             }
-
             // Handle document paths
             $documentTypes = ['psa_birth_certificate', 'form_138', 'good_moral_certificate', 'kinder_completion_certificate'];
             foreach ($documentTypes as $docType) {
@@ -288,12 +274,10 @@ class EnrollmentsController extends Controller
                     );
                 }
             }
-
             $standardData["_uuid"] = $_uuid;
             $standardData["name"] = $student->last_name . ", " . $student->first_name;
             $standardData["school_year"] = $school_year->name;
             $this->DATA["data"]["item"] = array_merge($standardData, $mergedData);
-
             DB::commit();
             $this->DATA["remarks"] = "success";
         } catch (\Exception $e) {
@@ -301,54 +285,43 @@ class EnrollmentsController extends Controller
             $this->DATA["remarks"] = "error";
             $this->DATA["message"] = $e->getMessage();
         }
-
         return response()->json($this->DATA);
     }
-
     public function uploadDocument(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'document' => 'required|max:2048',
             'enrollment_id' => 'nullable|string',
         ]);
-
         $validator->sometimes('enrollment_id', Rule::exists('enrollments', 'uuid'), function ($input) {
             return !empty($input->enrollment_id);
         });
-
         if ($validator->fails()) {
             return response()->json(['success' => false, 'message' => $validator->errors()->first()], 422);
         }
-
         $file = $request->file('document');
         $enrollmentId = $request->input('enrollment_id', 'temp');
         $filePath = $file->store('documents/' . $enrollmentId, 'public');
-
         return response()->json([
             'success' => true,
             'file_path' => $filePath,
             'message' => 'Document uploaded successfully.'
         ]);
     }
-
     public function deleteData(Request $request)
     {
         DB::beginTransaction();
         try {
             $model = $this->mainModel::where('uuid', $request->id)->firstOrFail();
-
             $modelEnrollmentFee = EnrollmentFees::where('enrollment_id', $model->id);
             $modelEnrollmentFee->update([
                 'is_deleted' => 1,
                 'updated_by' => Auth::id(),
             ]);
-
-
             $model->update([
                 'is_deleted' => 1,
                 'updated_by' => Auth::id(),
             ]);
-
             $this->DATA["remarks"] = "success";
             $this->DATA["message"] = "Data successfully tag deleted in database!";
             DB::commit();
@@ -357,47 +330,37 @@ class EnrollmentsController extends Controller
             $this->DATA["remarks"] = "error";
             $this->DATA["message"] = $e->getMessage();
         }
-
         return response()->json($this->DATA);
     }
-
     public function deleteDocument($id)
     {
         try {
             $document = Document::findOrFail($id);
-
             Storage::disk('public')->delete($document->file_path);
-
             $document->delete();
-
             return response()->json(['success' => true, 'message' => 'Document deleted successfully.']);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Failed to delete document.'], 500);
         }
     }
-
     public function selectOptions($filters = null, $select = null)
     {
         $this->mainModel = 'App\\Models\\User'; // Set your model class name here
         $this->mainTbl = 'users'; // Set your table name here
         $where = [];
-
         $where[] = [$this->mainTbl . '.is_deleted', 0];
         $where[] = [$this->mainTbl . '.Profile', 2];
-
         if ($filters) {
             foreach ($filters as $filter_key => $filter_value) {
                 $where[] = [$this->mainTbl . "." . $filter_key, $filter_value];
             }
         }
-
         if (!$select) {
             $select = [
                 $this->mainTbl . ".uuid as _uuid",
                 $this->mainTbl . ".name",
             ];
         }
-
         return $this->mainModel::where($where)
             ->select($select)
             ->orderBy($this->mainTbl . ".name")
@@ -409,11 +372,20 @@ class EnrollmentsController extends Controller
         try {
             $query = User::where('users.is_deleted', 0)
                 ->where('users.Profile', 2)
-                // Join with student_infos to filter by parent
                 ->join('student_infos', 'users.id', '=', 'student_infos.user_id')
                 ->where('student_infos.parent_user_id', Auth::id());
 
-            // Filter by grade level
+            // Filter by student name (search)
+            if ($request->filled('student_name')) {
+                $searchTerm = '%' . $request->student_name . '%';
+                $query->where(function ($q) use ($searchTerm) {
+                    $q->where(DB::raw("CONCAT(users.last_name, ', ', users.first_name)"), 'LIKE', $searchTerm)
+                        ->orWhere('users.first_name', 'LIKE', $searchTerm)
+                        ->orWhere('users.last_name', 'LIKE', $searchTerm);
+                });
+            }
+
+            // Filter by grade level (if students have grade level in their enrollments)
             if ($request->filled('grade_level')) {
                 $query->whereHas('enrollments', function ($q) use ($request) {
                     $q->where('grade_level', $request->grade_level)
@@ -430,6 +402,22 @@ class EnrollmentsController extends Controller
                             ->where('is_deleted', 0);
                     });
                 }
+            }
+
+            // Filter by enrollment type (new/old student)
+            if ($request->filled('type')) {
+                $query->whereHas('enrollments', function ($q) use ($request) {
+                    $q->where('is_new', $request->type)
+                        ->where('is_deleted', 0);
+                });
+            }
+
+            // Filter by enrollment status
+            if ($request->filled('status')) {
+                $query->whereHas('enrollments', function ($q) use ($request) {
+                    $q->where('is_active', $request->status)
+                        ->where('is_deleted', 0);
+                });
             }
 
             $students = $query->select([

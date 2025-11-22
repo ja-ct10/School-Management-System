@@ -28,7 +28,6 @@ use App\Http\Controllers\ClientAdmin\{
 
 // Parent Controllers
 use App\Http\Controllers\ParentUser\{
-    DashboardsController as ParentDashboardsController,
     ParentsController as ParentParentsController,
     UsersController as ParentUsersController,
     StudentsController as ParentStudentsController,
@@ -164,6 +163,10 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
                 Route::post('/delete-data', [ClientAnnouncementsController::class, 'deleteAnnouncement']);
                 Route::get('/min-data', [ClientAnnouncementsController::class, 'announcementMinData']);
 
+                Route::get('/load-archived', [ClientAnnouncementsController::class, 'loadArchivedAnnouncements']);
+                Route::post('/restore', [ClientAnnouncementsController::class, 'restoreAnnouncement']);
+                Route::post('/permanent-delete', [ClientAnnouncementsController::class, 'permanentDeleteAnnouncement']);
+
                 Route::post('/reply', [ClientCommentsController::class, 'saveComment']);
                 Route::post('/comment', [ClientCommentsController::class, 'saveComment']);
                 Route::post('/delete-comment', [ClientCommentsController::class, 'deleteComment']);
@@ -196,12 +199,6 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
         ->name('parent.')
         ->group(function () {
 
-            Route::prefix('dashboard')->name('dashboard.')->group(function () {
-                Route::get('/enrollments-monthly', [ParentDashboardsController::class, 'getEnrollmentsBarChart'])->name('enrollments_monthly');
-                Route::get('/enrollments-new-re-enrollees', [ParentDashboardsController::class, 'getEnrollmentsPieChart'])->name('enrollments_pie');
-                Route::get('/payment-status', [ParentDashboardsController::class, 'getPaymentStatus'])->name('payment_status');
-                Route::get('/grade-level-bar-chart', [ParentDashboardsController::class, 'getGradeLevelBarChart'])->name('grade_level_bar');
-            });
 
             Route::prefix('students')->name('students.')->group(function () {
                 Route::get('/load-item', [ParentStudentsController::class, 'loadItem']);
@@ -227,6 +224,8 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
                 Route::delete('/', [ParentEnrollmentsController::class, 'deleteData']);
                 Route::get('/min-data', [ParentEnrollmentsController::class, 'minData']);
 
+                Route::post('/ENROLLMENT-get-filtered-students', [ParentEnrollmentsController::class, 'getFilteredStudentsForModal'])->name('enrollments.get-filtered-students');
+
                 Route::post('/document/upload', [ParentEnrollmentsController::class, 'uploadDocument']);
                 Route::delete('/document/{id}', [ParentEnrollmentsController::class, 'deleteDocument']);
             });
@@ -248,7 +247,7 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
                 Route::get('/options-all', [ClientFeesController::class, 'selectOptions2']);
             });
 
-            // Announcements
+             // Announcements
             Route::prefix('announcements')->name('announcements.')->group(function () {
                 Route::get('/load-item', [ParentAnnouncementsController::class, 'loadAnnouncement']);
                 Route::get('/load-items', [ParentAnnouncementsController::class, 'loadAnnouncements']);
@@ -259,7 +258,9 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
                 Route::post('/reply', [ParentCommentsController::class, 'saveComment']);
                 Route::post('/delete-comment', [ParentCommentsController::class, 'deleteComment']);
                 Route::post('/delete-reply', [ParentCommentsController::class, 'deleteComment']);
-                /* http://127.0.0.1:8000/api/parent/announcements/load-items */
+                        /* http://127.0.0.1:8000/api/parent/announcements/load-items */
+
+
             });
             // Comments
             Route::prefix('comments')->name('comments.')->group(function () {

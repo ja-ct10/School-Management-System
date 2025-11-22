@@ -48,7 +48,7 @@ class EnrollmentsController extends Controller
             "title" => $this->title,
             "card_title" => $this->title . " List",
             "ths" => [
-                "ID",
+                /* "ID", */
                 "Grade Level",
                 "School Year",
                 "Name",
@@ -114,12 +114,11 @@ class EnrollmentsController extends Controller
             }) */
             ->where('is_deleted', 0);
 
-        // Filter by grade level
+        // ===== REQUEST-BASED FILTERS =====
         if ($request->filled('grade_level')) {
             $items->where('grade_level', $request->grade_level);
         }
 
-        // Filter by school year
         if ($request->filled('school_year_id')) {
             $schoolYear = SchoolYears::where('uuid', $request->school_year_id)->first();
             if ($schoolYear) {
@@ -127,18 +126,35 @@ class EnrollmentsController extends Controller
             }
         }
 
-        // SQL DEBUG
-        $sql = $items->toSql();
-        $bindings = $items->getBindings();
+        if ($request->filled('student_name')) {
+            $searchTerm = '%' . $request->student_name . '%';
+            $items->whereHas('student.user', function ($q) use ($searchTerm) {
+                $q->where(DB::raw("CONCAT(last_name, ', ', first_name)"), 'LIKE', $searchTerm);
+            });
+        }
 
-        $fullSql = vsprintf(
-            str_replace('?', '%s', $sql),
-            array_map(fn($b) => is_numeric($b) ? $b : "'{$b}'", $bindings)
-        );
+        if ($request->filled('type')) {
+            $items->where('is_new', $request->type);
+        }
 
-        return response()->json([
-            "data" => $items->get(),
-        ]);
+        if ($request->filled('status')) {
+            $items->where('is_active', $request->status);
+        }
+        // ===== END FILTERS =====
+
+        // Execute the query
+        $result = $items->get();
+
+        if ($result->count() > 0) {
+            $this->DATA["remarks"] = "success";
+            $this->DATA["message"] = "Data found successfully!";
+            $this->DATA["data"]["items"] = $result;
+        } else {
+            $this->DATA["remarks"] = "empty";
+            $this->DATA["message"] = "No data found.";
+            $this->DATA["data"]["items"] = [];
+        }
+        return response()->json($this->DATA);
     }
 
 
