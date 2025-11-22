@@ -22,6 +22,8 @@ class Enrollments extends Model
         'grade_level',
         'fee_info_id',
         'notes',
+        'status',
+        'remarks',
 
         'uuid',
         'created_by',
@@ -43,6 +45,7 @@ class Enrollments extends Model
                 'required'
             ],
             'grade_level' => ['required'],
+            'status' => ['required', Rule::in(['Pending', 'Approved', 'Rejected'])],
         ];
 
         return $rules;
