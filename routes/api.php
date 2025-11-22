@@ -24,7 +24,6 @@ use App\Http\Controllers\ClientAdmin\{
     AnnouncementsController as ClientAnnouncementsController,
     CommentsController as ClientCommentsController,
     LikesController as ClientLikesController
-    
 };
 
 // Parent Controllers
@@ -39,7 +38,6 @@ use App\Http\Controllers\ParentUser\{
     AnnouncementsController as ParentAnnouncementsController,
     CommentsController as ParentCommentsController,
     LikesController as ParentLikesController
-    
 };
 
 
@@ -170,7 +168,6 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
                 Route::post('/comment', [ClientCommentsController::class, 'saveComment']);
                 Route::post('/delete-comment', [ClientCommentsController::class, 'deleteComment']);
                 Route::post('/delete-reply', [ClientCommentsController::class, 'deleteComment']);
-
             });
             // Comments
             Route::prefix('comments')->name('comments.')->group(function () {
@@ -181,7 +178,7 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
                 Route::post('/delete-data', [ClientCommentsController::class, 'deleteComment']);
                 Route::get('/min-data', [ClientCommentsController::class, 'minCommentsData']);
             });
-            
+
             // Likes
             Route::prefix('likes')->name('likes.')->group(function () {
                 Route::post('/toggle', [ClientLikesController::class, 'toggleLike']);
@@ -262,9 +259,7 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
                 Route::post('/reply', [ParentCommentsController::class, 'saveComment']);
                 Route::post('/delete-comment', [ParentCommentsController::class, 'deleteComment']);
                 Route::post('/delete-reply', [ParentCommentsController::class, 'deleteComment']);
-                        /* http://127.0.0.1:8000/api/parent/announcements/load-items */
-
-
+                /* http://127.0.0.1:8000/api/parent/announcements/load-items */
             });
             // Comments
             Route::prefix('comments')->name('comments.')->group(function () {
