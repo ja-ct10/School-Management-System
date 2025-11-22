@@ -295,7 +295,7 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
     | SHARED / ACCOUNT / UTILITIES
     |--------------------------------------------------------------------------
     */
-    Route::post('/change-password', [ClientStaffController::class, 'changePassword'])->name('change.password');
+    Route::post('/change-password', [ClientStaffController::class, 'changePassword'])->name('change_password_api');
     Route::post('/update-user-account', [ClientStaffController::class, 'updateUserAccount']);
 
     Route::post('/activate', [StandardController::class, 'activate']);
