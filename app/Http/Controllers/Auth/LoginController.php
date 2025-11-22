@@ -65,7 +65,7 @@ class LoginController extends Controller
         if (Auth::check()) {
             return Auth::user()->Super_Admin
                 ? redirect()->route('client-admin.dashboard.index')
-                : redirect()->route('parent.dashboard.index');
+                : redirect()->route('parent.home.index');
         }
 
         return view('auth.login');

@@ -294,12 +294,21 @@ return [
             'type' => 'fullscreen-widget',
             'topnav_right' => false,
         ],
+
+        [
+            'text' => 'Home',
+            'url'  => 'home',
+            'icon' => 'fas fa-fw fa-tachometer-alt',
+            'can'  => 'is-client-admin',
+        ],
+        
         [
             'text' => 'Dashboard',
             'url'  => 'dashboard',
             'icon' => 'fas fa-fw fa-tachometer-alt',
             'can'  => 'is-client-admin',
         ],
+        
         [
             'text' => 'Parents',
             'url'  => 'parents',
@@ -336,12 +345,21 @@ return [
             'icon' => 'fas fa-users-cog',
             'can'  => 'is-client-admin',
         ],
+
+        [
+            'text' => 'Home',
+            'url'  => 'home',
+            'icon' => 'fas fa-fw fa-tachometer-alt',
+            'can'  => 'is-parent',
+        ],
+        /*
         [
             'text' => 'Dashboard',
             'url'  => 'dashboard',
             'icon' => 'fas fa-fw fa-tachometer-alt',
             'can'  => 'is-parent',
         ],
+*/
         [
             'text' => 'Students',
             'url'  => 'students',

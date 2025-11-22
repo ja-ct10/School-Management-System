@@ -12,5 +12,6 @@ mix.js('resources/js/app.js', 'public/js')
    .js('resources/js/parent/students.js', 'public/js/parent')
    .js('resources/js/parent/payments.js', 'public/js/parent')
    .js('resources/js/parent/enrollments.js', 'public/js/parent')
+   .js('resources/js/parent/home.js', 'public/js/parent')
    .sass('resources/sass/app.scss', 'public/css')
    .sourceMaps();

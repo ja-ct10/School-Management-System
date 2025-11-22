@@ -11,5 +11,6 @@
     "/js/parent/students.js": "/js/parent/students.js",
     "/js/parent/payments.js": "/js/parent/payments.js",
     "/js/parent/enrollments.js": "/js/parent/enrollments.js",
+    "/js/parent/home.js": "/js/parent/home.js",
     "/css/app.css": "/css/app.css"
 }
