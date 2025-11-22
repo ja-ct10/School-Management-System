@@ -352,6 +352,7 @@ return [
             'icon' => 'fas fa-fw fa-home',
             'can'  => 'is-parent',
         ],
+
         [
             'text' => 'Students',
             'url'  => 'students',

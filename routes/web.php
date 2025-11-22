@@ -114,10 +114,12 @@ Route::middleware(['auth', 'verified', 'check_profile'])->group(function () {
         ->group(function () {
 
             // Home --> Parent Home Page  xx
-            Route::get('/home', function () {
-                return view('parent.home');
-            })->name('home.index');
-   
+            Route::get('/home', [ParentHomeController::class, 'index'])->name('home.index');
+
+
+            // Dashboard
+            Route::get('/dashboard', [ParentDashboardsController::class, 'index'])->name('dashboard.index');
+
             // Students
             Route::get('/students', [ParentStudentsController::class, 'index'])->name('students.index');
 
@@ -126,9 +128,6 @@ Route::middleware(['auth', 'verified', 'check_profile'])->group(function () {
 
             // Payments
             Route::get('/payments', [ParentPaymentsController::class, 'index'])->name('payments.index');
-
-            // Home 
-            Route::get('/home', [ParentHomeController::class, 'index'])->name('home.index');
         });
 
     /*

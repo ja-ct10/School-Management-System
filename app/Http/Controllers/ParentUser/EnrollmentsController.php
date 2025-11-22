@@ -75,6 +75,7 @@ class EnrollmentsController extends Controller
             ->select(
                 $this->mainTbl . '.id as _uuid',
                 $this->mainTbl . '.name',
+                $this->mainTbl . '.status',
                 $this->mainTbl . '.is_active'
             )
             ->get();
@@ -140,6 +141,11 @@ class EnrollmentsController extends Controller
         return response()->json($this->DATA);
     }
 
+
+
+
+
+
     public function loadItem(Request $request)
     {
         if ($request->has('id')) {
@@ -155,6 +161,9 @@ class EnrollmentsController extends Controller
                     $this->mainTbl . '.is_active',
                     $this->mainTbl . '.previous_school',
                     $this->mainTbl . '.admitted_to',
+                    $this->mainTbl . '.status',
+                    $this->mainTbl . '.remarks',
+                    $this->mainTbl . '.notes',
                     "school_year.uuid as school_year_id"/* ,
                     "fees.uuid as fee_id" */
                 ])
@@ -171,7 +180,7 @@ class EnrollmentsController extends Controller
         $item = $this->mainModel::where($this->mainTbl . '.uuid', $uuid)
             ->with([
                 'student',
-                'student.studentInfo',
+                //'student.studentInfo',
                 'enrollment_fees',
                 'enrollment_fees.fee',
                 'school_year',
@@ -200,7 +209,9 @@ class EnrollmentsController extends Controller
             $this->DATA["data"]["inputErr"] = $validator->errors();
             return response()->json($this->DATA);
         }
-        $student = User::where("uuid", $request->student_id)->first();
+
+        $student = Students::where("uuid", $request->student_id)->first();
+
         $request["student_id"] = $student->id;
         $school_year = SchoolYears::where("uuid", $request->school_year_id)->first();
         $request["school_year_id"] = $school_year->id;
@@ -213,7 +224,9 @@ class EnrollmentsController extends Controller
             'grade_level' => $request->grade_level,
             'fee_info_id' => 0,
             'is_active' => $request->is_active,
-            'notes' => $request->notes
+            'status' => $request->status ?? 'Pending',
+            'remarks' => $request->remarks ?? null,
+            'notes' => $request->notes ?? null,
         ];
         try {
             DB::beginTransaction();
@@ -315,7 +328,7 @@ class EnrollmentsController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             $this->DATA["remarks"] = "error";
-            $this->DATA["message"] = print_r($e);
+            $this->DATA["message"] = $e->getMessage();
         }
         return response()->json($this->DATA);
     }
@@ -428,6 +441,58 @@ class EnrollmentsController extends Controller
                 'remarks' => 'error',
                 'message' => 'Error filtering students: ' . $e->getMessage(),
                 'data' => ['students' => []]
+            ], 500);
+        }
+    }
+
+    public function getAvailableGradeLevels(Request $request)
+    {
+        try {
+            $schoolYearId = null;
+
+            // If school year filter is provided, get the actual ID
+            if ($request->filled('school_year_id')) {
+                $schoolYear = SchoolYears::where('uuid', $request->school_year_id)->first();
+                if ($schoolYear) {
+                    $schoolYearId = $schoolYear->id;
+                }
+            }
+
+            // Get distinct grade levels for students belonging to the logged-in parent
+            $query = Enrollments::where('enrollments.is_deleted', 0)
+                ->join('users', 'enrollments.student_id', '=', 'users.id')
+                ->join('student_infos', 'users.id', '=', 'student_infos.user_id')
+                ->where('student_infos.parent_user_id', Auth::id())
+                ->where('users.is_deleted', 0)
+                ->where('users.Profile', 2);
+
+            // If school year is specified, filter by it
+            if ($schoolYearId) {
+                $query->where('enrollments.school_year_id', $schoolYearId);
+            }
+
+            $gradeLevels = $query->distinct()
+                ->pluck('enrollments.grade_level')
+                ->toArray();
+
+            // Filter the GRADE_LEVELS array to only include available ones
+            $availableGradeLevels = array_filter($this->GRADE_LEVELS, function ($gradeLevel) use ($gradeLevels) {
+                return in_array($gradeLevel['value'], $gradeLevels);
+            });
+
+            return response()->json([
+                'remarks' => 'success',
+                'message' => 'Available grade levels retrieved successfully',
+                'data' => [
+                    'grade_levels' => array_values($availableGradeLevels),
+                    'count' => count($availableGradeLevels)
+                ]
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'remarks' => 'error',
+                'message' => 'Error getting grade levels: ' . $e->getMessage(),
+                'data' => ['grade_levels' => []]
             ], 500);
         }
     }

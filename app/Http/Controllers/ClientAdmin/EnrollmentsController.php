@@ -88,6 +88,7 @@ class EnrollmentsController extends Controller
             ->select(
                 $this->mainTbl . '.id as _uuid',
                 $this->mainTbl . '.name',
+                $this->mainTbl . '.status',
                 $this->mainTbl . '.is_active'
             )
             ->get();
@@ -156,6 +157,8 @@ class EnrollmentsController extends Controller
         return response()->json($this->DATA);
     }
 
+
+
     public function loadItem(Request $request)
     {
         if ($request->has('id')) {
@@ -171,8 +174,10 @@ class EnrollmentsController extends Controller
                     $this->mainTbl . '.is_active',
                     $this->mainTbl . '.previous_school',
                     $this->mainTbl . '.admitted_to',
-                    "school_year.uuid as school_year_id"/* ,
-                    "fees.uuid as fee_id" */
+                    $this->mainTbl . '.status',
+                    $this->mainTbl . '.remarks',
+                    $this->mainTbl . '.notes',
+                    "school_year.uuid as school_year_id"
                 ])
                 ->first();
 
@@ -190,7 +195,7 @@ class EnrollmentsController extends Controller
         $item = $this->mainModel::where($this->mainTbl . '.uuid', $uuid)
             ->with([
                 'student',
-                'student.studentInfo',
+                //'student.studentInfo',
                 'enrollment_fees',
                 'enrollment_fees.fee',
                 'school_year',
@@ -238,7 +243,9 @@ class EnrollmentsController extends Controller
             'grade_level' => $request->grade_level,
             'fee_info_id' => 0,
             'is_active' => $request->is_active,
-            'notes' => $request->notes
+            'status' => $request->status ?? 'Pending',
+            'remarks' => $request->remarks ?? null,
+            'notes' => $request->notes ?? null,
         ];
 
         try {
@@ -360,7 +367,7 @@ class EnrollmentsController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             $this->DATA["remarks"] = "error";
-            $this->DATA["message"] = print_r($e);
+            $this->DATA["message"] = $e->getMessage();
         }
 
         return response()->json($this->DATA);
