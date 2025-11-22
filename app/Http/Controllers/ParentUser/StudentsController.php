@@ -366,7 +366,7 @@ class StudentsController extends Controller
 
         if (!$select) {
             $select = [
-                $this->mainTbl . ".uuid as _uuid",
+                "student_infos.uuid as _uuid",
                 DB::raw("CONCAT(users.last_name, ', ', users.first_name) as name"),
             ];
         }
