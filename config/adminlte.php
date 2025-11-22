@@ -352,13 +352,14 @@ return [
             'icon' => 'fas fa-fw fa-tachometer-alt',
             'can'  => 'is-parent',
         ],
-        
+        /*
         [
             'text' => 'Dashboard',
             'url'  => 'dashboard',
             'icon' => 'fas fa-fw fa-tachometer-alt',
             'can'  => 'is-parent',
         ],
+*/
         [
             'text' => 'Students',
             'url'  => 'students',
