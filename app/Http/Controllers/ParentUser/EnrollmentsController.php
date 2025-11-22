@@ -358,7 +358,9 @@ class EnrollmentsController extends Controller
     {
         try {
             $query = User::where('users.is_deleted', 0)
-                ->where('users.Profile', 2);
+                ->where('users.Profile', 2)
+                ->join('student_infos', 'users.id', '=', 'student_infos.user_id')
+                ->where('student_infos.parent_user_id', Auth::id());
 
             // Filter by student name (search)
             if ($request->filled('student_name')) {
