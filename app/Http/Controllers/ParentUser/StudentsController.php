@@ -33,7 +33,6 @@ class StudentsController extends Controller
             "title" => $this->title,
             "card_title" => $this->title . " List",
             "ths" => [
-                "uuid",
                 "Grade Level",
                 "Name",
                 "Email",
