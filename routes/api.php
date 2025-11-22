@@ -138,8 +138,8 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
             Route::prefix('enrollments')->name('enrollments.')->group(function () {
                 Route::get('/{uuid}', [ClientEnrollmentsController::class, 'loadDetailedItem']);
                 Route::get('/', [ClientEnrollmentsController::class, 'loadItems']);
-                Route::post('/save-data', [ClientEnrollmentsController::class, 'saveData']);
-                Route::post('/delete-data', [ClientEnrollmentsController::class, 'deleteData']);
+                Route::post('/', [ClientEnrollmentsController::class, 'saveData']);
+                Route::delete('/', [ClientEnrollmentsController::class, 'deleteData']);
                 Route::get('/min-data', [ClientEnrollmentsController::class, 'minData']);
 
                 Route::post('/document/upload', [ClientEnrollmentsController::class, 'uploadDocument']);

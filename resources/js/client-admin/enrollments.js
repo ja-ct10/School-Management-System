@@ -260,8 +260,8 @@ function getLatestEnrollment(id) {
 
 function deleteById(id) {
     $.ajax({
-        type: "POST",
-        url: `${mainURL}/delete-data`,
+        type: "DELETE",
+        url: `${mainURL}/`,
         data: { id: id },
         dataType: "json",
         success: function (response) {
@@ -313,7 +313,7 @@ $("#formNew").submit(function (e) {
 
         $.ajax({
             type: "POST",
-            url: `${mainURL}/save-data`,
+            url: `${mainURL}/`,
             dataType: "json",
             data: formData,
             success: function (response) {
