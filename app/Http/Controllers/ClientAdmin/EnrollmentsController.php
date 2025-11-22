@@ -259,7 +259,31 @@ class EnrollmentsController extends Controller
                 $model = new $this->mainModel($mergedData);
                 $model->save();
 
-                $this->DATA["message"] = "Data successfully inserted in database!";
+                // Load the enrollment with relationships for the email
+                $enrollment = $this->mainModel::where('uuid', $_uuid)
+                    ->with(['student', 'student.studentInfo', 'school_year'])
+                    ->first();
+
+                // Send confirmation email to parent
+                try {
+                    // Get parent email from student_infos table
+                    if ($enrollment->student->studentInfo && $enrollment->student->studentInfo->parent_user_id) {
+                        $parent = User::find($enrollment->student->studentInfo->parent_user_id);
+                        
+                        if ($parent && $parent->email) {
+                            Mail::to($parent->email)->send(new EnrollmentSubmitted($enrollment));
+                            $this->DATA["message"] = "Data successfully inserted in database! Parent notification sent.";
+                        } else {
+                            $this->DATA["message"] = "Data successfully inserted in database! (Parent email not found)";
+                        }
+                    } else {
+                        $this->DATA["message"] = "Data successfully inserted in database! (No parent linked)";
+                    }
+                } catch (\Exception $e) {
+                    // Log the error but don't stop the enrollment process
+                    \Log::error('Failed to send enrollment email: ' . $e->getMessage());
+                    $this->DATA["message"] = "Data successfully inserted in database!";
+                }
             }
 
             // Handle document paths
