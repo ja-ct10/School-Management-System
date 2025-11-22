@@ -204,6 +204,7 @@ class StudentsController extends Controller
     public function saveData(Request $request)
     {
         $user = Auth::user();
+        $request->merge(['parent_user_id' => $user->id]);
         // Validate the request data
         $validator = \Validator::make($request->all(), $this->mainModel::rules($request->id), $this->mainModel::$messages);
         if ($validator->fails()) {
