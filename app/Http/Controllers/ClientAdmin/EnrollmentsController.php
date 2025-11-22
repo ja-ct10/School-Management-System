@@ -218,6 +218,7 @@ class EnrollmentsController extends Controller
         } */
 
         // Validate the request data
+        $request->merge(['status' => "Pending"]);
         $validator = \Validator::make($request->all(), $this->mainModel::rules($request), $this->mainModel::$messages);
         if ($validator->fails()) {
             // Validation failed

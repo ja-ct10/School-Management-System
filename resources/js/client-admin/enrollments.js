@@ -31,7 +31,7 @@ function populateMainTable(ini = false, showMessage = false) {
             if (showMessage) {
                 showToast(response.remarks, response.message);
             }
-            var items = response.data;
+            var items = response.data.items;
             if (items && items.length > 0) {
                 if (ini) {
                     model = response.data.model;
