@@ -105,7 +105,6 @@ class FeesController extends Controller
     {
         if ($request->has('id')) {
             $fee = $this->mainModel::where($this->mainTbl . ".uuid", $request->id)
-                ->leftJoin("fee_installments", $this->mainTbl . '.id', '=', 'fee_installments.id')
                 ->select([
                     $this->mainTbl . '.id',
                     $this->mainTbl . '.uuid AS _uuid',

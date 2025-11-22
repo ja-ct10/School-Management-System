@@ -142,7 +142,7 @@ function updateTableRow(id = null, value) {
 /** End function add/edit row from table */
 
 /** Start Find by ID */
-function findById(id, isReadOnly = false) {
+function findById(id, isReadOnly = false, duplicate = false) {
     readOnly("formNew", isReadOnly);
     showLoading();
     $.ajax({
@@ -157,7 +157,7 @@ function findById(id, isReadOnly = false) {
             showToast(response.remarks, response.message);
             var item = response.data.item;
             if (item) {
-                $installments = -1;
+                let $installments = -1;
                 $("#formNew")
                     .find("[name]")
                     .map(function () {
@@ -194,12 +194,36 @@ function findById(id, isReadOnly = false) {
                                     break;
                                 case "is_installment":
                                     let is_installment =
+                                        item.installments &&
+                                        item.installments.length > 0 &&
                                         item.installments[0].monthly > 0;
                                     $(this).prop("checked", is_installment);
                                     if (is_installment) {
                                         $("#installment-card").show();
                                     } else {
                                         $("#installment-card").hide();
+                                    }
+                                    break;
+                                case "discount_type":
+                                    // Handle radio button for discount_type
+                                    if (item[name] === "percentage") {
+                                        $("#discountPercentage")
+                                            .prop("checked", true)
+                                            .closest("label")
+                                            .addClass("active");
+                                        $("#discountAmount")
+                                            .prop("checked", false)
+                                            .closest("label")
+                                            .removeClass("active");
+                                    } else {
+                                        $("#discountAmount")
+                                            .prop("checked", true)
+                                            .closest("label")
+                                            .addClass("active");
+                                        $("#discountPercentage")
+                                            .prop("checked", false)
+                                            .closest("label")
+                                            .removeClass("active");
                                     }
                                     break;
                                 default:
@@ -278,6 +302,20 @@ $("#formNew").submit(function (e) {
     removeAllCommas();
     var formData = $(this).serializeArray();
 
+    // Manually determine and set the correct discount_type value
+    let discountType = $("#discountPercentage").is(":checked") ? 'percentage' : 'value';
+    let discountTypeFound = false;
+    formData.forEach(function(field) {
+        if (field.name === 'discount_type') {
+            field.value = discountType;
+            discountTypeFound = true;
+        }
+    });
+    // If the field wasn't in the serialized data, add it.
+    if (!discountTypeFound) {
+        formData.push({ name: 'discount_type', value: discountType });
+    }
+
     let isInstallmentChecked = $('[name="is_installment"]').is(":checked");
     if (!isInstallmentChecked) {
         formData.forEach((field) => {
@@ -295,7 +333,7 @@ $("#formNew").submit(function (e) {
             type: "POST",
             url: `${mainURL}/save-data`,
             dataType: "json",
-            data: formData,
+            data: $.param(formData),
             success: function (response) {
                 hideLoading();
                 if (response.remarks == "success") {
@@ -341,16 +379,22 @@ function calculateMonthlyDue(
 }
 
 function calculateFullpayment() {
-    let amount = removeCommas($(`[name='amount']`).val());
-    let discount_type = $('[name="discount_type"]:checked').val();
-    let discount_value = removeCommas($(`[name="discount_value"]`).val());
+    let amount = parseFloat(removeCommas($(`[name='amount']`).val())) || 0;
+    let discount_value = parseFloat(removeCommas($(`[name="discount_value"]`).val())) || 0;
     let inputAmountAfterDiscount = $("#inputAmountAfterDiscount");
-    if (discount_type === "percentage") {
-        discounted = amount * ((100 - discount_value) / 100);
+    let discounted = 0;
+
+    // Check the ID of the checked radio button instead of its value
+    if ($("#discountPercentage").is(":checked")) {
+        // Percentage-based discount with correct formula
+        discounted = amount - (amount * (discount_value / 100));
     } else {
+        // Fixed amount discount
         discounted = amount - discount_value;
     }
-    discounted = Math.ceil(discounted);
+    
+    // Ensure discounted amount is not negative
+    discounted = discounted > 0 ? Math.ceil(discounted) : 0;
 
     inputAmountAfterDiscount.val(numberToMoney(discounted));
 }
