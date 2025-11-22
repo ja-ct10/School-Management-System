@@ -13,8 +13,10 @@ class AddDefaultToSchoolYear extends Migration
      */
     public function up()
     {
-        Schema::table('school_year', function (Blueprint $table) {
-            $table->boolean('default')->default(0);
+        Schema::table('payments', function (Blueprint $table) {
+            $table->string('proof_of_payment')->after('remarks')->default('Pending');
+            $table->string('status')->after('mop_id')->default('Pending');
+            $table->text('remarks')->after('status')->nullable();
         });
     }
 
@@ -25,8 +27,10 @@ class AddDefaultToSchoolYear extends Migration
      */
     public function down()
     {
-        Schema::table('school_year', function (Blueprint $table) {
-            $table->dropColumn('default');
+        Schema::table('payments', function (Blueprint $table) {
+            $table->string('proof_of_payment')->after('remarks')->default('Pending');
+            $table->string('status')->after('mop_id')->default('Pending');
+            $table->text('remarks')->after('status')->nullable();
         });
     }
 }

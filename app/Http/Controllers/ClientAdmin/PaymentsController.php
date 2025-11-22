@@ -16,7 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str; // For generating UUIDs
 use Illuminate\Support\Facades\Hash;
-
+use Illuminate\Support\Facades\Validator;
 
 
 class PaymentsController extends Controller
@@ -241,6 +241,9 @@ class PaymentsController extends Controller
                 ->select(
                     $this->mainTbl . '.amount',
                     $this->mainTbl . '.created_at',
+                    $this->mainTbl . '.status',
+                    $this->mainTbl . '.remarks',
+                    $this->mainTbl . '.proof_of_payment',
                     'mop.nickname as mop_name',
                     'creator.name as created_by',
                     'fees.name as fee_name',
@@ -259,32 +262,25 @@ class PaymentsController extends Controller
 
     public function saveData(Request $request)
     {
-        /* $access = $this->validateUserAccess($this->title);
-        // access with less than 2 can't add or edit
-        if ($access < 2) {
-            return redirect('forbidden', 303);
-        }
-        // access 2 can't edit item, so if id has value then return
-        if ($request->id && $access == 2) {
-            return redirect('unauthorized', 303);
-        } */
-
         // Validate the request data
-        $validator = \Validator::make($request->all(), $this->mainModel::rules($request->id), $this->mainModel::$messages);
+        $validator = Validator::make($request->all(), $this->mainModel::rules($request->id), $this->mainModel::$messages);
         if ($validator->fails()) {
-            // Validation failed
             $this->DATA["remarks"] = "warning";
             $this->DATA["message"] = "Please check fields.";
             $this->DATA["data"]["inputErr"] = $validator->errors();
             return response()->json($this->DATA);
         }
 
-        // $student_id = User::where('uuid', $request->student_id)->value('id');
         $mop_id = MOP::where('uuid', $request->mode_of_payment)->value('id');
 
-        // Wrap the database operations in a try-catch block
+        $proof_of_payment_path = null;
+        if ($request->hasFile('proof_of_payment')) {
+            $file = $request->file('proof_of_payment');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $proof_of_payment_path = $file->storeAs('proof_of_payments', $filename, 'public');
+        }
+
         try {
-            // Start a database transaction
             DB::beginTransaction();
 
             foreach ($request->all() as $key => $value) {
@@ -293,7 +289,6 @@ class PaymentsController extends Controller
                         continue;
                     }
                     $enrollment_fee_id = explode('__', $key)[1];
-
                     $enrollment_fee_id = EnrollmentFees::where('uuid', $enrollment_fee_id)->value('id');
 
                     $_uuid = Str::uuid();
@@ -303,6 +298,9 @@ class PaymentsController extends Controller
                         'enrollment_fee_id' => $enrollment_fee_id,
                         'amount' => $value,
                         'mop_id' => $mop_id,
+                        'status' => $request->status ?? 'Pending', // Add status
+                        'remarks' => $request->remarks, // Add remarks
+                        'proof_of_payment' => $proof_of_payment_path, // Add proof of payment filepath
                         'is_active' => 1,
                         'is_deleted' => 0,
                     ];
@@ -312,13 +310,10 @@ class PaymentsController extends Controller
                 }
             }
 
-
-            // Commit the transaction if everything is successful
             DB::commit();
             $this->DATA["remarks"] = "success";
             $this->DATA["message"] = "Payments successfully posted.";
         } catch (\Exception $e) {
-            // An exception occurred, rollback the transaction
             DB::rollBack();
             $this->DATA["remarks"] = "error";
             $this->DATA["message"] = print_r($e);

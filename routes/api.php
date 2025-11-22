@@ -20,7 +20,10 @@ use App\Http\Controllers\ClientAdmin\{
     StudentsController as ClientStudentsController,
     FeesController as ClientFeesController,
     EnrollmentsController as ClientEnrollmentsController,
-    PaymentsController as ClientPaymentsController
+    PaymentsController as ClientPaymentsController,
+    AnnouncementsController as ClientAnnouncementsController,
+    CommentsController as ClientCommentsController,
+    LikesController as ClientLikesController
 };
 
 // Parent Controllers
@@ -31,7 +34,10 @@ use App\Http\Controllers\ParentUser\{
     StudentsController as ParentStudentsController,
     FeesController as ParentFeesController,
     EnrollmentsController as ParentEnrollmentsController,
-    PaymentsController as ParentPaymentsController
+    PaymentsController as ParentPaymentsController,
+    AnnouncementsController as ParentAnnouncementsController,
+    CommentsController as ParentCommentsController,
+    LikesController as ParentLikesController
 };
 
 
@@ -131,9 +137,9 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
             // Enrollments
             Route::prefix('enrollments')->name('enrollments.')->group(function () {
                 Route::get('/{uuid}', [ClientEnrollmentsController::class, 'loadDetailedItem']);
-                Route::get('/load-items', [ClientEnrollmentsController::class, 'loadItems']);
-                Route::post('/save-data', [ClientEnrollmentsController::class, 'saveData']);
-                Route::post('/delete-data', [ClientEnrollmentsController::class, 'deleteData']);
+                Route::get('/', [ClientEnrollmentsController::class, 'loadItems']);
+                Route::post('/', [ClientEnrollmentsController::class, 'saveData']);
+                Route::delete('/', [ClientEnrollmentsController::class, 'deleteData']);
                 Route::get('/min-data', [ClientEnrollmentsController::class, 'minData']);
 
                 Route::post('/document/upload', [ClientEnrollmentsController::class, 'uploadDocument']);
@@ -147,6 +153,36 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
                 Route::post('/save-data', [ClientPaymentsController::class, 'saveData']);
                 Route::post('/delete-data', [ClientPaymentsController::class, 'deleteData']);
                 Route::get('/min-data', [ClientPaymentsController::class, 'minData']);
+            });
+
+            // Announcements
+            Route::prefix('announcements')->name('announcements.')->group(function () {
+                Route::get('/load-item', [ClientAnnouncementsController::class, 'loadAnnouncement']);
+                Route::get('/load-items', [ClientAnnouncementsController::class, 'loadAnnouncements']);
+                Route::post('/save-data', [ClientAnnouncementsController::class, 'saveAnnouncement']);
+                Route::post('/update-data', [ClientAnnouncementsController::class, 'updateAnnouncement']);
+                Route::post('/delete-data', [ClientAnnouncementsController::class, 'deleteAnnouncement']);
+                Route::get('/min-data', [ClientAnnouncementsController::class, 'announcementMinData']);
+
+                Route::post('/reply', [ClientCommentsController::class, 'saveComment']);
+                Route::post('/comment', [ClientCommentsController::class, 'saveComment']);
+                Route::post('/delete-comment', [ClientCommentsController::class, 'deleteComment']);
+                Route::post('/delete-reply', [ClientCommentsController::class, 'deleteComment']);
+            });
+            // Comments
+            Route::prefix('comments')->name('comments.')->group(function () {
+                Route::get('/load-item', [ClientCommentsController::class, 'loadComment']);
+                Route::get('/load-items', [ClientCommentsController::class, 'loadComments']);
+                Route::post('/save-data', [ClientCommentsController::class, 'saveComment']);
+                Route::post('/update-data', [ClientCommentsController::class, 'updateComment']);
+                Route::post('/delete-data', [ClientCommentsController::class, 'deleteComment']);
+                Route::get('/min-data', [ClientCommentsController::class, 'minCommentsData']);
+            });
+
+            // Likes
+            Route::prefix('likes')->name('likes.')->group(function () {
+                Route::post('/toggle', [ClientLikesController::class, 'toggleLike']);
+                Route::get('/load-items', [ClientLikesController::class, 'loadLikes']);
             });
         });
 
@@ -210,6 +246,34 @@ Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function 
                 Route::get('/parent', [ClientFeesController::class, 'parent']);
                 Route::get('/options', [ClientFeesController::class, 'selectOptions2']);
                 Route::get('/options-all', [ClientFeesController::class, 'selectOptions2']);
+            });
+
+            // Announcements
+            Route::prefix('announcements')->name('announcements.')->group(function () {
+                Route::get('/load-item', [ParentAnnouncementsController::class, 'loadAnnouncement']);
+                Route::get('/load-items', [ParentAnnouncementsController::class, 'loadAnnouncements']);
+                Route::get('/min-data', [ParentAnnouncementsController::class, 'announcementMinData']);
+
+                Route::post('/like', [ParentLikesController::class, 'toggleLike']);
+                Route::post('/comment', [ParentCommentsController::class, 'saveComment']);
+                Route::post('/reply', [ParentCommentsController::class, 'saveComment']);
+                Route::post('/delete-comment', [ParentCommentsController::class, 'deleteComment']);
+                Route::post('/delete-reply', [ParentCommentsController::class, 'deleteComment']);
+                /* http://127.0.0.1:8000/api/parent/announcements/load-items */
+            });
+            // Comments
+            Route::prefix('comments')->name('comments.')->group(function () {
+                Route::get('/load-item', [ParentCommentsController::class, 'loadComment']);
+                Route::get('/load-items', [ParentCommentsController::class, 'loadComments']);
+                Route::post('/save-data', [ParentCommentsController::class, 'saveComment']);
+                Route::post('/update-data', [ParentCommentsController::class, 'updateComment']);
+                Route::post('/delete-data', [ParentCommentsController::class, 'deleteComment']);
+                Route::get('/min-data', [ParentCommentsController::class, 'minCommentsData']);
+            });
+            // Likes
+            Route::prefix('likes')->name('likes.')->group(function () {
+                Route::get('/load-items', [ParentLikesController::class, 'loadLikes']);
+                Route::post('/toggle', [ParentLikesController::class, 'toggleLike']);
             });
         });
 
