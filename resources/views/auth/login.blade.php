@@ -90,4 +90,11 @@
     </a>
 </p>
 @endif
+
+{{-- Parent Registration link --}}
+<p class="my-0">
+    <a href="{{ route('parent.register') }}">
+        Create Parent Account
+    </a>
+</p>
 @stop

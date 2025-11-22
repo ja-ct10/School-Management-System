@@ -3,6 +3,13 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Models\User;
+/* use App\Http\Controllers\Api\ParentRegistrationController; */
+
+
+/* use App\Http\Controllers\ParentUser\DashboardsController;
+use App\Http\Controllers\ClientAdmin\DashboardsController; */
+
+
 
 use Illuminate\Support\Facades\Log;
 
@@ -54,6 +61,11 @@ use App\Http\Controllers\ParentUser\{
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
+
+// Parent Registration Route (outside auth middleware)
+Route::post('/parents/register', [App\Http\Controllers\Auth\ParentRegistrationController::class, 'register'])->withoutMiddleware(['auth', 'verified', 'check_profile']);
+/* Route::post('/parents/register', [ParentRegistrationController::class, 'register']); */
+
 
 
 Route::middleware(['web', 'auth', 'verified', 'check_profile'])->group(function () {

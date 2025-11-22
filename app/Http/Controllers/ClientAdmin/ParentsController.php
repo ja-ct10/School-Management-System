@@ -3,18 +3,21 @@
 namespace App\Http\Controllers\ClientAdmin;
 
 use App\Http\Controllers\Controller;
-
+use App\Http\Requests\StoreParentRequest;
+use App\Http\Requests\UpdateParentRequest;
+use App\Services\ParentService;
 use App\Models\Parents;
-use App\Models\NewUser;
 use App\Models\User;
+use App\Models\NewUser;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str; // For generating UUIDs
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Exception;
+use Illuminate\Support\Facades\Validator;
 
 class ParentsController extends Controller
 {
@@ -22,8 +25,11 @@ class ParentsController extends Controller
     protected $mainTbl;
     protected $title;
 
-    public function __construct()
+    protected $parentService;
+
+    public function __construct(ParentService $parentService)
     {
+        $this->parentService = $parentService;
         $this->title = 'Parents';
         $this->mainModel = 'App\\Models\\Parents'; // Set your model class name here
         $this->mainTbl = 'parent_infos'; // Set your table name here
@@ -74,26 +80,32 @@ class ParentsController extends Controller
 
     public function loadItems(Request $request)
     {
-        $wheres = [
-            ["users.is_deleted", 0],
-            ["users.Profile", 1],
-        ];
-        $items = User::where($wheres)
-            ->join($this->mainTbl, $this->mainTbl . '.user_id', '=', 'users.id')
+        $parents = Parents::with('user')
+            ->where('parent_infos.is_deleted', 0)
+            ->whereHas('user', function ($query) {
+                $query->where('Profile', 1)->where('is_deleted', 0);
+            })
             ->select([
-                $this->mainTbl . '.uuid AS _uuid',
+                'parent_infos.uuid AS _uuid',
                 DB::raw("CONCAT(users.last_name, ', ', users.first_name) as name"),
                 DB::raw('CONCAT_WS(" | ", users.tel_no, users.cp_no) AS contacts'),
                 'users.email',
-                'users.is_active',
+                'parent_infos.is_active',
+                DB::raw('(SELECT email_verified_at FROM users WHERE users.id = parent_infos.user_id) as email_verified_at'),
             ])
-            ->get();
+            ->join('users', 'parent_infos.user_id', '=', 'users.id')
+            ->get()
+            ->map(function ($parent) {
+                $parent->is_verified = $parent->email_verified_at ? true : false;
+                unset($parent->email_verified_at);
+                return $parent;
+            });
 
-        if (count($items) > 0) {
+        if ($parents->isNotEmpty()) {
             $this->DATA["remarks"] = "success";
             $this->DATA["message"] = "Data found successfully!";
-            $this->DATA["data"]["items"] = $items;
-            $this->DATA["data"]["tbl"] = array_search($this->mainModel, $this->MODELS);
+            $this->DATA["data"]["items"] = $parents;
+            $this->DATA["data"]["tbl"] = array_search($this->mainModel, $this->MODELS ?? []);
         }
 
         return response()->json($this->DATA);
@@ -102,27 +114,34 @@ class ParentsController extends Controller
     public function loadItem(Request $request)
     {
         if ($request->has('id')) {
-            $this->DATA["data"]["item"] = $this->mainModel::where($this->mainTbl . ".uuid", $request->id)
-                ->join("users", $this->mainTbl . '.user_id', '=', 'users.id')
-                ->select([
-                    $this->mainTbl . '.uuid AS _uuid',
-                    $this->mainTbl . '.is_active',
-                    $this->mainTbl . '.marriage_at',
-                    $this->mainTbl . '.place_of_marriage',
-                    $this->mainTbl . '.occupation',
-                    'users.username',
-                    'users.last_name',
-                    'users.first_name',
-                    'users.middle_name',
-                    'users.email',
-                    'users.tel_no',
-                    'users.cp_no',
-                ])
+            $parent = Parents::with('user')
+                ->where('uuid', $request->id)
+                ->where('is_deleted', 0)
                 ->first();
 
-            if ($this->DATA["data"]["item"]) {
+            if ($parent) {
                 $this->DATA["remarks"] = "success";
                 $this->DATA["message"] = "Data found successfully!";
+                $this->DATA["data"]["item"] = [
+                    '_uuid' => $parent->uuid,
+                    'is_active' => $parent->is_active,
+                    'occupation' => $parent->occupation,
+                    'username' => $parent->user->username,
+                    'last_name' => $parent->user->last_name,
+                    'first_name' => $parent->user->first_name,
+                    'middle_name' => $parent->user->middle_name,
+                    'email' => $parent->user->email,
+                    'tel_no' => $parent->user->tel_no,
+                    'cp_no' => $parent->user->cp_no,
+                    'gender' => $parent->gender,
+                    'civil_status' => $parent->civil_status,
+                    'house_no' => $parent->house_no,
+                    'street_name' => $parent->street_name,
+                    'barangay' => $parent->barangay,
+                    'city' => $parent->city,
+                    'province' => $parent->province,
+                    'suffix' => $parent->suffix,
+                ];
             }
         }
 
@@ -146,7 +165,7 @@ class ParentsController extends Controller
         if ($validator->fails()) {
             // Validation failed
             $this->DATA["remarks"] = "warning";
-            $this->DATA["message"] = "Please check fields.";
+            $this->DATA["message"] = "Please review and correct the errors below.";
             $this->DATA["data"]["inputErr"] = $validator->errors();
             return response()->json($this->DATA);
         }
@@ -158,16 +177,30 @@ class ParentsController extends Controller
         }
 
         // Validate the request data from User
-        $validator = Validator::make($request->all(), NewUser::rules($user_id), NewUser::$messages);
+        $validator = Validator::make($request->all(), NewUser::rules($user_id, 1), NewUser::$messages);
         if ($validator->fails()) {
             // Validation failed
             $this->DATA["remarks"] = "warning";
-            $this->DATA["message"] = "Please check fields.";
+            $this->DATA["message"] = "Please review and correct the errors below.";
             $this->DATA["data"]["inputErr"] = $validator->errors();
             return response()->json($this->DATA);
         }
 
         $standardData = [
+            'first_name' => $request->first_name,
+            'middle_name' => $request->middle_name,
+            'last_name' => $request->last_name,
+            'suffix' => $request->suffix,
+            'gender' => $request->gender,
+            'civil_status' => $request->civil_status,
+            'house_no' => $request->house_no,
+            'street_name' => $request->street_name,
+            'barangay' => $request->barangay,
+            'city' => $request->city,
+            'province' => $request->province,
+            'telephone' => $request->tel_no,
+            'cellphone' => $request->cellphone,
+            'email' => $request->email,
             'marriage_at' => $request->marriage_at,
             'place_of_marriage' => $request->place_of_marriage,
             'occupation' => $request->occupation,

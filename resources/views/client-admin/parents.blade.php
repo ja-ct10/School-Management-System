@@ -24,11 +24,13 @@
                                             @foreach ($ths as $th)
                                                 <th>{{ $th }}</th>
                                             @endforeach
+                                            <th>Email Verified</th>
+                                            <th>Resend Verification</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr>
-                                            <td colspan="{{ count($ths) }}" class="text-center">Waiting for connection...
+                                            <td colspan="{{ count($ths) + 2 }}" class="text-center">Waiting for connection...
                                             </td>
                                         </tr>
                                     </tbody>
@@ -121,6 +123,98 @@
                                             </div>
                                         </div>
                                     </div>
+
+                                    <div class="card card-warning card-outline">
+                                        <div class="card-header">
+                                            <h3 class="card-title text-bold"><i class="fas fa-map-marked-alt"></i> Address Information</h3>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label for="inputHouseNo">House No. / Lot No.</label>
+                                                        <div class="input-group">
+                                                            <div class="input-group-prepend">
+                                                                <span class="input-group-text"><i class="fas fa-home"></i></span>
+                                                            </div>
+                                                            <input type="text" class="form-control" name="house_no"
+                                                                id="inputHouseNo" placeholder="e.g. 123">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label for="inputStreetName">Street Name</label>
+                                                        <div class="input-group">
+                                                            <div class="input-group-prepend">
+                                                                <span class="input-group-text"><i class="fas fa-road"></i></span>
+                                                            </div>
+                                                            <input type="text" class="form-control" name="street_name"
+                                                                id="inputStreetName" placeholder="e.g. San Marino Street">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label for="inputBarangay">Barangay / Subdivision / Village</label>
+                                                        <div class="input-group">
+                                                            <div class="input-group-prepend">
+                                                                <span class="input-group-text"><i class="fas fa-map-marker"></i></span>
+                                                            </div>
+                                                            <input type="text" class="form-control" name="barangay"
+                                                                id="inputBarangay" placeholder="e.g. Brgy. Sun Valley">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label for="selectCity">City / Municipality</label>
+                                                        <div class="input-group">
+                                                            <div class="input-group-prepend">
+                                                                <span class="input-group-text"><i class="fas fa-city"></i></span>
+                                                            </div>
+                                                            <select name="city" id="selectCity" class="form-control required">
+                                                                <option value="">Select City/Municipality</option>
+                                                                <option value="Manila">Manila</option>
+                                                                <option value="Quezon City">Quezon City</option>
+                                                                <option value="Makati">Makati</option>
+                                                                <option value="Pasig">Pasig</option>
+                                                                <option value="Taguig">Taguig</option>
+                                                                <option value="Cebu City">Cebu City</option>
+                                                                <option value="Davao City">Davao City</option>
+                                                                <option value="Baguio">Baguio</option>
+                                                                <option value="Iloilo City">Iloilo City</option>
+                                                                <option value="Zamboanga City">Zamboanga City</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="selectProvince">Province</label>
+                                                <div class="input-group">
+                                                    <div class="input-group-prepend">
+                                                        <span class="input-group-text"><i class="fas fa-map"></i></span>
+                                                    </div>
+                                                    <select name="province" id="selectProvince" class="form-control required">
+                                                        <option value="">Select Province</option>
+                                                        <option value="Metro Manila">Metro Manila</option>
+                                                        <option value="Cebu">Cebu</option>
+                                                        <option value="Davao del Sur">Davao del Sur</option>
+                                                        <option value="Benguet">Benguet</option>
+                                                        <option value="Iloilo">Iloilo</option>
+                                                        <option value="Zamboanga del Sur">Zamboanga del Sur</option>
+                                                        <option value="Bulacan">Bulacan</option>
+                                                        <option value="Pampanga">Pampanga</option>
+                                                        <option value="Batangas">Batangas</option>
+                                                        <option value="Laguna">Laguna</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                     <div class="card card-purple card-outline">
                                         <div class="card-header">
                                             <h3 class="card-title text-bold"><i class="fas fa-briefcase"></i> Work
@@ -165,39 +259,35 @@
                                                 <input type="text" class="form-control required" name="last_name"
                                                     id="inputLastName" placeholder="Enter Last Name">
                                             </div>
-                                        </div>
-                                    </div>
+                                            <div class="form-group">
+                                                <label for="inputSuffix">Suffix</label>
+                                                <input type="text" class="form-control" name="suffix"
+                                                    id="inputSuffix" placeholder="e.g. Jr., Sr., III">
+                                            </div>
 
-                                    <div class="card card-warning card-outline">
-                                        <div class="card-header">
-                                            <h3 class="card-title text-bold"><i class="fas fa-ring"></i> Marriage
-                                                Information</h3>
-                                        </div>
-                                        <div class="card-body">
-                                            <div class="row">
-                                                <div class="col-md-6">
-                                                    <div class="form-group">
-                                                        <label for="inputMarriageDate">Marriage Date</label>
-                                                        <div class="input-group">
-                                                            <div class="input-group-prepend">
-                                                                <span class="input-group-text"><i
-                                                                        class="fas fa-calendar-alt"></i></span>
-                                                            </div>
-                                                            <input type="date" class="form-control" name="marriage_at"
-                                                                id="inputMarriageDate">
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <div class="form-group">
-                                                        <label for="textareaMarriagePlace">Marriage Place</label>
-                                                        <textarea name="place_of_marriage" id="textareaMarriagePlace" class="form-control" cols="30" rows="2"
-                                                            placeholder="Enter Place of Marriage"></textarea>
-                                                    </div>
-                                                </div>
+                                            <div class="form-group">
+                                                <label for="selectGender">Gender</label>
+                                                <select name="gender" id="selectGender" class="form-control">
+                                                    <option value="">Select Gender</option>
+                                                    <option value="Male">Male</option>
+                                                    <option value="Female">Female</option>
+                                                    <option value="Other">Other</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="selectCivilStatus">Civil Status</label>
+                                                <select name="civil_status" id="selectCivilStatus" class="form-control">
+                                                    <option value="">Select Civil Status</option>
+                                                    <option value="Single">Single</option>
+                                                    <option value="Married">Married</option>
+                                                    <option value="Widowed">Widowed</option>
+                                                    <option value="Divorced">Divorced</option>
+                                                </select>
                                             </div>
                                         </div>
                                     </div>
+
+
                                     <div class="card card-danger card-outline">
                                         <div class="card-header">
                                             <h3 class="card-title text-bold"><i class="fas fa-cog"></i> System</h3>
@@ -229,7 +319,8 @@
 @stop
 
 @section('css')
-    <link rel="stylesheet" href="/css/admin_custom.css">
+    {{-- Add the link to your custom CSS file --}}
+    <link rel="stylesheet" href="{{ asset('css/admin_custom.css') }}">
 @stop
 
 @section('js')

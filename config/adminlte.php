@@ -20,6 +20,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Required Mark
+    |--------------------------------------------------------------------------
+    |
+    | Here you can disable the required mark (*) for form fields.
+    |
+    */
+
+    'use_required_mark' => false,
+
+    /*
+    |--------------------------------------------------------------------------
     | Favicon
     |--------------------------------------------------------------------------
     |
@@ -349,10 +360,16 @@ return [
         [
             'text' => 'Home',
             'url'  => 'home',
-            'icon' => 'fas fa-fw fa-home',
+            'icon' => 'fas fa-fw fa-tachometer-alt',
             'can'  => 'is-parent',
         ],
-
+        
+        /* [
+            'text' => 'Dashboard',
+            'url'  => 'dashboard',
+            'icon' => 'fas fa-fw fa-tachometer-alt',
+            'can'  => 'is-parent',
+        ], */
         [
             'text' => 'Students',
             'url'  => 'students',

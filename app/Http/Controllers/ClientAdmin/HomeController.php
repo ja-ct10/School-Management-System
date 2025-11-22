@@ -27,6 +27,8 @@ class HomeController extends Controller
             ->get()
             ->map(function($announcement) use ($user) {
                 $announcement->is_liked = $announcement->likes->contains('user_id', $user->id);
+                $announcement->author = 'Admin Office';
+                $announcement->date = $announcement->created_at;
                 $announcement->comments->transform(function($comment) use ($user) {
                     $comment->is_owner = $comment->user_id === $user->id;
                     $comment->is_admin = $user->Super_Admin == 1;
