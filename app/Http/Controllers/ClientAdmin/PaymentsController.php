@@ -16,6 +16,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str; // For generating UUIDs
 use Illuminate\Support\Facades\Hash;
+
+use App\Mail\PaymentSubmitted;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 
 
@@ -390,5 +393,95 @@ class PaymentsController extends Controller
             ->sum("payments.amount");
 
         return $total_payments;
+    }
+
+    /**
+ * Update payment status and send email when approved
+ */
+    public function updateStatus(Request $request)
+    {
+        $validator = \Validator::make($request->all(), [
+            'id' => 'required',
+            'status' => 'required|in:Pending,Approved,Rejected'
+        ]);
+
+        if ($validator->fails()) {
+            $this->DATA["remarks"] = "warning";
+            $this->DATA["message"] = "Please check fields.";
+            $this->DATA["data"]["inputErr"] = $validator->errors();
+            return response()->json($this->DATA);
+        }
+
+        try {
+            DB::beginTransaction();
+
+            $payment = $this->mainModel::where('uuid', $request->id)->first();
+
+            if (!$payment) {
+                $this->DATA["remarks"] = "error";
+                $this->DATA["message"] = "Payment not found.";
+                return response()->json($this->DATA);
+            }
+
+            $oldStatus = $payment->status;
+
+            $payment->update([
+                'status' => $request->status,
+                'updated_by' => Auth::id()
+            ]);
+
+            // Send email ONLY when status changes to "Approved"
+            if ($request->status === 'Approved' && $oldStatus !== 'Approved') {
+                try {
+                    // Get enrollment fee with relationships
+                    $enrollmentFee = EnrollmentFees::where('id', $payment->enrollment_fee_id)
+                        ->with(['fee', 'enrollment.student.studentInfo'])
+                        ->first();
+
+                    // Get parent email
+                    $parentId = $enrollmentFee->enrollment->student->studentInfo->parent_user_id ?? null;
+                    $parent = $parentId ? User::find($parentId) : User::find($payment->created_by);
+
+                    if ($parent && $parent->email) {
+                        $mopName = MOP::where('id', $payment->mop_id)->value('nickname');
+                        $student = $enrollmentFee->enrollment->student;
+
+                        $emailData = [
+                            'parent_name' => $parent->first_name . ' ' . $parent->last_name,
+                            'student_name' => $student->first_name . ' ' . $student->last_name,
+                            'total_amount' => $payment->amount,
+                            'payment_details' => [[
+                                'fee_name' => $enrollmentFee->fee->name ?? 'Fee',
+                                'amount' => $payment->amount
+                            ]],
+                            'mode_of_payment' => $mopName,
+                            'status' => 'Approved',
+                            'remarks' => $payment->remarks,
+                            'date_submitted' => $payment->created_at->format('F d, Y - h:i A'),
+                            'date_approved' => now()->format('F d, Y - h:i A'),
+                            'has_proof' => !empty($payment->proof_of_payment),
+                            'is_manual' => false
+                        ];
+
+                        Mail::to($parent->email)->send(new PaymentSubmitted($emailData));
+
+                        \Log::info("Payment approval email sent to: {$parent->email}");
+                    }
+                } catch (\Exception $e) {
+                    \Log::error('Failed to send payment approval email: ' . $e->getMessage());
+                }
+            }
+
+            DB::commit();
+            $this->DATA["remarks"] = "success";
+            $this->DATA["message"] = "Payment status updated to {$request->status}!";
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $this->DATA["remarks"] = "error";
+            $this->DATA["message"] = $e->getMessage();
+        }
+
+        return response()->json($this->DATA);
     }
 }

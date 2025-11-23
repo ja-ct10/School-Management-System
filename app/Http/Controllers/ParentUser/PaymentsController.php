@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str; // For generating UUIDs
 use Illuminate\Support\Facades\Hash;
 
+use App\Mail\PaymentSubmitted;
+use Illuminate\Support\Facades\Mail;
 
 
 class PaymentsController extends Controller
@@ -272,7 +274,6 @@ class PaymentsController extends Controller
 
         $validator = \Validator::make($request->all(), $this->mainModel::rules($request->id), $this->mainModel::$messages);
         if ($validator->fails()) {
-
             $this->DATA["remarks"] = "warning";
             $this->DATA["message"] = "Please check fields.";
             $this->DATA["data"]["inputErr"] = $validator->errors();
@@ -292,36 +293,85 @@ class PaymentsController extends Controller
         try {
             DB::beginTransaction();
 
+            $totalPaymentAmount = 0;
+            $paymentDetails = [];
+            $paymentUuids = []; // Track created payment UUIDs
+
             foreach ($request->all() as $key => $value) {
                 if (strpos($key, 'payment__') !== false) {
                     if (!$value || $value == 0) {
                         continue;
                     }
                     $enrollment_fee_id = explode('__', $key)[1];
-                    $enrollment_fee_id = EnrollmentFees::where('uuid', $enrollment_fee_id)->value('id');
+                    $enrollment_fee = EnrollmentFees::where('uuid', $enrollment_fee_id)
+                        ->with('fee')
+                        ->first();
 
                     $_uuid = Str::uuid();
                     $insertData = [
                         'created_by' => Auth::id(),
                         'uuid' => $_uuid,
-                        'enrollment_fee_id' => $enrollment_fee_id,
+                        'enrollment_fee_id' => $enrollment_fee->id,
                         'amount' => $value,
                         'mop_id' => $mop_id,
-                        'status' => $request->status ?? 'Pending',           // ADD
-                        'remarks' => $request->remarks,                       // ADD
-                        'proof_of_payment' => $proof_of_payment_path,        // ADD
+                        'status' => 'Pending',
+                        'remarks' => $request->remarks,
+                        'proof_of_payment' => $proof_of_payment_path,
                         'is_active' => 1,
                         'is_deleted' => 0,
                     ];
 
                     $model = new $this->mainModel($insertData);
                     $model->save();
+
+                    $totalPaymentAmount += $value;
+                    $paymentUuids[] = $_uuid;
+                    $paymentDetails[] = [
+                        'fee_name' => $enrollment_fee->fee->name ?? 'Fee',
+                        'amount' => $value
+                    ];
+                }
+            }
+
+            // Send confirmation email to parent ONLY if proof of payment was uploaded
+            if ($totalPaymentAmount > 0 && $proof_of_payment_path) {
+                try {
+                    $parentEmail = Auth::user()->email;
+                    if ($parentEmail) {
+                        $mopName = MOP::where('id', $mop_id)->value('nickname');
+                        
+                        $emailData = [
+                            'parent_name' => Auth::user()->first_name . ' ' . Auth::user()->last_name,
+                            'total_amount' => $totalPaymentAmount,
+                            'payment_details' => $paymentDetails,
+                            'mode_of_payment' => $mopName,
+                            'status' => 'Pending',
+                            'remarks' => $request->remarks,
+                            'date_submitted' => now()->format('F d, Y - h:i A'),
+                            'has_proof' => true,
+                            'is_manual' => true // Flag for manual payment
+                        ];
+                        
+                        Mail::to($parentEmail)->send(new PaymentSubmitted($emailData));
+                        
+                        \Log::info("Payment submission confirmation email sent to: {$parentEmail}");
+                    }
+                } catch (\Exception $e) {
+                    \Log::error('Failed to send payment submission email: ' . $e->getMessage());
+                    // Don't fail the payment submission if email fails
                 }
             }
 
             DB::commit();
+            
+            if ($proof_of_payment_path) {
+                $this->DATA["message"] = "Payment submitted successfully! A confirmation email has been sent.";
+            } else {
+                $this->DATA["message"] = "Payment initiated. Please complete the payment through the payment gateway.";
+            }
+            
             $this->DATA["remarks"] = "success";
-            $this->DATA["message"] = "Payments successfully posted.";
+            
         } catch (\Exception $e) {
             DB::rollBack();
             $this->DATA["remarks"] = "error";
@@ -399,5 +449,84 @@ class PaymentsController extends Controller
             ->sum("payments.amount");
 
         return $total_payments;
+    }
+
+
+        /**
+     * Handle payment gateway callback/webhook
+     * This is called by the payment gateway when payment is successful
+     */ 
+    public function handlePaymentSuccess(Request $request)
+    {
+        // Get payment reference from gateway (adjust based on your gateway)
+        $paymentReference = $request->reference_number;
+        $gatewayStatus = $request->status;
+        
+        // Verify the payment is actually successful
+        if ($gatewayStatus !== 'success' && $gatewayStatus !== 'paid') {
+            return response()->json(['message' => 'Payment not successful'], 400);
+        }
+
+        try {
+            DB::beginTransaction();
+
+            // Find the payment record (you'll need to store reference_number when creating payment)
+            $payment = $this->mainModel::where('reference_number', $paymentReference)->first();
+            
+            if (!$payment) {
+                return response()->json(['message' => 'Payment not found'], 404);
+            }
+
+            // Update payment status to successful
+            $payment->update([
+                'status' => 'Paid',
+                'paid_at' => now(),
+                'updated_by' => $payment->created_by
+            ]);
+
+            // Get payment details for email
+            $enrollmentFee = EnrollmentFees::where('id', $payment->enrollment_fee_id)
+                ->with(['fee', 'enrollment.student'])
+                ->first();
+
+            $mopName = MOP::where('id', $payment->mop_id)->value('nickname');
+            $parent = User::find($payment->created_by);
+
+            // Send confirmation email
+            if ($parent && $parent->email) {
+                $emailData = [
+                    'parent_name' => $parent->first_name . ' ' . $parent->last_name,
+                    'student_name' => $enrollmentFee->enrollment->student->first_name . ' ' . $enrollmentFee->enrollment->student->last_name,
+                    'total_amount' => $payment->amount,
+                    'payment_details' => [
+                        [
+                            'fee_name' => $enrollmentFee->fee->name,
+                            'amount' => $payment->amount
+                        ]
+                    ],
+                    'mode_of_payment' => $mopName,
+                    'status' => 'Paid',
+                    'remarks' => $payment->remarks,
+                    'date_submitted' => $payment->created_at->format('F d, Y - h:i A'),
+                    'date_paid' => now()->format('F d, Y - h:i A'),
+                    'reference_number' => $paymentReference,
+                    'has_proof' => !empty($payment->proof_of_payment)
+                ];
+                
+                Mail::to($parent->email)->send(new PaymentSubmitted($emailData));
+            }
+
+            DB::commit();
+            
+            return response()->json([
+                'message' => 'Payment confirmed successfully',
+                'payment_id' => $payment->uuid
+            ]);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            \Log::error('Payment confirmation failed: ' . $e->getMessage());
+            return response()->json(['message' => 'Payment confirmation failed'], 500);
+        }
     }
 }
