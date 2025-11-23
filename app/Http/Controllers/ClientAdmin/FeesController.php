@@ -104,36 +104,18 @@ class FeesController extends Controller
     public function loadItem(Request $request)
     {
         if ($request->has('id')) {
-            $fee = $this->mainModel::where($this->mainTbl . ".uuid", $request->id)
-                ->select([
-                    $this->mainTbl . '.id',
-                    $this->mainTbl . '.uuid AS _uuid',
-                    $this->mainTbl . '.name',
-                    $this->mainTbl . '.amount',
-                    $this->mainTbl . '.grade_level',
-                    $this->mainTbl . '.discount_type',
-                    $this->mainTbl . '.discount_value',
-
-                    $this->mainTbl . '.is_active',
-                ])
-                ->first();
-
-            $installments = FeeInstallments::where([
-                ["fee_id", $fee->id],
-                ["is_deleted", 0],
-                // ["monthly", ">", 0]
-            ])
-                ->select([
-                    'uuid as _uuid',
-                    'downpayment',
-                    'monthly',
-                    'months',
-                ])
-                ->get();
+            $fee = Fees::with(['installments' => function($query) {
+                $query->where('is_deleted', 0)
+                      ->select('uuid as _uuid', 'fee_id', 'downpayment', 'monthly', 'months');
+            }])
+            ->where('uuid', $request->id)
+            ->where('is_deleted', 0)
+            ->select('id', 'uuid as _uuid', 'name', 'amount', 'grade_level', 'discount_type', 'discount_value', 'is_active')
+            ->first();
 
             if ($fee) {
                 $this->DATA["data"]["item"] = $fee;
-                $this->DATA["data"]["item"]["installments"] = $installments;
+                $this->DATA["data"]["item"]["installments"] = $fee->installments;
                 $this->DATA["remarks"] = "success";
                 $this->DATA["message"] = "Data found successfully!";
             }
