@@ -22,10 +22,21 @@ let getFees = true; // this use for duplicate enrollment, onchange of student wi
 /** Start Populate main Table List */
 function populateMainTable(ini = false, showMessage = false) {
     showLoading();
+    
+    // Get current filter values
+    let filterData = {};
+    if ($('#selectFltrGradeLevel').length && $('#selectFltrGradeLevel').val()) {
+        filterData.grade_level = $('#selectFltrGradeLevel').val();
+    }
+    if ($('#selectFltrSchoolYear').length && $('#selectFltrSchoolYear').val()) {
+        filterData.school_year_id = $('#selectFltrSchoolYear').val();
+    }
+    
     $.ajax({
         type: "GET",
-        url: `${mainURL}/`,
+        url: `${mainURL}/`, // Change from "/" to "/load-items"
         dataType: "json",
+        data: filterData,
         success: function (response) {
             hideLoading();
             if (showMessage) {
@@ -61,9 +72,12 @@ function populateMainTable(ini = false, showMessage = false) {
 function populateTable(items) {
     tblMain.find("tbody").empty();
     if (items && items.length > 0) {
+        
         var rows = [];
         $.each(items, function (item, value) {
-            rows.push(prepareTableRow(value));
+            if(value.student){
+                rows.push(prepareTableRow(value));
+            }
         });
 
         var dataDT = {
@@ -89,7 +103,7 @@ function populateTable(items) {
 }
 
 function prepareTableRow(value) {
-    var data_id = value._uuid;
+    var data_id = value.uuid;
     var btnView = `<i class="fas fa-eye" title="View Record" aria-hidden="true" onclick="findById('${data_id}', true)"></i>`;
     var btnEdit = ` / <i class="fas fa-edit" title="Edit Record" aria-hidden="true" onclick="findById('${data_id}', false)"></i>`;
     var btnDuplicate = ` / <i class="fas fa-copy" title="Duplicate Record" aria-hidden="true" onclick="findById('${data_id}', false, true)"></i>`;
@@ -108,8 +122,8 @@ function prepareTableRow(value) {
     return [
         data_id,
         trimData(grade_levels[value.grade_level], "N/A"),
-        trimData(value.school_year, "N/A"),
-        trimData(value.name, "N/A"),
+        trimData(value.school_year.name, "N/A"),
+        trimData(value.student.user.first_name + " " + value.student.user.last_name, "N/A"),
         trimData(value.type ? "New" : "Old", "N/A"),
         btnStatus,
         btnActions,
@@ -604,7 +618,7 @@ function deleteDocument(id) {
             url: `${mainURL}/document/${id}`,
             success: function (response) {
                 showToast(response.remarks, response.message);
-                if (response.success) {
+                if (response.remarks === "success") {
                     $(`.document-list-item[data-id="${id}"]`).remove();
                 }
             },
@@ -704,3 +718,4 @@ window.findById = findById;
 window.populateMainTable = populateMainTable;
 window.deleteById = deleteById;
 window.updateTableRow = updateTableRow;
+window.deleteDocument = deleteDocument;

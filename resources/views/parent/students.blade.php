@@ -79,18 +79,6 @@
                                         <div class="card-body">
                                             <div class="row">
                                                 <div class="form-group col-md-6">
-                                                    <label for="selectParent">Parent/Guardian</label>
-                                                    <select name="parent_user_id" id="selectParent"
-                                                        class="form-control required status-select">
-                                                        <option disabled selected value="">Select Parent/Guardian
-                                                        </option>
-                                                        @foreach ($parents as $parent)
-                                                            <option value="{{ $parent->_uuid }}">{{ $parent->name }}
-                                                            </option>
-                                                        @endforeach
-                                                    </select>
-                                                </div>
-                                                <div class="form-group col-md-6">
                                                     <label for="selectRelationship">Relationship</label>
                                                     <select name="parent_relation_id" id="selectRelationship"
                                                         class="form-control required status-select">

@@ -24,7 +24,7 @@ function populateMainTable(ini = false, showMessage = false) {
     showLoading();
     $.ajax({
         type: "GET",
-        url: `${mainURL}/load-items`,
+        url: `${mainURL}/`,
         dataType: "json",
         success: function (response) {
             hideLoading();
@@ -63,7 +63,10 @@ function populateTable(items) {
     if (items && items.length > 0) {
         var rows = [];
         $.each(items, function (item, value) {
-            rows.push(prepareTableRow(value));
+            if(value.student){
+                rows.push(prepareTableRow(value));
+                console.log(value);
+            }
         });
 
         var dataDT = {
@@ -89,7 +92,7 @@ function populateTable(items) {
 }
 
 function prepareTableRow(value) {
-    var data_id = value._uuid;
+    var data_id = value.uuid;
     var btnView = `<i class="fas fa-eye" title="View Record" aria-hidden="true" onclick="findById('${data_id}', true)"></i>`;
     var btnEdit = ` / <i class="fas fa-edit" title="Edit Record" aria-hidden="true" onclick="findById('${data_id}', false)"></i>`;
     var btnDuplicate = ` / <i class="fas fa-copy" title="Duplicate Record" aria-hidden="true" onclick="findById('${data_id}', false, true)"></i>`;
@@ -108,8 +111,8 @@ function prepareTableRow(value) {
     return [
         data_id,
         trimData(grade_levels[value.grade_level], "N/A"),
-        trimData(value.school_year, "N/A"),
-        trimData(value.name, "N/A"),
+        trimData(value.school_year.name, "N/A"),
+        trimData(value.student.user.first_name + " " + value.student.user.last_name, "N/A"),
         trimData(value.type ? "New" : "Old", "N/A"),
         btnStatus,
         btnActions,
@@ -139,7 +142,7 @@ function findById(uuid, isReadOnly = false, duplicate = false) {
     showLoading();
     $.ajax({
         type: "GET",
-        url: `${mainURL}/load-item`,
+        url: `${mainURL}/${uuid}`,
         data: {
             id: uuid,
         },
@@ -257,8 +260,8 @@ function getLatestEnrollment(id) {
 
 function deleteById(id) {
     $.ajax({
-        type: "POST",
-        url: `${mainURL}/delete-data`,
+        type: "DELETE",
+        url: `${mainURL}/`,
         data: { id: id },
         dataType: "json",
         success: function (response) {
@@ -310,7 +313,7 @@ $("#formNew").submit(function (e) {
 
         $.ajax({
             type: "POST",
-            url: `${mainURL}/save-data`,
+            url: `${mainURL}/`,
             dataType: "json",
             data: formData,
             success: function (response) {
@@ -607,7 +610,7 @@ function deleteDocument(id) {
             url: `${mainURL}/document/${id}`,
             success: function (response) {
                 showToast(response.remarks, response.message);
-                if (response.success) {
+                if (response.remarks === "success") {
                     $(`.document-list-item[data-id="${id}"]`).remove();
                 }
             },
@@ -707,3 +710,4 @@ window.findById = findById;
 window.populateMainTable = populateMainTable;
 window.deleteById = deleteById;
 window.updateTableRow = updateTableRow;
+window.deleteDocument = deleteDocument;

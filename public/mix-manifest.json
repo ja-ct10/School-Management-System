@@ -2,14 +2,17 @@
     "/js/app.js": "/js/app.js",
     "/js/client-admin/admin_custom.js": "/js/client-admin/admin_custom.js",
     "/js/client-admin/parents.js": "/js/client-admin/parents.js",
-    "/js/client-admin/users.js": "/js/client-admin/users.js",
+    "/js/client-admin/staff.js": "/js/client-admin/staff.js",
     "/js/client-admin/students.js": "/js/client-admin/students.js",
     "/js/client-admin/payments.js": "/js/client-admin/payments.js",
     "/js/client-admin/fees.js": "/js/client-admin/fees.js",
     "/js/client-admin/enrollments.js": "/js/client-admin/enrollments.js",
+    "/js/client-admin/home.js": "/js/client-admin/home.js",
     "/js/parent/admin_custom.js": "/js/parent/admin_custom.js",
+    "/js/parent/parent-registration.js": "/js/parent/parent-registration.js",
     "/js/parent/students.js": "/js/parent/students.js",
     "/js/parent/payments.js": "/js/parent/payments.js",
     "/js/parent/enrollments.js": "/js/parent/enrollments.js",
+    "/js/parent/home.js": "/js/parent/home.js",
     "/css/app.css": "/css/app.css"
 }

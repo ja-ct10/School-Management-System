@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str; // For generating UUIDs
 
-class UsersController extends Controller
+class StaffController extends Controller
 {
     protected $mainModel;
     protected $mainTbl;
@@ -24,7 +24,7 @@ class UsersController extends Controller
 
     public function __construct()
     {
-        $this->title = 'Users';
+        $this->title = 'Staff';
         $this->mainModel = 'App\\Models\\NewUser'; // Set your model class name here
         $this->mainTbl = 'users'; // Set your table name here
     }
@@ -50,7 +50,7 @@ class UsersController extends Controller
             ],
         ];
 
-        return view('client-admin.users')->with($data);
+        return view('client-admin.staff')->with($data);
     }
 
     public function loadItems(Request $request)

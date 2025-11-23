@@ -22,6 +22,8 @@ class Enrollments extends Model
         'grade_level',
         'fee_info_id',
         'notes',
+        'status',
+        'remarks',
 
         'uuid',
         'created_by',
@@ -43,6 +45,7 @@ class Enrollments extends Model
                 'required'
             ],
             'grade_level' => ['required'],
+            'status' => ['required', Rule::in(['Pending', 'Approved', 'Rejected'])],
         ];
 
         return $rules;
@@ -56,7 +59,7 @@ class Enrollments extends Model
 
     public function student()
     {
-        return $this->belongsTo(User::class, 'student_id');
+        return $this->belongsTo(Students::class, 'student_id');
     }
 
     public function school_year()

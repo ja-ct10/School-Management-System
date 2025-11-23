@@ -51,7 +51,7 @@ class StudentsController extends Controller
             "grade_levels" => $this->GRADE_LEVELS,
         ];
 
-        $parents = new ParentsController;
+        $parents = new ParentsController(new \App\Services\ParentService);
         $data["parents"] = $parents->selectOptions();
 
         return view('client-admin.students')->with($data);
@@ -206,7 +206,7 @@ class StudentsController extends Controller
         if ($validator->fails()) {
             // Validation failed
             $this->DATA["remarks"] = "warning";
-            $this->DATA["message"] = "Please check fields.";
+            $this->DATA["message"] = "Please review and correct the errors below.";
             $this->DATA["data"]["inputErr"] = $validator->errors();
             return response()->json($this->DATA);
         }
@@ -217,11 +217,11 @@ class StudentsController extends Controller
             $user_id = $studentInfo->user->id;
         }
         // Validate the request data from User
-        $validator = \Validator::make($request->all(), NewUser::rules($user_id), NewUser::$messages);
+        $validator = \Validator::make($request->all(), NewUser::rules($user_id, 2), NewUser::$messages);
         if ($validator->fails()) {
             // Validation failed
             $this->DATA["remarks"] = "warning";
-            $this->DATA["message"] = "Please check fields.";
+            $this->DATA["message"] = "Please review and correct the errors below.";
             $this->DATA["data"]["inputErr"] = $validator->errors();
             return response()->json($this->DATA);
         }

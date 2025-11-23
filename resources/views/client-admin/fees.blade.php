@@ -16,7 +16,7 @@
                         <div class="card-header">
                             <h3 class="card-title">{{ $card_title }}</h3>
                             <button type="button" class="btn btn-primary float-right" id="modal-btn-new">
-                                New
+                                <i class = "fas fa-plus"></i> New Fee
                             </button>
                         </div>
                         <!-- /.card-header -->
@@ -36,14 +36,8 @@
                                             <td colspan="{{ count($ths) }}">Waiting for connection...</td>
                                         </tr>
                                     </tbody>
-                                    <tfoot>
-                                        <tr>
-                                            @foreach ($ths as $th)
-                                                <th>{{ $th }}</th>
-                                            @endforeach
-                                        </tr>
-                                    </tfoot>
                                 </table>
+
                             </div>
                         </div>
                         <!-- /.card-body -->
@@ -59,96 +53,127 @@
         <div class="modal fade" id="modal-new">
             <div class="modal-dialog modal-xl">
                 <div class="modal-content">
-                    <div class="modal-header">
-                        <h4 class="modal-title"></h4>
+                    <div class="modal-header bg-primary">
+                        <h4 class="modal-title" style="color: white;">New Fee Details</h4>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
+
                     <!-- form start -->
                     <form id="formNew" class="modern-form">
                         <div class="modal-body">
+                            <input type="hidden" name="id" id="id">
                             <div class="row">
-                                <div class="form-group col-4">
-                                    <label for="selectGradeLevel">Grade Level</label>
-                                    <select name="grade_level" id="selectGradeLevel"
-                                        class="form-control required status-select">
-                                        <option disabled selected value="">Select Grade Level</option>
-                                        @foreach ($grade_levels as $grade_level_key => $grade_level_val)
-                                            <option value="{{ $grade_level_key }}">{{ $grade_level_val }}</option>
-                                        @endforeach
-                                    </select>
-                                    <input type="hidden" name="id" value="">
-                                </div>
-                                <div class="form-group col-md-4">
-                                    <label for="inputName">Name</label>
-                                    <input type="text" class="form-control required" name="name" id="inputName"
-                                        placeholder="Enter Name">
-                                </div>
-                                <div class="form-group col-md-4">
-                                    <label for="inputAmount">Amount</label>
-                                    <input type="text" class="form-control required format-money" name="amount"
-                                        id="inputAmount" placeholder="#####">
+                                <!-- Left Column -->
+                                <div class="col-md-6">
+                                    <div class="card card-primary card-outline">
+                                        <div class="card-header">
+                                            <h3 class="card-title text-bold"><i class="fas fa-dollar-sign"></i> Fee Information</h3>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="form-group">
+                                                <label for="selectGradeLevel">Grade Level</label>
+                                                <select name="grade_level" id="selectGradeLevel"
+                                                    class="form-control required status-select">
+                                                    <option disabled selected value="">Select Grade Level</option>
+                                                    @foreach ($grade_levels as $grade_level_key => $grade_level_val)
+                                                        <option value="{{ $grade_level_key }}">{{ $grade_level_val }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="inputName">Name</label>
+                                                <input type="text" class="form-control required" name="name" id="inputName"
+                                                    placeholder="Enter Name">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="inputAmount">Amount</label>
+                                                <input type="text" class="form-control required format-money" name="amount"
+                                                    id="inputAmount" placeholder="#####">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="selectStatus">Status</label>
+                                                <select name="is_active" id="selectStatus"
+                                                    class="form-control required status-select" data-default="1">
+                                                    <option value="1">Active</option>
+                                                    <option value="0">Inactive</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
 
-                                <div class="form-group col-md-12">
-                                    <h4>Fullpayment Details</h4>
-                                </div>
-                                <div class="form-group col-4">
-                                    <label for="inputDiscountType">Discount Type</label>
-                                    <br>
-                                    <label> <input type="radio" name="discount_type" data-default="percentage" checked>
-                                        Percentage </label>
-                                    <label> <input type="radio" name="discount_type" data-default="value"> Amount </label>
-                                </div>
-                                <div class="form-group col-4">
-                                    <label for="inputFullPaymentDiscount">Full Payment Discount</label>
-                                    <input type="text" class="form-control format-money" name="discount_value"
-                                        id="inputFullPaymentDiscount" placeholder="#####" data-default="10">
-                                </div>
-                                <div class="form-group col-4">
-                                    <label for="inputAmountAfterDiscount">Amount After Discount</label>
-                                    <input type="text" class="form-control" id="inputAmountAfterDiscount"
-                                        placeholder="#####" readonly>
-                                </div>
-
-                                <div class="form-group col-md-12">
-                                    <h4>Installment Details <input type="checkbox" name="is_installment" checked></h4>
-                                </div>
-                                @foreach ($downpayments as $downpayment)
-                                    <div class="form-group col-md-5 form-installments">
-                                        <label for="inputDownpayment">Downpayment</label>
-                                        <!-- IMPORTANT!!! installment_ids should be the first name in this sequence -->
-                                        <input type="hidden" name="installment_ids[]" value="">
-                                        <input type="text" class="form-control required format-money"
-                                            name="downpayments[]" data-default="{{ $downpayment }}"
-                                            data-key="dps__{{ $downpayment }}" placeholder="#####">
+                                <!-- Right Column -->
+                                <div class="col-md-6">
+                                    <div class="card card-success card-outline">
+                                        <div class="card-header">
+                                            <h3 class="card-title text-bold"><i class="fas fa-credit-card"></i> Payment Details</h3>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="form-group">
+                                                <label for="inputDiscountType">Discount Type</label>
+                                                <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                                                    <label class="btn btn-outline-primary active" >
+                                                        <input type="radio" name="discount_type" id="discountPercentage" data-default="percentage" checked autocomplete="off" > Percentage
+                                                    </label>
+                                                    <label class="btn btn-outline-primary" >
+                                                        <input type="radio" name="discount_type" id="discountAmount" data-default="value" autocomplete="off"> Amount
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="inputFullPaymentDiscount">Full Payment Discount</label>
+                                                <input type="text" class="form-control format-money" name="discount_value"
+                                                    id="inputFullPaymentDiscount" placeholder="#####" data-default="10">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="inputAmountAfterDiscount">Amount After Discount</label>
+                                                <input type="text" class="form-control" id="inputAmountAfterDiscount"
+                                                    placeholder="#####" readonly>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="inputInstallmentDetails">Installment Details</label>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" name="is_installment" id="enableInstallments" checked>
+                                                    <label class="form-check-label" for="enableInstallments">
+                                                        Enable Installments
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div id="installment-card" class="mt-3">
+                                                @foreach ($downpayments as $downpayment)
+                                                    <div class="form-group">
+                                                        <label for="inputDownpayment">Downpayment</label>
+                                                        <!-- IMPORTANT!!! installment_ids should be the first name in this sequence -->
+                                                        <input type="hidden" name="installment_ids[]" value="">
+                                                        <input type="text" class="form-control required format-money"
+                                                            name="downpayments[]" data-default="{{ $downpayment }}"
+                                                            data-key="dps__{{ $downpayment }}" placeholder="#####">
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label for="inputMonthlyDue">Monthly Due</label>
+                                                        <input type="text" class="form-control required format-money" name="monthlies[]"
+                                                            data-key="monthlies__{{ $downpayment }}" placeholder="#####">
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label for="inputMonths">No. of Months</label>
+                                                        <input type="text" class="form-control required" name="months[]"
+                                                            data-default="9" data-key="months__{{ $downpayment }}" readonly>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="form-group col-md-5 form-installments">
-                                        <label for="inputMonthlyDue">Monthly Due</label>
-                                        <input type="text" class="form-control required format-money" name="monthlies[]"
-                                            data-key="monthlies__{{ $downpayment }}" placeholder="#####">
-                                    </div>
-                                    <div class="form-group col-md-2 form-installments">
-                                        <label for="inputMonths">No. of Months</label>
-                                        <input type="text" class="form-control required" name="months[]"
-                                            data-default="9" data-key="months__{{ $downpayment }}" readonly>
-                                    </div>
-                                @endforeach
-                                <div class="form-group col-md-4">
-                                    <label for="selectStatus">Status</label>
-                                    <select name="is_active" id="selectStatus"
-                                        class="form-control required status-select" data-default="1">
-                                        <option value="1">Active</option>
-                                        <option value="0">Inactive</option>
-                                    </select>
                                 </div>
                             </div>
                         </div>
+
                         <div class="modal-footer justify-content-between">
                             <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-                            <button type="submit" class="btn btn-primary">Save changes</button>
+                            <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Save Fee</button>
                         </div>
+
                     </form>
                 </div>
                 <!-- /.modal-content -->
@@ -162,6 +187,13 @@
 
 @section('css')
     <link rel="stylesheet" href="/css/admin_custom.css">
+    <style>
+        .btn-group-toggle .btn.active {
+            color: white !important;
+            background-color: #007bff !important;
+            border-color: #007bff !important;
+        }
+    </style>
 @stop
 
 @section('js')
