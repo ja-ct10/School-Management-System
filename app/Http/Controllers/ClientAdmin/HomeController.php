@@ -32,12 +32,12 @@ class HomeController extends Controller
                 $announcement->comments->transform(function($comment) use ($user) {
                     $comment->is_owner = $comment->user_id === $user->id;
                     $comment->is_admin = $user->Super_Admin == 1;
-                    $comment->user_name = $comment->user->name;
+                    $comment->user_name = $comment->user?->name ?? 'Deleted User';
                     $comment->is_liked = $comment->likes->contains('user_id', $user->id);
                     $comment->replies->transform(function($reply) use ($user) {
                         $reply->is_owner = $reply->user_id === $user->id;
                         $reply->is_admin = $user->Super_Admin == 1;
-                        $reply->user_name = $reply->user->name;
+                        $reply->user_name = $reply->user?->name ?? 'Deleted User';
                         $reply->is_liked = $reply->likes->contains('user_id', $user->id);
                         return $reply;
                     });
