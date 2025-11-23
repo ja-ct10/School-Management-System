@@ -16,3 +16,7 @@ npm-debug.log
 yarn-error.log
 /.idea
 /.vscode
+TODO.md
+/public/js
+/public/css
+/public/mix-manifest.json

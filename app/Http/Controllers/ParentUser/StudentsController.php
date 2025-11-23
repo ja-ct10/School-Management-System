@@ -33,7 +33,6 @@ class StudentsController extends Controller
             "title" => $this->title,
             "card_title" => $this->title . " List",
             "ths" => [
-                "uuid",
                 "Grade Level",
                 "Name",
                 "Email",
@@ -54,7 +53,7 @@ class StudentsController extends Controller
     public function minData(Request $request)
     {
         $user = Auth::user();
-        
+
         $this->DATA["data"]["items"] = $this->mainModel::where('is_deleted', 0)
             ->where('parent_user_id', $user->id) // ✅ Filter by logged-in parent
             ->select(
@@ -75,7 +74,7 @@ class StudentsController extends Controller
     public function loadItems(Request $request)
     {
         $user = Auth::user();
-        
+
         $wheres = [
             ["users.is_deleted", 0],
             ["users.Profile", 2],
@@ -123,7 +122,7 @@ class StudentsController extends Controller
     public function loadItem(Request $request)
     {
         $user = Auth::user();
-        
+
         if ($request->has('id')) {
             $this->DATA["data"]["item"] = $this->mainModel::where($this->mainTbl . ".uuid", $request->id)
                 ->where($this->mainTbl . '.parent_user_id', $user->id) // ✅ Security: Ensure parent owns this student
@@ -164,7 +163,7 @@ class StudentsController extends Controller
     public function loadDetailedItem($uuid)
     {
         $user = Auth::user();
-        
+
         $item = Students::where($this->mainTbl . '.uuid', $uuid)
             ->where($this->mainTbl . '.parent_user_id', $user->id) // ✅ Security check
             ->with([
@@ -173,18 +172,18 @@ class StudentsController extends Controller
                 'enrollments'
             ])
             ->first();
-            
+
         if (!$item) {
             return response()->json(['error' => 'Student not found or unauthorized'], 404);
         }
-        
+
         return response()->json($item);
     }
 
     public function getLatestEnrollment($uuid)
     {
         $user = Auth::user();
-        
+
         $item = Students::where($this->mainTbl . '.uuid', $uuid)
             ->where($this->mainTbl . '.parent_user_id', $user->id) // ✅ Security check
             ->with([
@@ -193,17 +192,18 @@ class StudentsController extends Controller
                 'enrollments'
             ])
             ->first();
-            
+
         if (!$item) {
             return response()->json(['error' => 'Student not found or unauthorized'], 404);
         }
-        
+
         return response()->json($item->enrollments()->orderBy('id', 'desc')->first());
     }
 
     public function saveData(Request $request)
     {
         $user = Auth::user();
+        $request->merge(['parent_user_id' => $user->id]);
         // Validate the request data
         $validator = \Validator::make($request->all(), $this->mainModel::rules($request->id), $this->mainModel::$messages);
         if ($validator->fails()) {
@@ -225,7 +225,7 @@ class StudentsController extends Controller
                 $this->DATA["message"] = "Student not found or you don't have permission to edit.";
                 return response()->json($this->DATA);
             }
-            
+
             $user_id = $studentInfo->user->uuid;
         }
         // Validate the request data from User
@@ -275,7 +275,7 @@ class StudentsController extends Controller
                 $model = $this->mainModel::where('uuid', $_uuid)
                     ->where('parent_user_id', $user->id) // ✅ Double-check ownership
                     ->firstOrFail();
-                    
+
                 $updateData = ['updated_by' => Auth::id()];
                 $mergedData = array_merge($standardData, $updateData);
                 $model->update($mergedData);
@@ -304,7 +304,7 @@ class StudentsController extends Controller
 
                 $this->DATA["message"] = "Data successfully inserted in database!";
             }
-            
+
             $standardData["_uuid"] = $_uuid;
             $this->DATA["data"]["item"] = array_merge($standardData, $userData);
 
@@ -366,7 +366,7 @@ class StudentsController extends Controller
 
         if (!$select) {
             $select = [
-                $this->mainTbl . ".uuid as _uuid",
+                "student_infos.uuid as _uuid",
                 DB::raw("CONCAT(users.last_name, ', ', users.first_name) as name"),
             ];
         }

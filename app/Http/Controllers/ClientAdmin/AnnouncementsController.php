@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 
 class AnnouncementsController extends Controller
 {
-    protected $DATA;
+    public $DATA;
 
     public function __construct()
     {
@@ -45,10 +45,28 @@ class AnnouncementsController extends Controller
                 ->where('is_active', 1)
                 ->with([
                     'user:id,uuid,username',
-                    'comments' => function ($query) {
+                    'comments' => function ($query) use ($user) {
                         $query->where('is_deleted', 0)
                             ->where('is_active', 1)
-                            ->whereNull('reply_id');
+                            ->whereNull('reply_id')
+                            ->with(['user:id,uuid,username'])
+                            ->with(['replies' => function($replyQuery) use ($user) {
+                                $replyQuery->where('is_deleted', 0)
+                                    ->where('is_active', 1)
+                                    ->with(['user:id,uuid,username'])
+                                    ->withCount('likes as likes_count')
+                                    ->when($user, function($q) use ($user) {
+                                        $q->with(['likes' => function($likeQuery) use ($user) {
+                                            $likeQuery->where('user_id', $user->id);
+                                        }]);
+                                    });
+                            }])
+                            ->withCount('likes as likes_count')
+                            ->when($user, function($q) use ($user) {
+                                $q->with(['likes' => function($likeQuery) use ($user) {
+                                    $likeQuery->where('user_id', $user->id);
+                                }]);
+                            });
                     }
                 ])
                 ->withCount([
@@ -67,9 +85,40 @@ class AnnouncementsController extends Controller
                 ->get()
                 ->map(function($announcement) use ($user) {
                     $announcement->user_has_liked = $user && $announcement->likes->isNotEmpty();
-                    unset($announcement->likes); // Remove the likes collection after checking
+                    unset($announcement->likes);
+                    $announcement->author = 'Admin Office';
+                    $announcement->date = $announcement->created_at->toISOString();
+
+                    // Set author and date for display
+                    $announcement->author = $announcement->user ? $announcement->user->username : 'Admin Office';
+                    $announcement->date = $announcement->created_at;
+
+                    // Map comments to add user_has_liked flag
+                    if ($announcement->comments) {
+                        $announcement->comments->map(function($comment) use ($user) {
+                            $comment->user_has_liked = $user && $comment->likes->isNotEmpty();
+                            unset($comment->likes);
+
+                            // Map replies to add user_has_liked flag
+                            if ($comment->replies) {
+                                $comment->replies->map(function($reply) use ($user) {
+                                    $reply->user_has_liked = $user && $reply->likes->isNotEmpty();
+                                    unset($reply->likes);
+                                    return $reply;
+                                });
+                            }
+
+                            return $comment;
+                        });
+                    }
+
                     return $announcement;
                 });
+              /*   ->map(function($announcement) use ($user) {
+                    $announcement->user_has_liked = $user && $announcement->likes->isNotEmpty();
+                    unset($announcement->likes); // Remove the likes collection after checking
+                    return $announcement;
+                }); */
 
             $this->DATA["remarks"] = "success";
             $this->DATA["message"] = "Data found successfully!";
@@ -124,6 +173,8 @@ class AnnouncementsController extends Controller
 
             $announcement->user_has_liked = $user && $announcement->likes->isNotEmpty();
             unset($announcement->likes);
+            $announcement->author = 'Admin Office';
+            $announcement->date = $announcement->created_at->toISOString();
 
             $this->DATA["remarks"] = "success";
             $this->DATA["message"] = "Data found successfully!";
@@ -264,6 +315,113 @@ class AnnouncementsController extends Controller
 
             $this->DATA["remarks"] = "success";
             $this->DATA["message"] = "Announcement successfully deleted!";
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $this->DATA["remarks"] = "error";
+            $this->DATA["message"] = $e->getMessage();
+        }
+
+        return response()->json($this->DATA);
+    }
+
+    public function loadArchivedAnnouncements(Request $request)
+    {
+        try {
+            $archivedAnnouncements = Announcements::where('is_deleted', 1)
+                ->with('user:id,uuid,username')
+                ->orderBy('updated_at', 'desc')
+                ->get()
+                ->map(function($announcement) {
+                    return [
+                        'uuid' => $announcement->uuid,
+                        'title' => $announcement->title,
+                        'content' => $announcement->content,
+                        'author' => $announcement->user ? $announcement->user->username : 'Unknown',
+                        'deleted_at' => $announcement->updated_at->format('M d, Y H:i'),
+                    ];
+                });
+
+            $this->DATA["remarks"] = "success";
+            $this->DATA["message"] = "Archived announcements loaded successfully!";
+            $this->DATA["data"]["archived_announcements"] = $archivedAnnouncements;
+
+        } catch (\Exception $e) {
+            $this->DATA["remarks"] = "error";
+            $this->DATA["message"] = $e->getMessage();
+        }
+
+        return response()->json($this->DATA);
+    }
+
+    public function restoreAnnouncement(Request $request)
+    {
+        if (!$request->has('id')) {
+            $this->DATA["message"] = "ID is required.";
+            return response()->json($this->DATA, 400);
+        }
+
+        DB::beginTransaction();
+        try {
+            $announcement = Announcements::where('uuid', $request->id)
+                ->where('is_deleted', 1)
+                ->firstOrFail();
+
+            // Authorization check
+            $user = Auth::user();
+            if ($announcement->user_id !== $user->id && !$this->isAdmin($user)) {
+                $this->DATA["remarks"] = "error";
+                $this->DATA["message"] = "Unauthorized to restore this announcement.";
+                return response()->json($this->DATA, 403);
+            }
+
+            $announcement->update([
+                'is_deleted' => 0,
+                'updated_by' => Auth::id(),
+            ]);
+
+            DB::commit();
+
+            $this->DATA["remarks"] = "success";
+            $this->DATA["message"] = "Announcement successfully restored!";
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $this->DATA["remarks"] = "error";
+            $this->DATA["message"] = $e->getMessage();
+        }
+
+        return response()->json($this->DATA);
+    }
+
+    public function permanentDeleteAnnouncement(Request $request)
+    {
+        if (!$request->has('id')) {
+            $this->DATA["message"] = "ID is required.";
+            return response()->json($this->DATA, 400);
+        }
+
+        DB::beginTransaction();
+        try {
+            $announcement = Announcements::where('uuid', $request->id)
+                ->where('is_deleted', 1)
+                ->firstOrFail();
+
+            // Authorization check
+            $user = Auth::user();
+            if ($announcement->user_id !== $user->id && !$this->isAdmin($user)) {
+                $this->DATA["remarks"] = "error";
+                $this->DATA["message"] = "Unauthorized to permanently delete this announcement.";
+                return response()->json($this->DATA, 403);
+            }
+
+            // Permanently delete the announcement
+            $announcement->delete();
+
+            DB::commit();
+
+            $this->DATA["remarks"] = "success";
+            $this->DATA["message"] = "Announcement permanently deleted!";
 
         } catch (\Exception $e) {
             DB::rollBack();

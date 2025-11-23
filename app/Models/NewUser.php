@@ -15,6 +15,7 @@ class NewUser extends Model
         'first_name',
         'middle_name',
         'last_name',
+        'suffix',
         'tel_no',
         'cp_no',
         'email',
@@ -55,12 +56,30 @@ class NewUser extends Model
                 'max:50',
                 Rule::unique('users')->ignore($id)
             ],
-            'email' => [
+        ];
+
+        // Email uniqueness based on profile
+        if ($profile == 2) { // Student profile
+            $rules['email'] = [
+                'required',
+                'max:255',
+                Rule::unique('users')->where('Profile', 2)->ignore($id),
+            ];
+        } elseif ($profile == 1) { // Parent profile
+            $rules['email'] = [
+                'required',
+                'max:255',
+                Rule::unique('users')->where('Profile', 1)->ignore($id),
+            ];
+        } else {
+            // Default for other profiles
+            $rules['email'] = [
                 'required',
                 'max:255',
                 Rule::unique('users')->ignore($id),
-            ],
-        ];
+            ];
+        }
+
         // if ($profile == null) {
         //     $rules['profile'] = ['required'];
         // }

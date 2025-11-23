@@ -53,9 +53,9 @@ class Fees extends Model
     ];
 
     public function installments()
-    {
-        return $this->hasMany(FeeInstallments::class);
-    }
+{
+    return $this->hasMany(FeeInstallments::class, 'fee_id', 'id');
+}
 
     public function enrollment_fees()
     {

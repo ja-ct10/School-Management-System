@@ -14,10 +14,31 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected $fillable = [
         'name',
+        'first_name',
+        'middle_name',
+        'last_name',
+        'tel_no',
+        'cp_no',
         'email',
-        'password',
         'username',
-        'token_api'
+        'password',
+        'Profile',
+        'Parents',
+        'Users',
+        'Students',
+        'Enrollments',
+        'Fees',
+        'Payments',
+        'Super_Admin',
+        'uuid',
+        'is_active',
+        'is_deleted',
+        'created_by',
+        'updated_by',
+        'token_api',
+        'email_verified_at',
+        'email_verification_token',
+        'email_verification_token_expires_at'
     ];
 
     protected $hidden = [

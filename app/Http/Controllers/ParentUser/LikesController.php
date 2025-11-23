@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Auth;
 
 class LikesController extends Controller
 {
-    protected $DATA;
+    public $DATA;
 
     public function __construct()
     {
