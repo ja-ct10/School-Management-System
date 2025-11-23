@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CertificateController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -38,6 +39,7 @@ use App\Http\Controllers\ParentUser\{
 // ------------------------------------------------------------
 Auth::routes(['verify' => true]);
 
+Route::post('/send-certificate-email', [CertificateController::class, 'sendCertificateEmail'])->name('send.certificate.email');
 // Parent Registration Route
 Route::get('/parent/register', function () {
     return view('auth.parent-registration');
