@@ -294,6 +294,13 @@ class ParentsController extends Controller
                 'updated_by' => Auth::id(),
             ]);
 
+            // Also tag the user as deleted
+            $user = User::where('id', $model->user_id)->firstOrFail();
+            $user->update([
+                'is_deleted' => 1,
+                'updated_by' => Auth::id(),
+            ]);
+
             $this->DATA["remarks"] = "success";
             $this->DATA["message"] = "Data successfully tag deleted in database!";
             DB::commit();
