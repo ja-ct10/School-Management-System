@@ -21,10 +21,9 @@
 @php( $password_reset_url = $password_reset_url ? url($password_reset_url) : '' )
 @endif
 
-@section('auth_header', __('adminlte::adminlte.register_message'))
+@section('auth_header', 'Create Your Account')
 
 @section('auth_body')
-<h2 class="text-center font-bold text-xl mb-4">Create Your Account</h2>
 
 <ul class="nav nav-tabs" id="registrationTabs" role="tablist">
     <li class="nav-item">
@@ -136,8 +135,9 @@
                     <button type="button" id="nextTabBtn" class="btn btn-block {{ config('adminlte.classes_auth_btn', 'btn-flat btn-primary') }}">Next</button>
                     @if($login_url)
                     <p class="text-center mt-3 mb-0">
+                        Already have an account?&nbsp;
                         <a href="{{ $login_url }}">
-                            {{ __('adminlte::adminlte.i_already_have_a_membership') }}
+                            {{ 'Sign in!' }}
                         </a>
                     </p>
                     @endif

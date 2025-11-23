@@ -18,7 +18,7 @@
 @php( $password_reset_url = $password_reset_url ? url($password_reset_url) : '' )
 @endif
 
-@section('auth_header', __('adminlte::adminlte.login_message'))
+@section('auth_header', 'Sign in to your account')
 
 @section('auth_body')
 <form action="{{ $login_url }}" method="post">
@@ -57,21 +57,29 @@
         </span>
         @enderror
     </div>
+<div class="d-flex justify-content-between align-items-center">
+    {{-- Remember Me --}}
+    <div class="icheck-primary" title="{{ __('adminlte::adminlte.remember_me_hint') }}">
+        <input type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
+        <label for="remember">
+            {{ __('adminlte::adminlte.remember_me') }}
+        </label>
+    </div>
+
+    {{-- Password reset link --}}
+    @if($password_reset_url)
+    <p class="my-0">
+        <a href="{{ $password_reset_url }}">
+            {{ 'Forgot password?' }}
+        </a>
+    </p>
+    @endif
+</div>
 
     {{-- Login field --}}
-    <div class="row">
-        <div class="col-7">
-            <div class="icheck-primary" title="{{ __('adminlte::adminlte.remember_me_hint') }}">
-                <input type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
-
-                <label for="remember">
-                    {{ __('adminlte::adminlte.remember_me') }}
-                </label>
-            </div>
-        </div>
-
-        <div class="col-5">
-            <button type=submit class="btn btn-block {{ config('adminlte.classes_auth_btn', 'btn-flat btn-primary') }}">
+    <div class="row justify-content-center mt-3">
+        <div class="col-12">
+            <button type=submit class="btn {{ config('adminlte.classes_auth_btn', 'btn-flat btn-primary') }}" style="width: 100%;">
                 <span class="fas fa-sign-in-alt"></span>
                 {{ __('adminlte::adminlte.sign_in') }}
             </button>
@@ -82,19 +90,13 @@
 @stop
 
 @section('auth_footer')
-{{-- Password reset link --}}
-@if($password_reset_url)
-<p class="my-0">
-    <a href="{{ $password_reset_url }}">
-        {{ __('adminlte::adminlte.i_forgot_my_password') }}
-    </a>
-</p>
-@endif
 
 {{-- Parent Registration link --}}
-<p class="my-0">
+<p class="my-0 justify-content-center d-flex">
+    Don't have an account?&nbsp;
     <a href="{{ route('parent.register') }}">
-        Create Parent Account
+        Register here.
     </a>
 </p>
 @stop
+</div>

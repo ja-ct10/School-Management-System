@@ -77,7 +77,7 @@
                                                 Information</h3>
                                         </div>
                                         <div class="card-body">
-                                            <div class="row">                                                
+                                            <div class="row">
                                                 <div class="form-group col-md-6">
                                                     <label for="selectRelationship">Relationship</label>
                                                     <select name="parent_relation_id" id="selectRelationship"
@@ -244,6 +244,6 @@
         const grade_levels = @json($grade_levels);
     </script>
 
-    <script src="{{ mix('js/client-admin/admin_custom.js') }}"></script>
-    <script src="{{ mix('js/client-admin/students.js') }}"></script>
+    <script src="{{ mix('js/parent/admin_custom.js') }}"></script>
+    <script src="{{ mix('js/parent/students.js') }}"></script>
 @stop
