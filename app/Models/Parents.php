@@ -18,11 +18,13 @@ class Parents extends Model
         'gender',
         'civil_status',
         'occupation',
-        'house_no_street',
+        'house_no',
+        'street_name',
         'barangay',
         'city_municipality',
         'province',
         'address',
+        'house_no_street',
         'uuid',
         'created_by',
         'updated_by',
@@ -49,11 +51,6 @@ class Parents extends Model
     public static function rules($id = null)
     {
         $rules = [
-            'user_id' => [
-                'required',
-                'integer',
-                'exists:users,id',
-            ],
             'gender' => [
                 'required',
                 'string',
@@ -70,7 +67,13 @@ class Parents extends Model
                 'max:255',
                 'regex:/^[a-zA-Z\s\-\.]+$/',
             ],
-            'house_no_street' => [
+            'house_no' => [
+                'nullable',
+                'string',
+                'max:255',
+                'regex:/^[a-zA-Z0-9\s\-\.\,\#]+$/',
+            ],
+            'street_name' => [
                 'nullable',
                 'string',
                 'max:255',

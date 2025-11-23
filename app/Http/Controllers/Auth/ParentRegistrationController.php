@@ -59,7 +59,8 @@ class ParentRegistrationController extends Controller
             'gender' => ['required', 'string', 'max:10'],
             'civil_status' => ['required', 'string', 'max:20'],
             'occupation' => ['nullable', 'string', 'max:255'],
-            'house_no_street' => ['nullable', 'string', 'max:255'],
+            'house_no' => ['nullable', 'string', 'max:255'],
+            'street_name' => ['nullable', 'string', 'max:255'],
             'barangay' => ['nullable', 'string', 'max:255'],
             'city_municipality' => ['nullable', 'string', 'max:255'],
             'province' => ['nullable', 'string', 'max:255'],
@@ -113,7 +114,7 @@ class ParentRegistrationController extends Controller
             ]);
 
             // Concatenate full address
-            $fullAddress = ($data['house_no_street'] ?? '') . ', '
+            $fullAddress = ($data['house_no'] ?? '') . ' ' . ($data['street_name'] ?? '') . ', '
                          . ($data['barangay'] ?? '') . ', '
                          . ($data['city_municipality'] ?? '') . ', '
                          . ($data['province'] ?? '');
@@ -125,6 +126,11 @@ class ParentRegistrationController extends Controller
                 'gender' => $data['gender'],
                 'civil_status' => $data['civil_status'],
                 'occupation' => $data['occupation'] ?? null,
+                'house_no' => $data['house_no'] ?? null,
+                'street_name' => $data['street_name'] ?? null,
+                'barangay' => $data['barangay'] ?? null,
+                'city_municipality' => $data['city_municipality'] ?? null,
+                'province' => $data['province'] ?? null,
                 'address' => $fullAddress,
             ]);
 
@@ -149,7 +155,7 @@ class ParentRegistrationController extends Controller
             'house_no' => 'nullable|string|max:255',
             'street_name' => 'nullable|string|max:255',
             'barangay' => 'nullable|string|max:255',
-            'city' => 'required|string|max:255',
+            'city_municipality' => 'required|string|max:255',
             'province' => 'required|string|max:255',
             'telephone' => 'nullable|string|max:20',
             'cellphone' => 'required|string|max:20',
@@ -189,7 +195,7 @@ class ParentRegistrationController extends Controller
 
         // Concatenate full address
         $fullAddress = ($request->house_no ?? '') . ' ' . ($request->street_name ?? '') . ', ' .
-                       ($request->barangay ?? '') . ', ' . ($request->city ?? '') . ', ' .
+                       ($request->barangay ?? '') . ', ' . ($request->city_municipality ?? '') . ', ' .
                        ($request->province ?? '');
         $fullAddress = trim(preg_replace('/(,\s)+/', ', ', $fullAddress, -1));
 
@@ -201,7 +207,7 @@ class ParentRegistrationController extends Controller
             'occupation' => $request->occupation,
             'house_no_street' => ($request->house_no ?? '') . ' ' . ($request->street_name ?? ''),
             'barangay' => $request->barangay,
-            'city_municipality' => $request->city,
+            'city_municipality' => $request->city_municipality,
             'province' => $request->province,
             'address' => $fullAddress,
             'uuid' => Str::uuid(),

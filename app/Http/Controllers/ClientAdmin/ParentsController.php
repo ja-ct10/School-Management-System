@@ -138,7 +138,7 @@ class ParentsController extends Controller
                     'house_no' => $parent->house_no,
                     'street_name' => $parent->street_name,
                     'barangay' => $parent->barangay,
-                    'city' => $parent->city,
+                    'city' => $parent->city_municipality,
                     'province' => $parent->province,
                     'suffix' => $parent->suffix,
                 ];

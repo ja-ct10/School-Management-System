@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome to School Management System</title>
+    <title>Welcome to Enroll 360</title>
     <style>
         body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
         .container { max-width: 600px; margin: 0 auto; padding: 20px; }
@@ -17,12 +17,12 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>Welcome to School Management System</h1>
+            <h1>Welcome to Enroll360</h1>
         </div>
         <div class="content">
             <p>Dear {{ $user->first_name }} {{ $user->last_name }},</p>
 
-            <p>Welcome to our School Management System! Your parent account has been created successfully.</p>
+            <p>Welcome to our Enroll360! Your parent account has been created successfully.</p>
 
             <div class="credentials">
                 <h3>Your Account Credentials:</h3>
@@ -45,7 +45,7 @@
             <p>If you have any questions, please contact our support team.</p>
 
             <p>Best regards,<br>
-            School Management System Team</p>
+            Enroll360 Team</p>
         </div>
         <div class="footer">
             <p>This is an automated message. Please do not reply to this email.</p>
