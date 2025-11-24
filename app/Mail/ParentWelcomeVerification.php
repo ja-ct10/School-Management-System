@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Password;
 
 class ParentWelcomeVerification extends Mailable
 {
@@ -11,6 +12,7 @@ class ParentWelcomeVerification extends Mailable
     public $user;
     public $plainPassword;
     public $verificationUrl;
+    public $resetPasswordUrl;
 
     /**
      * Create a new message instance.
@@ -26,6 +28,9 @@ class ParentWelcomeVerification extends Mailable
         $this->verificationUrl = URL::signedRoute('parent.verification.verify', [
             'token' => $user->email_verification_token,
         ]);
+
+        $token = Password::broker()->createToken($user);
+        $this->resetPasswordUrl = url('password/reset', $token) . '?email=' . urlencode($user->email);
     }
 
     /**
@@ -40,6 +45,7 @@ class ParentWelcomeVerification extends Mailable
                     ->with([
                         'user' => $this->user,
                         'verificationUrl' => $this->verificationUrl,
+                        'passwordResetUrl' => $this->resetPasswordUrl,
                     ]);
     }
 }

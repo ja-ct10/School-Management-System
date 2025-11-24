@@ -31,11 +31,13 @@ class UsersController extends Controller
     /**
      * Change user password
      */
+    use Illuminate\Validation\Rules\Password;
+
     public function changePassword(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'current_password' => 'required',
-            'password' => 'required|min:8|confirmed',
+            'password' => ['required', 'string', Password::min(8)->mixedCase()->numbers()->symbols(), 'confirmed'],
         ]);
 
         if ($validator->fails()) {

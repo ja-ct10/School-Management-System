@@ -27,7 +27,9 @@ class ParentRegistrationController extends Controller
     {
         do {
             $random = str_pad(mt_rand(0, 99), 2, '0', STR_PAD_LEFT);
-            $username = strtolower($firstName . '.' . $lastName . $random);
+            $fName = preg_replace('/\s+/', '', $firstName);
+            $lName = preg_replace('/\s+/', '', $lastName);
+            $username = strtolower($fName . '.' . $lName . $random);
         } while (User::where('username', $username)->exists());
 
         return $username;
