@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class MakeCellphoneNullableInParentInfosTable extends Migration
+class DropParentRelationIdFromStudentInfosTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,8 +13,8 @@ class MakeCellphoneNullableInParentInfosTable extends Migration
      */
     public function up()
     {
-        Schema::table('parent_infos', function (Blueprint $table) {
-            $table->string('cellphone')->nullable()->change();
+        Schema::table('student_infos', function (Blueprint $table) {
+            $table->dropColumn('parent_relation_id');
         });
     }
 
@@ -25,8 +25,8 @@ class MakeCellphoneNullableInParentInfosTable extends Migration
      */
     public function down()
     {
-        Schema::table('parent_infos', function (Blueprint $table) {
-            $table->string('cellphone')->change();
+        Schema::table('student_infos', function (Blueprint $table) {
+            $table->integer('parent_relation_id');
         });
     }
 }
