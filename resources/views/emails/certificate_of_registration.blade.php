@@ -2,24 +2,23 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Certificate of Registration</title>
     <style>
         body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
         .container { max-width: 700px; margin: 0 auto; padding: 20px; }
-        .header { background-color: #007bff; color: white; padding: 20px; text-align: center; }
+        .header { text-align: center; margin-bottom: 30px; }
         .header img { max-width: 120px; margin-bottom: 10px; }
-        .content { padding: 20px; background-color: #f9f9f9; }
-        .footer { padding: 20px; text-align: center; font-size: 12px; color: #666; }
-        .signature { margin-top: 40px; text-align: left; line-height: 1.3; }
         .title { font-weight: bold; font-size: 20px; display: block; text-align: center; margin-bottom: 20px; }
+        .content { background-color: #f9f9f9; padding: 20px; }
+        .signature { margin-top: 40px; text-align: left; line-height: 1.3; }
     </style>
 </head>
 <body>
     <div class="container">
-            <div class="header">
-                <h1>Enroll360</h1>
-            </div>
+        <div class="header">
+            <img src="{{ public_path('assets/logo/logo.png') }}" alt="Logo">
+            <h1>Enroll360</h1>
+        </div>
 
         <div class="content">
             <span class="title">Certificate of Registration</span>
@@ -38,13 +37,8 @@
             <div class="signature">
                 <p>Certified True and Correct:</p>
                 <br />
-                <p><strong>{{ $superAdminName ?: 'Master Teacher II / In-Charge on Records' }}</strong><br />
-                Master Teacher II / In-Charge on Records</p>
+                <p><strong>Enroll360 Team</strong></p>
             </div>
-        </div>
-
-        <div class="footer">
-            <p>This document is system-generated and does not require a physical signature.</p>
         </div>
     </div>
 </body>
