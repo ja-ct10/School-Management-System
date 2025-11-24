@@ -415,32 +415,4 @@ class EnrollmentsController extends Controller
             return response()->json(['success' => false, 'message' => 'Failed to delete document.'], 500);
         }
     }
-
-    public function selectOptions($filters = null, $select = null)
-    {
-        $this->mainModel = 'App\\Models\\User'; // Set your model class name here
-        $this->mainTbl = 'users'; // Set your table name here
-        $where = [];
-
-        $where[] = [$this->mainTbl . '.is_deleted', 0];
-        $where[] = [$this->mainTbl . '.Profile', 2];
-
-        if ($filters) {
-            foreach ($filters as $filter_key => $filter_value) {
-                $where[] = [$this->mainTbl . "." . $filter_key, $filter_value];
-            }
-        }
-
-        if (!$select) {
-            $select = [
-                $this->mainTbl . ".uuid as _uuid",
-                $this->mainTbl . ".name",
-            ];
-        }
-
-        return $this->mainModel::where($where)
-            ->select($select)
-            ->orderBy($this->mainTbl . ".name")
-            ->get();
-    }
 }
