@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Students;
+use App\Models\Enrollments;
 use App\Mail\CertificateOfRegistrationMail;
 use Illuminate\Support\Facades\Mail;
 
@@ -37,7 +38,15 @@ class CertificateController extends Controller
         }
 
         $fullAddress = $student->address ?? 'N/A';
-        $schoolYear = '2023-2024';
+
+        // Find the active enrollment for the student to get the school year
+        $activeEnrollment = Enrollments::with('school_year')
+            ->where('student_id', $student->id)
+            ->where('is_active', 1)
+            ->where('is_deleted', 0)
+            ->first();
+
+        $schoolYear = $activeEnrollment && $activeEnrollment->school_year ? $activeEnrollment->school_year->name : 'N/A';
 
         // Prepare flattened variables for mailable
         $studentFirstName = optional($student->user)->first_name ?? '';
