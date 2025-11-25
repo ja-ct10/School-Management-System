@@ -22,7 +22,7 @@
         <div class="content">
             <p>Dear {{ $user->first_name }} {{ $user->last_name }},</p>
 
-            <p>Welcome to our Enroll360! Your parent account has been created successfully.</p>
+            <p>Your parent account has been created successfully.</p>
 
             <div class="credentials">
                 <h3>Your Account Credentials:</h3>
@@ -34,7 +34,11 @@
             <p>To activate your account and start using the system, please verify your email address by clicking the button below:</p>
 
             <p style="text-align: center;">
-                <a href="{{ $verificationUrl }}" class="button">Verify Email Address</a>
+                <a href="{{ $verificationUrl }}" class="button" style="background-color: #00b44bff; color: white;">Verify Email Address</a>
+            </p>
+
+            <p style="text-align: center; margin-top: 15px;">
+                <a href="{{ $passwordResetUrl }}" class="button" style="background-color: #007bff; color: white;">Change Password</a>
             </p>
 
             <p>If the button doesn't work, you can copy and paste this link into your browser:</p>

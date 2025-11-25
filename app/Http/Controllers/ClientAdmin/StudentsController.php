@@ -337,33 +337,34 @@ class StudentsController extends Controller
         return response()->json($this->DATA);
     }
 
+    // Add this method to your StudentsController.php
+
     public function selectOptions($filters = null, $select = null)
     {
-        $this->mainModel = 'App\\Models\\User'; // Set your model class name here
-        $this->mainTbl = 'users'; // Set your table name here
-        $where = [];
+        // Query student_infos and join with users to get student names
+        $query = DB::table('student_infos')
+            ->join('users', 'student_infos.user_id', '=', 'users.id')
+            ->where('student_infos.is_deleted', 0)
+            ->where('users.is_deleted', 0);
 
-        // Exclude deleted
-        $where[] = [$this->mainTbl . '.is_deleted', 0];
-        $where[] = [$this->mainTbl . '.Profile', 2]; // student profile is 2
-
+        // Apply additional filters if provided
         if ($filters) {
             foreach ($filters as $filter_key => $filter_value) {
-                $where[] = [$this->mainTbl . "." . $filter_key, $filter_value];
+                $query->where('student_infos.' . $filter_key, $filter_value);
             }
         }
 
+        // Define select fields
         if (!$select) {
             $select = [
-                $this->mainTbl . ".uuid as _uuid",
-                DB::raw("CONCAT(users.last_name, ', ', users.first_name) as name"),
+                'users.uuid as _uuid',
+                DB::raw("CONCAT(users.last_name, ', ', users.first_name, ' ', COALESCE(users.middle_name, '')) as name")
             ];
         }
 
-        return $this->mainModel::where($where)
-            ->select($select)
-            ->orderBy($this->mainTbl . ".last_name")
-            ->orderBy($this->mainTbl . ".first_name")
+        return $query->select($select)
+            ->orderBy('users.last_name')
+            ->orderBy('users.first_name')
             ->get();
     }
 }

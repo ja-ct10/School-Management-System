@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use Illuminate\Mail\Mailable;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class CertificateOfRegistrationMail extends Mailable
 {
@@ -12,7 +13,6 @@ class CertificateOfRegistrationMail extends Mailable
     public $parentFullName;
     public $fullAddress;
     public $schoolYear;
-    public $superAdminName;
 
     /**
      * Create a new message instance.
@@ -23,7 +23,6 @@ class CertificateOfRegistrationMail extends Mailable
      * @param string $parentFullName
      * @param string $fullAddress
      * @param string $schoolYear
-     * @param string $superAdminName
      */
     public function __construct(
         $studentFirstName,
@@ -31,8 +30,7 @@ class CertificateOfRegistrationMail extends Mailable
         $studentDateOfBirth,
         $parentFullName,
         $fullAddress,
-        $schoolYear,
-        $superAdminName
+        $schoolYear
     ) {
         $this->studentFirstName = $studentFirstName;
         $this->studentLastName = $studentLastName;
@@ -40,7 +38,6 @@ class CertificateOfRegistrationMail extends Mailable
         $this->parentFullName = $parentFullName;
         $this->fullAddress = $fullAddress;
         $this->schoolYear = $schoolYear;
-        $this->superAdminName = $superAdminName;
     }
 
     /**
@@ -50,16 +47,22 @@ class CertificateOfRegistrationMail extends Mailable
      */
     public function build()
     {
+        // Generate PDF from the blade view
+        $pdf = Pdf::loadView('emails.certificate_of_registration', [
+            'studentFirstName' => $this->studentFirstName,
+            'studentLastName' => $this->studentLastName,
+            'studentDateOfBirth' => $this->studentDateOfBirth,
+            'parentFullName' => $this->parentFullName,
+            'fullAddress' => $this->fullAddress,
+            'schoolYear' => $this->schoolYear,
+        ])->setPaper('a4', 'portrait');
+
+        // Send email with only PDF attachment and simple text message
         return $this->subject('Certificate of Registration - Enroll360')
-                    ->view('emails.certificate_of_registration')
-                    ->with([
-                        'studentFirstName' => $this->studentFirstName,
-                        'studentLastName' => $this->studentLastName,
-                        'studentDateOfBirth' => $this->studentDateOfBirth,
-                        'parentFullName' => $this->parentFullName,
-                        'fullAddress' => $this->fullAddress,
-                        'schoolYear' => $this->schoolYear,
-                        'superAdminName' => $this->superAdminName,
-                    ]);
+            ->text('emails.plain_certificate_of_registration') // simple email with parent greeting
+            ->with(['parentFullName' => $this->parentFullName])
+            ->attachData($pdf->output(), 'certificate_of_registration.pdf', [
+                'mime' => 'application/pdf',
+            ]);
     }
 }
