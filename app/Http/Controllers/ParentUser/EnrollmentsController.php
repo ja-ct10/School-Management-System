@@ -45,6 +45,7 @@ class EnrollmentsController extends Controller
             "title" => $this->title,
             "card_title" => $this->title . " List",
             "ths" => [
+                "uuid",  // "ID",
                 "Grade Level",
                 "School Year",
                 "Name",
