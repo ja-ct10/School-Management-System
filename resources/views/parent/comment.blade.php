@@ -28,14 +28,16 @@
                     <i class="fas fa-thumbs-up {{ $likedIconClass }}"></i>
                     <span class="like-count">{{ $item->likes_count ?? 0 }}</span>
                 </button>
-                <a href="#" class="reply-link ml-2" data-comment-id="{{ $item->id }}">Reply</a>
-                
+                @if(!$isReply)
+                    <a href="#" class="reply-link ml-2" data-comment-id="{{ $item->id }}">Reply</a>
+                @endif
+
                 @if(isset($item->replies) && $item->replies->count() > 0)
                     <a href="#" class="view-replies-link ml-2" data-comment-id="{{ $item->id }}">
                         <i class="fas fa-reply"></i> View {{ $item->replies->count() }} {{ $item->replies->count() == 1 ? 'reply' : 'replies' }}
                     </a>
                 @endif
-                
+
                 @if($item->is_owner ?? false)
                     <a href="#" class="edit-{{ $isReply ? 'reply' : 'comment' }} ml-2" data-id="{{ $item->id }}">Edit</a>
                     <a href="#" class="delete-{{ $isReply ? 'reply' : 'comment' }} ml-2" data-id="{{ $item->id }}">Delete</a>
@@ -43,17 +45,19 @@
                     <a href="#" class="delete-{{ $isReply ? 'reply' : 'comment' }} ml-2" data-id="{{ $item->id }}">Delete</a>
                 @endif
             </div>
-            
+
             {{-- Reply Form (Hidden by default) --}}
-            <div class="reply-form mt-2" style="display: none;">
-                <form class="add-reply-form" data-comment-id="{{ $item->id }}">
-                    <div class="form-group">
-                        <textarea class="form-control" rows="2" placeholder="Write a reply..." required></textarea>
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-sm">Reply</button>
-                    <button type="button" class="btn btn-secondary btn-sm cancel-reply">Cancel</button>
-                </form>
-            </div>
+            @if(!$isReply)
+                <div class="reply-form mt-2" style="display: none;">
+                    <form class="add-reply-form" data-comment-id="{{ $item->id }}">
+                        <div class="form-group">
+                            <textarea class="form-control" rows="2" placeholder="Write a reply..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm">Reply</button>
+                        <button type="button" class="btn btn-secondary btn-sm cancel-reply">Cancel</button>
+                    </form>
+                </div>
+            @endif
             
             {{-- Nested Replies Container --}}
             @if(isset($item->replies) && $item->replies->count() > 0)

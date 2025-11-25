@@ -105,6 +105,7 @@ function prepareCommentHtml(comment, isReply = false, depth = 0) {
         });
     }
     var deleteBtn = comment.is_owner ? `<a href="#" class="delete-${isReply ? 'reply' : 'comment'} ml-2" data-id="${comment.uuid}">Delete</a>` : '';
+    var replyBtn = !isReply ? `<a href="#" class="reply-link ml-2" data-comment-id="${comment.id}">Reply</a>` : '';
 
     return `
         <div class="${itemClass}" id="${itemId}" ${dataAttr} style="margin-left: ${marginLeft}px;">
@@ -118,7 +119,7 @@ function prepareCommentHtml(comment, isReply = false, depth = 0) {
                             <i class="fas fa-thumbs-up ${likedIconClass}"></i>
                             <span class="like-count">${comment.likes_count}</span>
                         </button>
-                        <a href="#" class="reply-link ml-2" data-comment-id="${comment.id}">Reply</a>
+                        ${replyBtn}
                         ${comment.replies && comment.replies.length > 0 ? `<a href="#" class="view-replies-link ml-2" data-comment-id="${comment.id}"><i class="fas fa-reply"></i> View ${comment.replies.length} ${comment.replies.length == 1 ? 'reply' : 'replies'}</a>` : ''}
                         ${deleteBtn}
                     </div>
@@ -240,6 +241,10 @@ function postReply(commentId, text) {
                 var replyForm = $(`.add-reply-form[data-comment-id="${commentId}"]`);
                 replyForm.find('textarea').val('');
                 replyForm.closest('.reply-form').hide();
+
+                // Hide the reply button for this comment
+                var replyBtn = $(`.reply-link[data-comment-id="${commentId}"]`);
+                replyBtn.hide();
 
                 updateCommentCount(commentId, 'comment', 1);
             }

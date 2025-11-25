@@ -181,7 +181,19 @@ class CommentsController extends Controller
         $validator = \Validator::make($request->all(), [
             'announcement_uuid' => 'required|string',
             'comment_text' => 'required|string',
-            'reply_id' => 'nullable|integer|exists:comments,id'
+            'reply_id' => [
+                'nullable',
+                'integer',
+                'exists:comments,id',
+                function ($attribute, $value, $fail) {
+                    if ($value) {
+                        $parentComment = Comments::find($value);
+                        if ($parentComment && $parentComment->reply_id !== null) {
+                            $fail('Replies to replies are not allowed. You can only reply to top-level comments.');
+                        }
+                    }
+                },
+            ]
         ]);
 
         if ($validator->fails()) {

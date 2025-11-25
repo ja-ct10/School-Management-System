@@ -22,6 +22,11 @@ class AnnouncementsController extends Controller
         ];
     }
 
+    protected function isAdmin($user)
+    {
+        return $user->Super_Admin == 1;
+    }
+
     public function announcementMinData(Request $request)
     {
         $this->DATA["data"]["items"] = Announcements::where('is_deleted', 0)
@@ -99,11 +104,20 @@ class AnnouncementsController extends Controller
                             $comment->user_has_liked = $user && $comment->likes->isNotEmpty();
                             unset($comment->likes);
 
+                            // Set permissions
+                            $comment->is_owner = $comment->user_id == $user->id;
+                            $comment->is_admin = $this->isAdmin($user);
+
                             // Map replies to add user_has_liked flag
                             if ($comment->replies) {
                                 $comment->replies->map(function($reply) use ($user) {
                                     $reply->user_has_liked = $user && $reply->likes->isNotEmpty();
                                     unset($reply->likes);
+
+                                    // Set permissions for replies
+                                    $reply->is_owner = $reply->user_id == $user->id;
+                                    $reply->is_admin = $this->isAdmin($user);
+
                                     return $reply;
                                 });
                             }
