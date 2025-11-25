@@ -174,7 +174,11 @@ class CommentsController extends Controller
         $validator = \Validator::make($request->all(), [
             'announcement_uuid' => 'required|string',
             'comment_text' => 'required|string',
-            'reply_id' => 'nullable|integer|exists:comments,id'
+            'reply_id' => [
+                'nullable',
+                'integer',
+                'exists:comments,id',
+            ]
         ]);
 
         if ($validator->fails()) {
@@ -235,7 +239,7 @@ class CommentsController extends Controller
 
         DB::beginTransaction();
         try {
-            $comment = Comments::where('uuid', $request->id)
+            $comment = Comments::where('id', $request->id)
                 ->where('is_deleted', 0)
                 ->firstOrFail();
 
@@ -279,7 +283,7 @@ class CommentsController extends Controller
 
         DB::beginTransaction();
         try {
-            $comment = Comments::where('uuid', $request->id)
+            $comment = Comments::where('id', $request->id)
                 ->where('is_deleted', 0)
                 ->firstOrFail();
 
