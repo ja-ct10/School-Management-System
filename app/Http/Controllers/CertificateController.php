@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Students;
+use App\Models\Enrollments;
 use App\Mail\CertificateOfRegistrationMail;
 use Illuminate\Support\Facades\Mail;
 
@@ -36,12 +37,16 @@ class CertificateController extends Controller
             return response()->json(['error' => 'Student record not found for the parent user.'], 404);
         }
 
-        // Retrieve the super admin user named 'Julie Ann Tiron'
-        $superAdminUser = User::where('first_name', 'Julie Ann')->where('last_name', 'Tiron')->first();
-
         $fullAddress = $student->address ?? 'N/A';
-        $schoolYear = '2023-2024';
-        $superAdminName = $superAdminUser ? $superAdminUser->first_name . ' ' . $superAdminUser->last_name : 'Master Teacher II / In-Charge on Records';
+
+        // Find the active enrollment for the student to get the school year
+        $activeEnrollment = Enrollments::with('school_year')
+            ->where('student_id', $student->id)
+            ->where('is_active', 1)
+            ->where('is_deleted', 0)
+            ->first();
+
+        $schoolYear = $activeEnrollment && $activeEnrollment->school_year ? $activeEnrollment->school_year->name : 'N/A';
 
         // Prepare flattened variables for mailable
         $studentFirstName = optional($student->user)->first_name ?? '';
@@ -51,16 +56,19 @@ class CertificateController extends Controller
         $parentLastName = optional(optional($student->parent)->user)->last_name ?? '';
         $parentFullName = trim($parentFirstName . ' ' . $parentLastName);
 
-        Mail::to($email)->send(new CertificateOfRegistrationMail(
-            $studentFirstName,
-            $studentLastName,
-            $studentDateOfBirth,
-            $parentFullName,
-            $fullAddress,
-            $schoolYear,
-            $superAdminName
-        ));
-
+        try {
+            Mail::to($email)->send(new CertificateOfRegistrationMail(
+                $studentFirstName,
+                $studentLastName,
+                $studentDateOfBirth,
+                $parentFullName,
+                $fullAddress,
+                $schoolYear
+            ));
+        } catch (\Exception $e) {
+            \Log::error('Failed to send Certificate of Registration email: ' . $e->getMessage());
+            return response()->json(['error' => 'Failed to send email. Please try again later.'], 500);
+        }
 
         return response()->json(['message' => 'Certificate of Registration email sent successfully.'], 200);
     }

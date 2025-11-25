@@ -3,7 +3,7 @@
 @section('title', $title)
 
 @section('content_header')
-    <h1 class="text-bold">{{ $title }}</h1>
+
 @stop
 
 @section('content')
