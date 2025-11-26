@@ -83,10 +83,10 @@ function prepareTableRow(value) {
     var data_id = value._uuid;
     var btnView = `<a href="javascript:void(0)" class="btn btn-info btn-sm btn-flat" title="View Record" onclick="findById('${data_id}', true)"><i class="fas fa-search-plus"></i></a>`;
     var btnEdit = `<a href="javascript:void(0)" class="btn btn-primary btn-sm btn-flat" title="Edit Record" onclick="findById('${data_id}', false)"><i class="fas fa-pencil-alt"></i></a>`;
-    var btnDel = `<a href="javascript:void(0)" class="btn btn-danger btn-sm btn-flat" title="Remove Record" onclick="deleteConfirmation('${data_id}',deleteById)"><i class="fas fa-trash-alt"></i></a>`;
+    //var btnDel = `<a href="javascript:void(0)" class="btn btn-danger btn-sm btn-flat" title="Remove Record" onclick="deleteConfirmation('${data_id}',deleteById)"><i class="fas fa-trash-alt"></i></a>`;
     var canActivate = "";
-    var btnActive = `<button class="btn btn-success ${canActivate}" onclick="activate(0, '${data_id}', '${model}')">Active</button>`;
-    var btnInactive = `<button class="btn btn-warning ${canActivate}" onclick="activate(1, '${data_id}', '${model}')">Inactive</button>`;
+    var btnActive = `<a href="javascript:void(0)" class="btn btn-success btn-sm btn-flat ${canActivate}" onclick="activate(0, '${data_id}', '${model}')">Active</a>`;
+    var btnInactive = `<a href="javascript:void(0)" class="btn btn-warning btn-sm btn-flat ${canActivate}" onclick="activate(1, '${data_id}', '${model}')">Inactive</a>`;
     var btnStatus = value.is_active == 1 ? btnActive : btnInactive;
     var btnActions = "N/A";
     switch (4) {
@@ -97,10 +97,10 @@ function prepareTableRow(value) {
             btnActions = btnView;
             break;
         case 3:
-            btnActions = `${btnView} ${btnEdit}`;
+            btnActions = btnView + btnEdit;
             break;
-        case 4:
-            btnActions = `${btnView} ${btnEdit} ${btnDel}`;
+         case 4:
+            btnActions = `${btnView} ${btnEdit}`;
             break;
     }
     return [
@@ -154,7 +154,7 @@ function findById(id, isReadOnly = false, duplicate = false) {
             if (item) {
                 let resetNames = [
                     "_uuid",
-                    "username",
+                    "lrn",
                     "first_name",
                     "email",
                     "date_of_birth",
@@ -248,43 +248,52 @@ modalBtnNew.click(function (e) {
     $("#modal-new .modal-title").html(modalTitle.create);
     $("#modal-new").modal("show");
 });
-
 $("#formNew").submit(function (e) {
-    e.preventDefault(e);
+    e.preventDefault();
     showLoading("Saving student...");
+
     var formData = $(this).serializeArray();
 
-    if (formValidationByID("formNew")) {
-        $.ajax({
-            type: "POST",
-            url: `${mainURL}/save-data`,
-            dataType: "json",
-            data: formData,
-            success: function (response) {
-                if (response.remarks == "success") {
-                    updateTableRow(
-                        $("#formNew").find('input[name="id"]').val(),
-                        response.data.item
-                    );
-                    $("#modal-new").modal("hide");
-                } else if (response.remarks == "warning") {
-                    var inputErr = response.data.inputErr;
-                    if (inputErr) {
-                        return inputErrToField(inputErr);
-                    }
-                }
-                hideLoading();
-                return showToast(response.remarks, response.message);
-            },
-            error: function (xhr, status, error) {
-                console.log(xhr);
-                hideLoading();
-                return showToast("error", "Internal Error!");
-            },
-        });
-    } else {
+    if (!formValidationByID("formNew")) {
         hideLoading();
+        return; // Stop if basic front-end validation fails
     }
+
+    $.ajax({
+        type: "POST",
+        url: `${mainURL}/save-data`,
+        dataType: "json",
+        data: formData,
+        success: function (response) {
+            // Always hide loading first
+            hideLoading();
+
+            if (response.remarks === "success") {
+                // Show success toast first
+                showToast(response.remarks, response.message);
+                
+                // Update the table row
+                updateTableRow(
+                    $("#formNew").find('input[name="id"]').val(),
+                    response.data.item
+                );
+                
+                // Close modal
+                $("#modal-new").modal("hide");
+            } else if (response.remarks === "warning") {
+                var inputErr = response.data.inputErr;
+                if (inputErr) {
+                    inputErrToField(inputErr); // highlight validation errors
+                }
+                showToast(response.remarks, response.message);
+            }
+        },
+        error: function (xhr, status, error) {
+            hideLoading();
+            console.log(xhr);
+            showToast("error", "Internal Error!");
+        },
+    });
 });
 
 $(document).ready(function (e) {

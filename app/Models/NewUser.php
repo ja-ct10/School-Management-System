@@ -76,7 +76,7 @@ class NewUser extends Model
             $rules['email'] = [
                 'required',
                 'max:255',
-                Rule::unique('users')->ignore($id),
+                Rule::unique('users')->ignore($id, 'uuid'),
             ];
         }
 
