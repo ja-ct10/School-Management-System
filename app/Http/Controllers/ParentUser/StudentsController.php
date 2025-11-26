@@ -215,7 +215,7 @@ class StudentsController extends Controller
             return response()->json($this->DATA);
         }
 
-        $user_id = "";
+        $user_id = null;
         if ($request->id) {
             $studentInfo = $this->mainModel::where('uuid', $request->id)
                 ->where('parent_user_id', $user->id)
@@ -227,10 +227,10 @@ class StudentsController extends Controller
                 return response()->json($this->DATA);
             }
 
-            $user_id = $studentInfo->user->uuid;
+            $user_id = $studentInfo->user_id;
         }
         // Validate the request data from User
-        $validator = \Validator::make($request->all(), NewUser::rules($user_id), NewUser::$messages);
+        $validator = \Validator::make($request->all(), NewUser::rules($user_id, 2), NewUser::$messages);
         if ($validator->fails()) {
             // Validation failed
             $this->DATA["remarks"] = "warning";
@@ -314,7 +314,7 @@ class StudentsController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
             $this->DATA["remarks"] = "error";
-            $this->DATA["message"] = print_r($e);
+            $this->DATA["message"] = $e->getMessage();
         }
 
         return response()->json($this->DATA);

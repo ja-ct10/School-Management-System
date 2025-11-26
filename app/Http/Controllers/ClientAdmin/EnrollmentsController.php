@@ -349,7 +349,8 @@ class EnrollmentsController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'document' => 'required|max:2048',
-            'enrollment_id' => 'nullable|string',
+            'enrollment_id' => 'required|string',
+            'document_type' => 'required|string',
         ]);
 
         $validator->sometimes('enrollment_id', Rule::exists('enrollments', 'uuid'), function ($input) {
@@ -361,12 +362,26 @@ class EnrollmentsController extends Controller
         }
 
         $file = $request->file('document');
-        $enrollmentId = $request->input('enrollment_id', 'temp');
+        $enrollmentId = $request->input('enrollment_id');
+        $documentType = $request->input('document_type');
+
+        // Find the enrollment by UUID
+        $enrollment = Enrollments::where('uuid', $enrollmentId)->firstOrFail();
+
+        // Store the file
         $filePath = $file->store('documents/' . $enrollmentId, 'public');
+
+        // Create the document record
+        $document = Document::create([
+            'enrollment_id' => $enrollment->id,
+            'document_type' => $documentType,
+            'file_path' => $filePath,
+            'file_size' => $file->getSize(),
+        ]);
 
         return response()->json([
             'success' => true,
-            'file_path' => $filePath,
+            'document' => $document,
             'message' => 'Document uploaded successfully.'
         ]);
     }

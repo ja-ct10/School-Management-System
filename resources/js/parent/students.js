@@ -261,6 +261,7 @@ $("#formNew").submit(function (e) {
             dataType: "json",
             data: formData,
             success: function (response) {
+                hideLoading();
                 if (response.remarks == "success") {
                     updateTableRow(
                         $("#formNew").find('input[name="id"]').val(),
@@ -270,10 +271,9 @@ $("#formNew").submit(function (e) {
                 } else if (response.remarks == "warning") {
                     var inputErr = response.data.inputErr;
                     if (inputErr) {
-                        return inputErrToField(inputErr);
+                        inputErrToField(inputErr);
                     }
                 }
-                hideLoading();
                 return showToast(response.remarks, response.message);
             },
             error: function (xhr, status, error) {

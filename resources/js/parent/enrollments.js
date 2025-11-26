@@ -306,55 +306,74 @@ modalBtnNew.click(function (e) {
     readOnly("formNew", false);
     getFees = true;
     resetForm();
+
     $("#modal-new .modal-title").html(modalTitle.create);
     $("#modal-new").modal("show");
+
     toggleDocumentUploadStep();
 });
 
 $("#formNew").submit(function (e) {
     e.preventDefault();
+
     var formData = $(this).serializeArray();
-    if (formValidationByID("formNew")) {
-        const idInput = $(this).find('input[name="id"]');
-        const isCreating = !idInput.val();
+    const idInput = $(this).find('input[name="id"]');
+    const isCreating = !idInput.val();
 
-        $.ajax({
-            type: "POST",
-            url: `${mainURL}/`,
-            dataType: "json",
-            data: formData,
-            success: function (response) {
-                showToast(response.remarks, response.message); // Always show server message
-                if (response.remarks == "success") {
-                    const returnedItem = response.data.item;
+    if (!formValidationByID("formNew")) return;
+
+    $.ajax({
+        type: "POST",
+        url: `${mainURL}/`,
+        dataType: "json",
+        data: formData,
+
+        success: function (response) {
+            // Always show server message
+            showToast(response.remarks, response.message);
+
+            if (response.remarks === "success") {
+                const returnedItem = response.data.item;
+
+                // Update table row only if editing
+                if (!isCreating) {
                     updateTableRow(idInput.val(), returnedItem);
-
-                    if (isCreating && returnedItem._uuid) {
-                        idInput.val(returnedItem._uuid);
-                        toggleDocumentUploadStep();
-                        showToast("success", "You can now upload documents.");
-                        
-                        try {
-                            var stepper = new Stepper(document.querySelector('#stepper-enrollment'));
-                            stepper.next();
-                        } catch (err) {
-                            console.warn("Stepper could not be advanced.", err);
-                        }
-                    } else if (!isCreating) {
-                        $("#modal-new").modal("hide");
-                    }
-                } else if (response.remarks == "warning") {
-                    var inputErr = response.data.inputErr;
-                    if (inputErr) inputErrToField(inputErr);
                 }
-            },
-            error: function (xhr, status, error) {
-                console.log(xhr);
-                showToast("error", "Internal Error!");
-            },
-        });
-    }
+
+                $("#modal-new").modal("hide");
+                resetForm();
+
+                // If CREATE mode, prepare document upload step
+                if (isCreating && returnedItem._uuid) {
+                    idInput.val(returnedItem._uuid);
+
+                    toggleDocumentUploadStep();
+                    showToast("success", "You can now upload documents.");
+
+                    try {
+                        let stepperElement = document.querySelector('#stepper-enrollment');
+                        if (stepperElement) {
+                            var stepper = new Stepper(stepperElement);
+                            stepper.next();
+                        }
+                    } catch (err) {
+                        console.warn("Stepper could not be advanced.", err);
+                    }
+                }
+
+            } else if (response.remarks === "warning") {
+                const inputErr = response.data.inputErr;
+                if (inputErr) inputErrToField(inputErr);
+            }
+        },
+
+        error: function (xhr, status, error) {
+            console.log(xhr);
+            showToast("error", "Internal Error!");
+        },
+    });
 });
+
 
 function validateFeeAmount(element) {
     const input = $(element);

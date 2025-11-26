@@ -253,6 +253,10 @@ $("#formNew").submit(function (e) {
     e.preventDefault(e);
     showLoading("Saving student...");
     var formData = $(this).serializeArray();
+    var saveTimeout = setTimeout(function() {
+        hideLoading();
+        showToast("error", "Request timed out. Please try again.");
+    }, 8000);
 
     if (formValidationByID("formNew")) {
         $.ajax({
@@ -261,28 +265,47 @@ $("#formNew").submit(function (e) {
             dataType: "json",
             data: formData,
             success: function (response) {
-                if (response.remarks == "success") {
-                    updateTableRow(
-                        $("#formNew").find('input[name="id"]').val(),
-                        response.data.item
-                    );
-                    $("#modal-new").modal("hide");
-                } else if (response.remarks == "warning") {
-                    var inputErr = response.data.inputErr;
-                    if (inputErr) {
-                        return inputErrToField(inputErr);
+                clearTimeout(saveTimeout);
+                try {
+                    if (response.remarks === "success") {
+                        updateTableRow(
+                            $("#formNew").find('input[name="id"]').val(),
+                            response.data.item
+                        );
+                        $("#modal-new").modal("hide");
+                        hideLoading();
+                        showToast(response.remarks, response.message);
+                    } else if (response.remarks === "warning") {
+                        if (response.data && response.data.inputErr) {
+                            inputErrToField(response.data.inputErr);
+                        }
+                        hideLoading();
+                        showToast(response.remarks, response.message);
+                    } else {
+                        hideLoading();
+                        showToast("error", "Unexpected response from server.");
                     }
+                } catch (e) {
+                    console.error(e);
+                    hideLoading();
+                    showToast("error", "Malformed response from server.");
                 }
-                hideLoading();
-                return showToast(response.remarks, response.message);
             },
             error: function (xhr, status, error) {
+                clearTimeout(saveTimeout);
                 console.log(xhr);
                 hideLoading();
-                return showToast("error", "Internal Error!");
+                var errorMsg = "Internal Error!";
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    errorMsg = xhr.responseJSON.message;
+                } else if (xhr.status) {
+                    errorMsg = `HTTP ${xhr.status}: ${xhr.statusText}`;
+                }
+                showToast("error", errorMsg);
             },
         });
     } else {
+        clearTimeout(saveTimeout);
         hideLoading();
     }
 });
