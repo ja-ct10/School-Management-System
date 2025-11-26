@@ -16,7 +16,7 @@
                         <div class="card-header">
                             <h3 class="card-title">{{ $card_title }}</h3>
                             <button type="button" class="btn btn-primary float-right" id="modal-btn-new">
-                                New
+                                <i class="fas fa-plus"></i>New Student
                             </button>
                         </div>
                         <!-- /.card-header -->
@@ -112,9 +112,9 @@
                                         </div>
                                         <div class="card-body">
                                             <div class="form-group">
-                                                <label for="inputUsername">Username (LRN)</label>
-                                                <input type="text" class="form-control required" name="username"
-                                                    id="inputUsername" placeholder="Enter Learner Reference Number">
+                                                <label for="inputLrn">Learner Reference Number (LRN)</label>
+                                                <input type="text" class="form-control" name="lrn"
+                                                    id="inputLrn" placeholder="Enter Learner Reference Number">
                                             </div>
                                             <div class="form-group">
                                                 <label for="inputFirstName">First Name</label>

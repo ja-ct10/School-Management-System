@@ -20,9 +20,7 @@ function populateMainTable(ini = false, showMessage = false) {
         dataType: "json",
         success: function (response) {
             hideLoading();
-            if (showMessage) {
-                showToast(response.remarks, response.message);
-            }
+            showToast(response.remarks, response.message);
             var items = response.data.items;
             if (items && items.length > 0) {
                 model = response.data.tbl;
@@ -135,66 +133,148 @@ function updateTableRow(id = null, value) {
     }
 }
 /** End function add/edit row from table */
-
-/** Start Find by ID */
+/*
 function findById(id, isReadOnly = false, duplicate = false) {
     readOnly("formNew", isReadOnly);
     showLoading();
+
     $.ajax({
         type: "GET",
         url: `${mainURL}/load-item`,
-        data: {
-            id: id,
-        },
+        data: { id: id },
         dataType: "json",
         success: function (response) {
             hideLoading();
             showToast(response.remarks, response.message);
-            var item = response.data.item;
+
+            const item = response.data.item;
+
             if (item) {
-                let resetNames = [
-                    "_uuid",
-                    "username",
-                    "first_name",
-                    "email",
-                    "date_of_birth",
-                    "gender",
-                ];
+                const resetNames = ["_uuid", "lrn", "first_name", "email", "date_of_birth", "gender"];
+
                 $("#formNew")
                     .find("[name]")
-                    .map(function () {
-                        let name = $(this).attr("name");
-                        if (item[name] !== null || item[name] !== undefined) {
-                            switch (name) {
-                                case "id":
-                                    let _uuid = duplicate ? "" : item._uuid;
-                                    $(this).val(_uuid);
-                                    break;
-                                default:
-                                    let value =
-                                        duplicate && resetNames.includes(name)
-                                            ? ""
-                                            : item[name];
-                                    $(this).val(value);
-                                    break;
+                    .each(function () {
+                        const name = $(this).attr("name");
+
+                        if (item[name] !== null && item[name] !== undefined) {
+                            const value = duplicate && resetNames.includes(name) ? "" : item[name];
+
+                            // Handle parent select dropdown
+                            if (name === "parent_user_id") {
+                                const parentSelect = $(this);
+
+                                if (item.parent_user_id) {
+                                    // Check if the option exists
+                                    if (parentSelect.find(`option[value='${item.parent_user_id}']`).length === 0) {
+                                        // Add the option dynamically
+                                        const newOption = new Option(item.parent_name, item.parent_user_id, true, true);
+                                        parentSelect.append(newOption).trigger('change');
+                                    } else {
+                                        // Select the existing option
+                                        parentSelect.val(item.parent_user_id).trigger('change');
+                                    }
+                                } else {
+                                    parentSelect.val("").trigger('change');
+                                }
+                            } else if ($(this).hasClass("select2-single")) {
+                                // For other Select2 selects
+                                $(this).val(value).trigger('change');
+                            } else {
+                                $(this).val(value);
                             }
-                        } else {
-                            // console.log(name + "is not declared");
                         }
                     });
-                let title = duplicate ? modalTitle.create : modalTitle.edit;
+
+                const title = duplicate ? modalTitle.create : modalTitle.edit;
                 $("#modal-new .modal-title").html(title);
                 $("#modal-new").modal("show");
             }
         },
         error: function (xhr, status, error) {
-            console.log(xhr);
             hideLoading();
-            return showToast("error", "Internal Error!");
-        },
+            console.error(xhr);
+            showToast("error", "Internal Error!");
+        }
     });
 }
-/** End Find by ID */
+    */
+function findById(id, isReadOnly = false, duplicate = false) {
+    readOnly("formNew", isReadOnly);
+    showLoading();
+
+    $.ajax({
+        type: "GET",
+        url: `${mainURL}/load-item`,
+        data: { id: id },
+        dataType: "json",
+        success: function (response) {
+            hideLoading();
+            showToast(response.remarks, response.message);
+
+            const item = response.data.item;
+
+            if (item) {
+                const resetNames = ["_uuid", "lrn", "first_name", "email", "date_of_birth", "gender"];
+
+                // Set the id field for edit mode (not duplicate)
+                if (!duplicate) {
+                    $("input[name='id']").val(item._uuid);
+                } else {
+                    $("input[name='id']").val("");
+                }
+
+                $("#formNew")
+                    .find("[name]")
+                    .each(function () {
+                        const name = $(this).attr("name");
+
+                        // Skip the 'id' field as we handled it above
+                        if (name === 'id') {
+                            return;
+                        }
+
+                        if (item[name] !== null && item[name] !== undefined) {
+                            const value = duplicate && resetNames.includes(name) ? "" : item[name];
+
+                            // Handle parent select dropdown
+                            if (name === "parent_user_id") {
+                                const parentSelect = $(this);
+
+                                if (item.parent_user_id) {
+                                    // Check if the option exists
+                                    if (parentSelect.find(`option[value='${item.parent_user_id}']`).length === 0) {
+                                        // Add the option dynamically
+                                        const newOption = new Option(item.parent_name, item.parent_user_id, true, true);
+                                        parentSelect.append(newOption).trigger('change');
+                                    } else {
+                                        // Select the existing option
+                                        parentSelect.val(item.parent_user_id).trigger('change');
+                                    }
+                                } else {
+                                    parentSelect.val("").trigger('change');
+                                }
+                            } else if ($(this).hasClass("select2-single")) {
+                                // For other Select2 selects
+                                $(this).val(value).trigger('change');
+                            } else {
+                                $(this).val(value);
+                            }
+                        }
+                    });
+
+                const title = duplicate ? modalTitle.create : modalTitle.edit;
+                $("#modal-new .modal-title").html(title);
+                $("#modal-new").modal("show");
+            }
+        },
+        error: function (xhr, status, error) {
+            hideLoading();
+            console.error(xhr);
+            showToast("error", "Internal Error!");
+        }
+    });
+}
 
 /** Start Delete by ID */
 function deleteById(id) {
@@ -249,48 +329,58 @@ modalBtnNew.click(function (e) {
     $("#modal-new").modal("show");
 });
 
+
 $("#formNew").submit(function (e) {
-    e.preventDefault(e);
+    e.preventDefault();
     showLoading("Saving student...");
+
     var formData = $(this).serializeArray();
 
-    if (formValidationByID("formNew")) {
-        $.ajax({
-            type: "POST",
-            url: `${mainURL}/save-data`,
-            dataType: "json",
-            data: formData,
-            success: function (response) {
-                if (response.remarks == "success") {
-                    updateTableRow(
-                        $("#formNew").find('input[name="id"]').val(),
-                        response.data.item
-                    );
-                    $("#modal-new").modal("hide");
-                } else if (response.remarks == "warning") {
-                    var inputErr = response.data.inputErr;
-                    if (inputErr) {
-                        return inputErrToField(inputErr);
-                    }
-                }
-                hideLoading();
-                return showToast(response.remarks, response.message);
-            },
-            error: function (xhr, status, error) {
-                console.log(xhr);
-                hideLoading();
-                return showToast("error", "Internal Error!");
-            },
-        });
-    } else {
+    if (!formValidationByID("formNew")) {
         hideLoading();
+        return; // Stop if basic front-end validation fails
     }
+
+    $.ajax({
+        type: "POST",
+        url: `${mainURL}/save-data`,
+        dataType: "json",
+        data: formData,
+        success: function (response) {
+            // Always hide loading first
+            hideLoading();
+
+            if (response.remarks === "success") {
+                // Show success toast first
+                showToast(response.remarks, response.message);
+                
+                // Update the table row
+                updateTableRow(
+                    $("#formNew").find('input[name="id"]').val(),
+                    response.data.item
+                );
+                
+                // Close modal
+                $("#modal-new").modal("hide");
+            } else if (response.remarks === "warning") {
+                var inputErr = response.data.inputErr;
+                if (inputErr) {
+                    inputErrToField(inputErr); // highlight validation errors
+                }
+                showToast(response.remarks, response.message);
+            }
+        },
+        error: function (xhr, status, error) {
+            hideLoading();
+            console.log(xhr);
+            showToast("error", "Internal Error!");
+        },
+    });
 });
 
 $(document).ready(function (e) {
     populateMainTable(true, false);
 });
-
 
 // Make functions global
 window.findById = findById;
