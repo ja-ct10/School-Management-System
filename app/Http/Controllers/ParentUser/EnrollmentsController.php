@@ -88,12 +88,15 @@ class EnrollmentsController extends Controller
         }
         return response()->json($this->DATA);
     }
+
+
+
     public function loadItems(Request $request)
     {
         $parentId = Auth::id();
 
         $items = Enrollments::with([
-            'student.user',      // student_infos → user (for student name)
+            'student.user:id,first_name,last_name', // Load specific fields from the user table
             'school_year'
         ])
             ->whereHas('student', function ($q) use ($parentId) {
@@ -141,12 +144,9 @@ class EnrollmentsController extends Controller
             $this->DATA["message"] = "No data found.";
             $this->DATA["data"]["items"] = [];
         }
+
         return response()->json($this->DATA);
     }
-
-
-
-
 
 
     public function loadItem(Request $request)
@@ -183,7 +183,7 @@ class EnrollmentsController extends Controller
         $item = $this->mainModel::where($this->mainTbl . '.uuid', $uuid)
             ->with([
                 'student',
-                //'student.studentInfo',
+                'student.user',
                 'enrollment_fees',
                 'enrollment_fees.fee',
                 'school_year',
@@ -192,33 +192,30 @@ class EnrollmentsController extends Controller
             ->first();
         return response()->json($item);
     }
+
     public function saveData(Request $request)
     {
-        /* $access = $this->validateUserAccess($this->title);
-        // access with less than 2 can't add or edit
-        if ($access < 2) {
-            return redirect('forbidden', 303);
-        }
-        // access 2 can't edit item, so if id has value then return
-        if ($request->id && $access == 2) {
-            return redirect('unauthorized', 303);
-        } */
-        // Validate the request data
         $request->merge(['status' => "Pending"]);
-        $validator = \Validator::make($request->all(), $this->mainModel::rules($request), $this->mainModel::$messages);
+
+        $validator = \Validator::make(
+            $request->all(),
+            $this->mainModel::rules($request),
+            $this->mainModel::$messages
+        );
+
         if ($validator->fails()) {
-            // Validation failed
-            $this->DATA["remarks"] = "warning";
-            $this->DATA["message"] = "Please check fields.";
-            $this->DATA["data"]["inputErr"] = $validator->errors();
-            return response()->json($this->DATA);
+            return response()->json([
+                'remarks' => 'warning',
+                'message' => 'Please check fields.',
+                'data' => ['inputErr' => $validator->errors()]
+            ]);
         }
 
         $student = Students::where("uuid", $request->student_id)->first();
-
         $request["student_id"] = $student->id;
         $school_year = SchoolYears::where("uuid", $request->school_year_id)->first();
         $request["school_year_id"] = $school_year->id;
+
         $standardData = [
             'student_id' => $request->student_id,
             'is_new' => $request->is_new,
@@ -227,126 +224,161 @@ class EnrollmentsController extends Controller
             'school_year_id' => $request->school_year_id,
             'grade_level' => $request->grade_level,
             'fee_info_id' => 0,
-            'is_active' => $request->is_active,
+            'is_active' => $request->is_active ?? 1,
             'status' => $request->status ?? 'Pending',
             'remarks' => $request->remarks ?? null,
             'notes' => $request->notes ?? null,
         ];
+
+        // 🔥 Capture files actually passed in the request
+        $filesInRequest = [];
+        $singleFiles = [
+            'birth_certificate',
+            'good_moral',
+            'report_card',
+            'kinder_completion_certificate'
+        ];
+        foreach ($singleFiles as $input) {
+            if ($request->hasFile($input)) {
+                $filesInRequest[$input] = $request->file($input)->getClientOriginalName();
+            }
+        }
+        if ($request->hasFile('other_documents')) {
+            $filesInRequest['other_documents'] = [];
+            foreach ($request->file('other_documents') as $file) {
+                $filesInRequest['other_documents'][] = $file->getClientOriginalName();
+            }
+        }
+
         try {
             DB::beginTransaction();
+
             if ($request->has('id') && $request->id) {
                 $_uuid = $request->id;
                 $model = $this->mainModel::where('uuid', $_uuid)->firstOrFail();
-                $updateData = [
-                    'updated_by' => Auth::id(),
-                ];
-                $mergedData = array_merge($standardData, $updateData);
+                $mergedData = array_merge($standardData, ['updated_by' => Auth::id()]);
                 $model->update($mergedData);
-                $this->DATA["message"] = "Data successfully saved in database!";
+                $this->DATA["message"] = "Data successfully updated!";
             } else {
                 $exists = Enrollments::where('student_id', $standardData["student_id"])
                     ->where('school_year_id', $standardData["school_year_id"])
                     ->where('is_deleted', 0)
                     ->exists();
+
                 if ($exists) {
-                    $this->DATA["remarks"] = "error";
-                    $this->DATA["message"] = "Student with this selected school year already exists.";
-                    return response()->json($this->DATA);
+                    return response()->json([
+                        'remarks' => 'error',
+                        'message' => 'Student with this selected school year already exists.',
+                        'data' => []
+                    ]);
                 }
+
                 $_uuid = Str::uuid();
-                $insertData = [
+                $model = new $this->mainModel(array_merge($standardData, [
                     'created_by' => Auth::id(),
                     'uuid' => $_uuid,
-                ];
-                $mergedData = array_merge($standardData, $insertData);
-                $model = new $this->mainModel($mergedData);
+                ]));
                 $model->save();
 
-                // Load the enrollment with relationships for the email
-                $enrollment = $this->mainModel::where('uuid', $_uuid)
-                    ->with(['student', 'school_year'])
-                    ->first();
-
-                // Send confirmation email to parent
+                // Optional: send email
                 try {
                     $parentEmail = Auth::user()->email;
                     if ($parentEmail) {
+                        $enrollment = $this->mainModel::where('uuid', $_uuid)
+                            ->with(['student', 'school_year'])
+                            ->first();
                         Mail::to($parentEmail)->send(new EnrollmentSubmitted($enrollment));
-                        $this->DATA["message"] = "Data successfully inserted in database! Confirmation email sent.";
+                        $this->DATA["message"] = "Data successfully inserted! Confirmation email sent.";
                     } else {
-                        $this->DATA["message"] = "Data successfully inserted in database!";
+                        $this->DATA["message"] = "Data successfully inserted!";
                     }
                 } catch (\Exception $e) {
-                    // Log the error but don't stop the enrollment process
                     \Log::error('Failed to send enrollment email: ' . $e->getMessage());
-                    $this->DATA["message"] = "Data successfully inserted in database!";
                 }
             }
-            // Handle document paths
-            $documentTypes = ['psa_birth_certificate', 'form_138', 'good_moral_certificate', 'kinder_completion_certificate'];
-            foreach ($documentTypes as $docType) {
-                if ($request->has($docType . '_path') && $request->input($docType . '_path')) {
+
+            // 🔥 Handle uploaded files
+            $docMapping = [
+                'birth_certificate' => 'psa_birth_certificate',
+                'good_moral' => 'good_moral_certificate',
+                'report_card' => 'form_138',
+                'kinder_completion_certificate' => 'kinder_completion_certificate'
+            ];
+
+            foreach ($docMapping as $input => $docType) {
+                if ($request->hasFile($input)) {
+                    $file = $request->file($input);
+                    $fileName = now()->format('Y-m-d-H-i-s') . '-' . $docType . '.' . $file->getClientOriginalExtension();
+                    $filePath = $file->storeAs('documents', $fileName, 'public');
+
                     Document::updateOrCreate(
-                        [
-                            'enrollment_id' => $model->id,
-                            'document_type' => $docType,
-                        ],
-                        [
-                            'file_path' => $request->input($docType . '_path'),
-                        ]
+                        ['enrollment_id' => $model->id, 'document_type' => $docType],
+                        ['file_path' => $filePath]
                     );
                 }
             }
-            $standardData["_uuid"] = $_uuid;
-            $standardData["name"] = $student->last_name . ", " . $student->first_name;
-            $standardData["school_year"] = $school_year->name;
-            $this->DATA["data"]["item"] = array_merge($standardData, $mergedData);
+
+            if ($request->hasFile('other_documents')) {
+                foreach ($request->file('other_documents') as $index => $file) {
+                    $fileName = now()->format('Y-m-d-H-i-s') . '-other-' . $index . '.' . $file->getClientOriginalExtension();
+                    $filePath = $file->storeAs('documents', $fileName, 'public');
+
+                    Document::create([
+                        'enrollment_id' => $model->id,
+                        'document_type' => 'other',
+                        'file_path' => $filePath
+                    ]);
+                }
+            }
+
             DB::commit();
             $this->DATA["remarks"] = "success";
+
+            // 🔥 Include files in request in response for debugging
+            $this->DATA["files_in_request"] = $filesInRequest;
         } catch (\Exception $e) {
             DB::rollBack();
             $this->DATA["remarks"] = "error";
             $this->DATA["message"] = $e->getMessage();
         }
+
         return response()->json($this->DATA);
     }
+
+
+
+
     public function uploadDocument(Request $request)
     {
+        // Validate the request
         $validator = Validator::make($request->all(), [
             'document' => 'required|max:2048',
-            'enrollment_id' => 'required|string',
             'document_type' => 'required|string',
         ]);
-        $validator->sometimes('enrollment_id', Rule::exists('enrollments', 'uuid'), function ($input) {
-            return !empty($input->enrollment_id);
-        });
+
+        // If validation fails, return the error
         if ($validator->fails()) {
             return response()->json(['success' => false, 'message' => $validator->errors()->first()], 422);
         }
+
+        // Retrieve the uploaded file and document type
         $file = $request->file('document');
-        $enrollmentId = $request->input('enrollment_id');
         $documentType = $request->input('document_type');
 
-        // Find the enrollment by UUID
-        $enrollment = Enrollments::where('uuid', $enrollmentId)->firstOrFail();
+        // Generate a unique file name based on the current timestamp and document type
+        $fileName = now()->format('Y-m-d-H-i') . '-' . $documentType . '.' . $file->getClientOriginalExtension();
 
-        // Store the file
-        $filePath = $file->store('documents/' . $enrollmentId, 'public');
+        // Store the file in the 'documents' directory in public storage
+        $filePath = $file->storeAs('documents', $fileName, 'public');
 
-        // Create the document record
-        $document = Document::create([
-            'enrollment_id' => $enrollment->id,
-            'document_type' => $documentType,
-            'file_path' => $filePath,
-            'file_size' => $file->getSize(),
-        ]);
-
+        // Return the file path in the response
         return response()->json([
             'success' => true,
-            'document' => $document,
+            'file_path' => $filePath,
             'message' => 'Document uploaded successfully.'
         ]);
     }
+
     public function deleteData(Request $request)
     {
         DB::beginTransaction();

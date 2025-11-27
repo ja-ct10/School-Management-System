@@ -198,7 +198,7 @@ class EnrollmentsController extends Controller
         $item = $this->mainModel::where($this->mainTbl . '.uuid', $uuid)
             ->with([
                 'student',
-                //'student.studentInfo',
+                'student.user',
                 'enrollment_fees',
                 'enrollment_fees.fee',
                 'school_year',
@@ -220,8 +220,11 @@ class EnrollmentsController extends Controller
             return redirect('unauaccessthorized', 303);
         } */
 
-        // Validate the request data
-        $request->merge(['status' => "Pending"]);
+        // Add status if it's not already in the request
+        if (!$request->status) {
+            $request->merge(['status' => 'Pending']);
+        }
+
         $validator = \Validator::make($request->all(), $this->mainModel::rules($request), $this->mainModel::$messages);
         if ($validator->fails()) {
             // Validation failed
@@ -231,10 +234,8 @@ class EnrollmentsController extends Controller
             return response()->json($this->DATA);
         }
 
-        $student = User::where("uuid", $request->student_id)->first();
-
+        $student = Students::where("uuid", $request->student_id)->first();
         $request["student_id"] = $student->id;
-
         $school_year = SchoolYears::where("uuid", $request->school_year_id)->first();
         $request["school_year_id"] = $school_year->id;
 
@@ -246,7 +247,7 @@ class EnrollmentsController extends Controller
             'school_year_id' => $request->school_year_id,
             'grade_level' => $request->grade_level,
             'fee_info_id' => 0,
-            'is_active' => $request->is_active,
+            'is_active' => $request->is_active ?? 1,
             'status' => $request->status ?? 'Pending',
             'remarks' => $request->remarks ?? null,
             'notes' => $request->notes ?? null,
@@ -296,7 +297,7 @@ class EnrollmentsController extends Controller
                     // Get parent email from student_infos table
                     if ($enrollment->student->studentInfo && $enrollment->student->studentInfo->parent_user_id) {
                         $parent = User::find($enrollment->student->studentInfo->parent_user_id);
-                        
+
                         if ($parent && $parent->email) {
                             Mail::to($parent->email)->send(new EnrollmentSubmitted($enrollment));
                             $this->DATA["message"] = "Data successfully inserted in database! Parent notification sent.";
