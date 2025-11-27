@@ -94,6 +94,10 @@ function populateMainTable(ini = false, showMessage = false) {
 
 /** Start Function to populate the table view */
 function populateTable(items) {
+    if ($.fn.dataTable.isDataTable(tblMain)) {
+        tblMain.DataTable().clear().destroy();
+    }
+
     tblMain.find("tbody").empty();
     if (items) {
         if (items.length > 0) {
@@ -247,10 +251,7 @@ $("#formNew").submit(function (e) {
             success: function (response) {
                 hideLoading();
                 if (response.remarks == "success") {
-                    updateTableRow(
-                        $("#formNew").find('input[name="id"]').val(),
-                        response.data.item
-                    );
+                    populateMainTable(false, false);
                     $("#modal-new").modal("hide");
                 } else if (response.remarks == "warning") {
                     var inputErr = response.data.inputErr;
