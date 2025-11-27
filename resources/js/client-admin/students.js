@@ -45,6 +45,11 @@ function populateMainTable(ini = false, showMessage = false) {
 
 /** Start Function to populate the table view */
 function populateTable(items) {
+    // Destroy existing DataTable if initialized
+    if ($.fn.dataTable.isDataTable(tblMain)) {
+        tblMain.DataTable().clear().destroy();
+    }
+
     tblMain.find("tbody").empty();
     if (items) {
         if (items.length > 0) {
@@ -353,13 +358,15 @@ $("#formNew").submit(function (e) {
             if (response.remarks === "success") {
                 // Show success toast first
                 showToast(response.remarks, response.message);
-                
+                /*
                 // Update the table row
                 updateTableRow(
                     $("#formNew").find('input[name="id"]').val(),
                     response.data.item
                 );
-                
+                */
+                // Refresh the entire table
+                populateMainTable(false, false);
                 // Close modal
                 $("#modal-new").modal("hide");
             } else if (response.remarks === "warning") {
