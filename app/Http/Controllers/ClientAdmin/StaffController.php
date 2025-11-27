@@ -116,7 +116,7 @@ class StaffController extends Controller
         if ($request->id && $access == 2) {
             return redirect('unauthorized', 303);
         } */
-
+        $request->merge(['username' => $request->email]);
         $id = $request->id;
         if ($request->has('id') && $id > 0) {
             $user = User::where('uuid', $id)->first();
