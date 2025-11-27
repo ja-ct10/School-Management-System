@@ -3,7 +3,7 @@
 @section('title', $title)
 
 @section('content_header')
-
+    <h1 class="text-bold">{{ $title }}</h1>
 @stop
 
 @section('content')
@@ -75,7 +75,7 @@
 
         {{-- New/Edit Enrollment Modal --}}
         <div class="modal fade" id="modal-new" aria-hidden="true">
-            <div class="modal-dialog modal-xl">
+            <div class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header bg-primary">
                         <h4 class="modal-title">Enrollment Form</h4>
@@ -83,9 +83,11 @@
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
+
                     <div class="modal-body">
                         <div id="stepper-enrollment" class="bs-stepper">
-                            {{-- Stepper Header --}}
+
+                            <!-- Stepper Header -->
                             <div class="bs-stepper-header" role="tablist">
                                 <div class="step" data-target="#step-student-details">
                                     <button type="button" class="step-trigger" role="tab">
@@ -94,13 +96,7 @@
                                     </button>
                                 </div>
                                 <div class="line"></div>
-                                <div class="step" data-target="#step-fees">
-                                    <button type="button" class="step-trigger" role="tab">
-                                        <span class="bs-stepper-circle"><i class="fas fa-file-invoice-dollar"></i></span>
-                                        <span class="bs-stepper-label">Fees & Payment</span>
-                                    </button>
-                                </div>
-                                <div class="line"></div>
+
                                 <div class="step" data-target="#step-documents">
                                     <button type="button" class="step-trigger" role="tab">
                                         <span class="bs-stepper-circle"><i class="fas fa-file-upload"></i></span>
@@ -108,6 +104,7 @@
                                     </button>
                                 </div>
                                 <div class="line"></div>
+
                                 <div class="step" data-target="#step-review">
                                     <button type="button" class="step-trigger" role="tab">
                                         <span class="bs-stepper-circle"><i class="fas fa-clipboard-check"></i></span>
@@ -116,245 +113,246 @@
                                 </div>
                             </div>
 
-                            {{-- Stepper Content --}}
+                            <!-- Stepper Content -->
                             <div class="bs-stepper-content">
-                                <form id="formNew" class="modern-form" novalidate>
+                                <form id="formNew" class="modern-form" novalidate enctype="multipart/form-data">
                                     <input type="hidden" name="id" id="id">
 
-                                    {{-- Step 1: Student Details --}}
+                                    <!-- STEP 1: STUDENT DETAILS -->
                                     <div id="step-student-details" class="content" role="tabpanel">
                                         <div class="card-body">
-                                            <div class="row">
-                                                <div class="form-group col-md-6 text-center">
-                                                    <label for="selectStudent">Student</label>
-                                                    <select name="student_id" id="selectStudent"
-                                                        class="form-control required select2-single status-select">
-                                                        <option disabled selected value="">Select Student</option>
-                                                        @foreach ($students as $student)
-                                                            <option value="{{ $student->_uuid }}">
-                                                                {{ strtoupper($student->name) }}</option>
-                                                        @endforeach
-                                                    </select>
-                                                </div>
-                                                <div class="form-group col-md-3 text-center">
-                                                    <label for="selectGradeLevel">Grade Level</label>
-                                                    <select name="grade_level" id="selectGradeLevel"
-                                                        class="form-control required status-select">
-                                                        <option disabled selected value="">Grade Level</option>
-                                                        @foreach ($grade_levels as $key => $grade_level)
-                                                            <option value="{{ $key }}">
-                                                                {{ strtoupper($grade_level) }}</option>
-                                                        @endforeach
-                                                    </select>
-                                                </div>
-                                                <div class="form-group col-md-3 text-center">
-                                                    <label for="selectSchoolYear">School Year</label>
-                                                    <select name="school_year_id" id="selectSchoolYear"
-                                                        class="form-control required status-select"
-                                                        data-default="{{ $default_school_year }}">
-                                                        <option disabled selected value="">School Year</option>
-                                                        @foreach ($school_years as $school_year)
-                                                            <option value="{{ $school_year->_uuid }}">
-                                                                {{ strtoupper($school_year->name) }}</option>
-                                                        @endforeach
-                                                    </select>
-                                                </div>
+                                            <div class="form-group">
+                                                <label for="selectStudent">Student</label>
+                                                <select name="student_id" id="selectStudent"
+                                                    class="form-control required select2-single status-select">
+                                                    <option disabled selected value="">Select Student</option>
+                                                    @foreach ($students as $student)
+                                                        <option value="{{ $student->_uuid }}">
+                                                            {{ strtoupper($student->name) }}</option>
+                                                    @endforeach
+                                                </select>
                                             </div>
-                                            <div class="row justify-content-center">
-                                                <div class="form-group col-md-3 text-center">
-                                                    <label for="selectNewEnrollee">New Enrollee?</label>
-                                                    <select name="is_new" id="selectNewEnrollee"
-                                                        class="form-control required status-select" data-default="0">
-                                                        <option value="0">No</option>
-                                                        <option value="1">Yes</option>
-                                                    </select>
-                                                </div>
+
+                                            <div class="form-group">
+                                                <label for="selectGradeLevel">Grade Level</label>
+                                                <select name="grade_level" id="selectGradeLevel"
+                                                    class="form-control required status-select">
+                                                    <option disabled selected value="">Grade Level</option>
+                                                    @foreach ($grade_levels as $key => $grade_level)
+                                                        <option value="{{ $key }}">
+                                                            {{ strtoupper($grade_level) }}</option>
+                                                    @endforeach
+                                                </select>
                                             </div>
-                                            <div class="row" id="new-enrollee"></div>
-                                            <div id="kinder_completion_container" style="display: none;"
-                                                class="row justify-content-center">
-                                                <div class="form-check">
-                                                    <input type="checkbox" class="form-check-input"
-                                                        name="kinder_completion" id="kinder_completion" value="1">
-                                                    <label class="form-check-label" for="kinder_completion">Kinder
-                                                        Completion Certificate Submitted</label>
-                                                </div>
+
+                                            <div class="form-group">
+                                                <label for="selectSchoolYear">School Year</label>
+                                                <select name="school_year_id" id="selectSchoolYear"
+                                                    class="form-control required status-select"
+                                                    data-default="{{ $default_school_year }}">
+                                                    <option disabled selected value="">School Year</option>
+                                                    @foreach ($school_years as $school_year)
+                                                        <option value="{{ $school_year->_uuid }}">
+                                                            {{ strtoupper($school_year->name) }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label class="text-bold">Tuition Fee</label>
+                                                <p id="display_tuition_fee"
+                                                    class="form-control-plaintext text-primary text-lg">₱0.00</p>
+                                                <input type="hidden" id="tuition_fee_amount" name="tuition_fee_amount"
+                                                    value="0">
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label for="selectNewEnrollee">New Enrollee?</label>
+                                                <select name="is_new" id="selectNewEnrollee"
+                                                    class="form-control required status-select" data-default="0">
+                                                    <option value="0">No</option>
+                                                    <option value="1">Yes</option>
+                                                </select>
+                                            </div>
+
+                                            <div id="new-enrollee"></div>
+
+                                            <div id="kinder_completion_container" style="display:none;"
+                                                class="form-check">
+                                                <input type="checkbox" class="form-check-input" name="kinder_completion"
+                                                    id="kinder_completion" value="1">
+                                                <label class="form-check-label" for="kinder_completion">Kinder Completion
+                                                    Certificate Submitted</label>
                                             </div>
                                         </div>
+
                                         <div class="d-flex justify-content-end mt-4">
-                                            <button type="button" class="btn btn-primary" onclick="stepper.next()">Next
-                                                <i class="fas fa-arrow-right"></i></button>
+                                            <button type="button" class="btn btn-primary" onclick="stepper.next()">
+                                                Next <i class="fas fa-arrow-right"></i>
+                                            </button>
                                         </div>
                                     </div>
 
-                                    {{-- Step 2: Fees & Payment --}}
-                                    <div id="step-fees" class="content" role="tabpanel">
-                                        <div class="row">
-                                            <div class="col-md-8">
-                                                <div class="card card-info card-outline">
-                                                    <div class="card-header">
-                                                        <h3 class="card-title text-bold">Tuition and Other Fees</h3>
-                                                    </div>
-                                                    <div class="card-body">
-                                                        <div class="row">
-                                                            <div class="form-group col-md-6 text-center">
-                                                                <label for="tuition_fee_amount">Tuition Fee Amount</label>
-                                                                <input type="text"
-                                                                    class="form-control fee-amount-input"
-                                                                    name="tuition_fee_amount" id="tuition_fee_amount"
-                                                                    value="0" data-default="0">
-                                                                <div class="text-muted small fee-validation-message"></div>
-                                                            </div>
-                                                            <div class="form-group col-md-6 text-center"><label
-                                                                    for="selectMOP">Mode Of Payment (Tuition)</label>
-                                                                <select id="selectMOP" name="selectMOP"
-                                                                    class="form-control required status-select">
-                                                                    <option disabled selected value="">Select Mode of
-                                                                        Payment</option>
-                                                                    <option value="0">Full Payment</option>
-                                                                    <option value="1">Installment</option>
-                                                                </select>
-                                                            </div>
-                                                        </div>
-                                                        <div id="installment_options_container"
-                                                            class="row border-top pt-3 mt-3"></div>
-                                                        <hr>
-                                                        <div id="fees">{{-- Dynamic fees will be injected here by JS --}}</div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-4">
-                                                <div class="card card-success card-outline">
-                                                    <div class="card-header">
-                                                        <h3 class="card-title text-bold">Payment Summary</h3>
-                                                    </div>
-                                                    <div class="card-body" id="summary_container">{{-- Summary will be injected here by JS --}}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex justify-content-between mt-4">
-                                            <button type="button" class="btn btn-secondary"
-                                                onclick="stepper.previous()"><i class="fas fa-arrow-left"></i>
-                                                Previous</button>
-                                            <button type="button" class="btn btn-primary" onclick="stepper.next()">Next
-                                                <i class="fas fa-arrow-right"></i></button>
-                                        </div>
-                                    </div>
-
-                                    {{-- Step 3: Documents --}}
+                                    <!-- STEP 2: DOCUMENTS -->
                                     <div id="step-documents" class="content" role="tabpanel">
-                                        <div id="documents-disabled-message" class="alert alert-warning text-center">
-                                            <i class="fas fa-exclamation-triangle"></i> Please save the enrollment details
-                                            first to enable document uploads.
-                                        </div>
-                                        <div id="documents-content">
-                                            <div id="upload-errors" class="alert alert-danger" style="display: none;">
-                                            </div>
-                                            <div class="card border-primary mb-3">
-                                                <div class="card-header">
-                                                    <h6 class="card-title text-bold mb-0"><i
-                                                            class="fas fa-cloud-upload-alt"></i> Upload New Document</h6>
+                                        <div class="card-body">
+                                            <div class="form-group">
+                                                <label for="birth_certificate">Birth Certificate</label>
+                                                <div class="custom-file">
+                                                    <input type="file" class="custom-file-input"
+                                                        id="birth_certificate" name="birth_certificate">
+                                                    <label class="custom-file-label" for="birth_certificate">Choose
+                                                        file</label>
                                                 </div>
-                                                <div class="card-body">
-                                                    <div class="row d-flex align-items-end">
-                                                        <div class="form-group col-md-5">
-                                                            <label for="document_type"
-                                                                class="form-label d-block mb-2 text-start">
-                                                                <i class="fas fa-list me-2"></i> Choose Document Type
-                                                            </label>
-                                                            <select id="document_type" class="form-control">
-                                                                <option value="">Select Document Type</option>
-                                                                <option value="psa_birth_certificate">Learner's PSA Birth
-                                                                    Certificate</option>
-                                                                <option value="form_138">Report Card / Form 138</option>
-                                                                <option value="good_moral_certificate">Certificate of Good
-                                                                    Moral Character</option>
-                                                                <option value="kinder_completion_certificate">Kindergarten
-                                                                    Certificate of Completion</option>
-                                                                {{-- <option value="others">Others</option> --}}
-                                                            </select>
-                                                        </div>
+                                                <!-- Badge container for displaying document file -->
+                                                <div id="badge-birth-certificate" class="mt-2"></div>
+                                            </div>
 
-                                                        <div class="form-group col-md-5 text-center">
-                                                            <label for="document_file">Select File</label>
-                                                            <div class="custom-file">
-                                                                <input type="file" id="document_file"
-                                                                    class="custom-file-input"
-                                                                    accept=".pdf,.jpg,.jpeg,.png" multiple>
-                                                                <label class="custom-file-label"
-                                                                    for="document_file">Choose file</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="form-group col-md-2">
-                                                            <button type="button" id="add_document"
-                                                                class="btn btn-primary btn-block"><i
-                                                                    class="fas fa-plus"></i> Add</button>
-                                                        </div>
-                                                    </div>
-                                                    <div id="upload_status" class="mt-2"></div>
+                                            <div class="form-group">
+                                                <label for="good_moral">Good Moral Certificate</label>
+                                                <div class="custom-file">
+                                                    <input type="file" class="custom-file-input" id="good_moral"
+                                                        name="good_moral">
+                                                    <label class="custom-file-label" for="good_moral">Choose file</label>
                                                 </div>
+                                                <!-- Badge container for displaying document file -->
+                                                <div id="badge-good-moral" class="mt-2"></div>
                                             </div>
-                                            <hr>
-                                            <div class="card mt-3">
-                                                <div class="card-header">
-                                                    <h5 class="card-title text-bold">Uploaded Documents</h5>
+
+                                            <div class="form-group">
+                                                <label for="report_card">Latest Report Card</label>
+                                                <div class="custom-file">
+                                                    <input type="file" class="custom-file-input" id="report_card"
+                                                        name="report_card">
+                                                    <label class="custom-file-label" for="report_card">Choose file</label>
                                                 </div>
-                                                <div class="card-body p-0">
-                                                    <div id="document-list-container">{{-- Existing documents will be loaded here via JavaScript --}}</div>
+                                                <!-- Badge container for displaying document file -->
+                                                <div id="badge-report-card" class="mt-2"></div>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label for="other_documents">Kindergarten Certificate of Completion</label>
+                                                <div class="custom-file">
+                                                    <input type="file" class="custom-file-input"
+                                                        id="kinder_completion_certificate"
+                                                        name="kinder_completion_certificate">
+                                                    <label class="custom-file-label"
+                                                        for="kinder_completion_certificate">Choose file</label>
                                                 </div>
+                                                <!-- Badge container for displaying document file -->
+                                                <div id="badge-kinder-completion-certificate" class="mt-2"></div>
                                             </div>
                                         </div>
+
                                         <div class="d-flex justify-content-between mt-4">
                                             <button type="button" class="btn btn-secondary"
-                                                onclick="stepper.previous()"><i class="fas fa-arrow-left"></i>
-                                                Previous</button>
-                                            <button type="button" class="btn btn-primary" onclick="stepper.next()">Next
-                                                <i class="fas fa-arrow-right"></i></button>
+                                                onclick="stepper.previous()">
+                                                <i class="fas fa-arrow-left"></i> Previous
+                                            </button>
+                                            <button type="button" class="btn btn-primary" onclick="stepper.next()">
+                                                Next <i class="fas fa-arrow-right"></i>
+                                            </button>
                                         </div>
                                     </div>
 
-                                    {{-- Step 4: Review & Save --}}
+
+                                    <!-- STEP 3: REVIEW & SAVE -->
                                     <div id="step-review" class="content" role="tabpanel">
                                         <div class="card-body">
-                                            <div class="row">
-                                                <div class="form-group col-md-8 text-center">
-                                                    <label for="notes">Notes</label>
-                                                    <textarea class="form-control" rows="3" name="notes" id="notes"
-                                                        placeholder="Add any relevant notes for this enrollment..."></textarea>
+                                            <h5 class="text-bold mb-4 text-center">Review Your Enrollment</h5>
+
+                                            <div class="container">
+                                                <!-- Student Details -->
+                                                <div class="form-group row justify-content-center">
+                                                    <label
+                                                        class="col-md-4 col-form-label font-weight-bold">Student:</label>
+                                                    <div class="col-md-6">
+                                                        <p id="review_student" class="mb-0 text-primary"></p>
+                                                    </div>
                                                 </div>
-                                                <div class="form-group col-md-4 text-center">
-                                                    <label for="selectStatus">Enrollment Status</label>
-                                                    <select name="is_active" id="selectStatus"
-                                                        class="form-control required status-select" data-default="1">
-                                                        <option value="1">Active</option>
-                                                        <option value="0">Inactive</option>
-                                                    </select>
+
+                                                <div class="form-group row justify-content-center">
+                                                    <label class="col-md-4 col-form-label font-weight-bold">Grade
+                                                        Level:</label>
+                                                    <div class="col-md-6">
+                                                        <p id="review_grade_level" class="mb-0 text-primary"></p>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div class="alert alert-info mt-3">
-                                                <h5><i class="icon fas fa-info-circle"></i> Almost Done!</h5>
-                                                Please review all information in the previous steps before saving.
+
+                                                <div class="form-group row justify-content-center">
+                                                    <label class="col-md-4 col-form-label font-weight-bold">School
+                                                        Year:</label>
+                                                    <div class="col-md-6">
+                                                        <p id="review_school_year" class="mb-0 text-primary"></p>
+                                                    </div>
+                                                </div>
+
+                                                <div class="form-group row justify-content-center">
+                                                    <label class="col-md-4 col-form-label font-weight-bold">Tuition
+                                                        Fee:</label>
+                                                    <div class="col-md-6">
+                                                        <p id="review_tuition_fee" class="mb-0 text-primary"></p>
+                                                    </div>
+                                                </div>
+
+                                                <div class="form-group row justify-content-center">
+                                                    <label class="col-md-4 col-form-label font-weight-bold">New
+                                                        Enrollee:</label>
+                                                    <div class="col-md-6">
+                                                        <p id="review_is_new" class="mb-0 text-primary"></p>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Status Dropdown -->
+                                                <div class="form-group row justify-content-center" id="div_status">
+                                                    <label class="col-md-4 col-form-label font-weight-bold"
+                                                        for="selectStatusReview">Status:</label>
+                                                    <div class="col-md-6">
+                                                        <select name="status" id="status"
+                                                            class="form-control required">
+                                                            <option value="Approved">Approved</option>
+                                                            <option value="Rejected">Rejected</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Remarks Textarea -->
+                                                <div class="form-group row justify-content-center" id="div_remarks">
+                                                    <label class="col-md-4 col-form-label font-weight-bold"
+                                                        for="remarks">Remarks:</label>
+                                                    <div class="col-md-6">
+                                                        <textarea id="remarks" name="remarks" class="form-control" rows="3" placeholder="Add remarks..."></textarea>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
+
                                         <div class="d-flex justify-content-between mt-4">
                                             <button type="button" class="btn btn-secondary"
-                                                onclick="stepper.previous()"><i class="fas fa-arrow-left"></i>
-                                                Previous</button>
-                                            <button type="submit" class="btn btn-success"><i class="fas fa-save"></i>
-                                                Save Enrollment</button>
+                                                onclick="stepper.previous()">
+                                                <i class="fas fa-arrow-left"></i> Previous
+                                            </button>
+                                            <button type="button" class="btn btn-success" id="submitReviewBtn">
+                                                <i class="fas fa-check-circle"></i> Submit Review
+                                            </button>
                                         </div>
                                     </div>
+
+
+
+
+
+
                                 </form>
                             </div>
+
                         </div>
                     </div>
-                    <div class="modal-footer justify-content-end">
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-                    </div>
+
                 </div>
             </div>
         </div>
+
     </section>
 @stop
 
@@ -381,7 +379,10 @@
             // Initialize bs-custom-file-input
             bsCustomFileInput.init();
         });
+
+        const mainURL = @json(env('APP_URL'));
     </script>
+
 
     <script src="{{ mix('js/client-admin/admin_custom.js') }}"></script>
     <script src="{{ mix('js/client-admin/enrollments.js') }}"></script>

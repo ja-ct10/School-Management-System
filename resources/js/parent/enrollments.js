@@ -3,7 +3,7 @@ window.tblMainDT;
 window.model;
 let modalBtnNew = $("#modal-btn-new");
 
-let mainURL = "/api/parent/enrollments";
+let mainApiURL = "/api/parent/enrollments";
 let feesApiURL = "/api/parent/fees";
 let studentsApiURL = "/api/parent/students";
 
@@ -34,7 +34,7 @@ function populateMainTable(ini = false, showMessage = false) {
     
     $.ajax({
         type: "GET",
-        url: `${mainURL}/`, // Change from "/" to "/load-items"
+        url: `${mainApiURL}/`, // Change from "/" to "/load-items"
         dataType: "json",
         data: filterData,
         success: function (response) {
@@ -70,6 +70,9 @@ function populateMainTable(ini = false, showMessage = false) {
 }
 
 function populateTable(items) {
+    if ($.fn.DataTable.isDataTable(tblMain)) {
+        tblMain.DataTable().clear().destroy();
+    }
     tblMain.find("tbody").empty();
     if (items && items.length > 0) {
         
@@ -106,18 +109,32 @@ function prepareTableRow(value) {
     var data_id = value.uuid;
     var btnView = `<a href="javascript:void(0)" class="btn btn-info btn-sm btn-flat" title="View Record" onclick="findById('${data_id}', true)"><i class="fas fa-search-plus"></i></a>`;
     var btnEdit = `<a href="javascript:void(0)" class="btn btn-primary btn-sm btn-flat" title="Edit Record" onclick="findById('${data_id}', false)"><i class="fas fa-pencil-alt"></i></a>`;
-    var btnDel = `<a href="javascript:void(0)" class="btn btn-danger btn-sm btn-flat" title="Remove Record" onclick="deleteConfirmation('${data_id}',deleteById)"><i class="fas fa-trash-alt"></i></a>`;
-    var canActivate = "";
-    var btnActive = `<button class="btn btn-success btn-sm ${canActivate}" onclick="activate(0, '${data_id}', '${model}')">Active</button>`;
-    var btnInactive = `<button class="btn btn-warning btn-sm ${canActivate}" onclick="activate(1, '${data_id}', '${model}')">Inactive</button>`;
-    var btnStatus = value.is_active == 1 ? btnActive : btnInactive;
+    var btnDel = `<a href="javascript:void(0)" class="btn btn-danger btn-sm btn-flat" title="Remove Record" onclick="deleteConfirmation('${data_id}', deleteById)"><i class="fas fa-trash-alt"></i></a>`;
+
     var btnActions = "N/A";
-    switch (4) {
-        case 1: btnActions = btnView; break;
-        case 2: btnActions = btnView; break;
-        case 3: btnActions = `${btnView} ${btnEdit}`; break;
-        case 4: btnActions = `${btnView} ${btnEdit} ${btnDel}`; break;
+    var btnStatus = value.status;
+
+    // Determine actions based on status
+    switch (btnStatus) {
+        case "Pending":
+            // Enable all buttons for "Pending"
+            btnActions = `${btnView} ${btnEdit} ${btnDel}`;
+            break;
+        case "Accepted":
+            // Only show "View" button (hide Edit and Delete)
+            btnActions = `${btnView}`;
+            break;
+        case "Rejected":
+            // Enable all buttons for "Rejected"
+            btnActions = `${btnView} ${btnEdit} ${btnDel}`;
+            break;
+        default:
+            // Default behavior: Only show "View" button (you can customize this as needed)
+            btnActions = btnView;
+            break;
     }
+
+    // Return the row data for the table
     return [
         data_id,
         trimData(grade_levels[value.grade_level], "N/A"),
@@ -128,6 +145,8 @@ function prepareTableRow(value) {
         btnActions,
     ];
 }
+
+
 
 function updateTableRow(id = null, value) {
     var rowValue = prepareTableRow(value);
@@ -145,19 +164,25 @@ function updateTableRow(id = null, value) {
     }
 }
 
+
 function findById(uuid, isReadOnly = false, duplicate = false) {
     resetForm();
     $("#id").val(uuid);
-    readOnly("formNew", isReadOnly);
+    readOnly("formNew", isReadOnly);  // Set form as read-only if necessary
     showLoading();
+    $("#div_status").show();
+    $("#div_remarks").show();
+
     $.ajax({
         type: "GET",
-        url: `${mainURL}/${uuid}`,
+        url: `${mainApiURL}/${uuid}`,
         dataType: "json",
         success: function (response) {
             hideLoading();
-            showToast(response.remarks, response.message);
+            //showToast(response.remarks, response.message);
+
             if (response) {
+                // Reset form fields when duplicating
                 if (duplicate) {
                     $("#id").val("");
                     $("#selectStudent").val("").trigger("change");
@@ -166,20 +191,23 @@ function findById(uuid, isReadOnly = false, duplicate = false) {
                     getFees = true;
                     $("#selectStudent").val([response.student.uuid]).trigger("change");
                 }
+
+                loadTuitionFeeByGradeLevel(response.grade_level);
+
+                // Populate form fields
                 $("#selectGradeLevel").val(response.grade_level);
                 $("#selectSchoolYear").val(response.school_year?.uuid);
                 $("#selectNewEnrollee").val(response.is_new);
-                
+
+                // Set Tuition Fee and MOP if available
                 let isInstallment = response.enrollment_fees.some(fee => fee.is_installment);
                 $("#selectMOP").val(isInstallment ? 1 : 0);
 
                 $("#notes").val(response.notes);
-                $("#selectStatus").val(response.is_active);
-                populateTuitionFeesSection("", response.enrollment_fees, duplicate);
+                $("#selectStatus").val(response.is_active);  // Set the status dropdown
 
-                // Manually set the downpayment and months from the main enrollment response
+                // If installment is selected, populate payment details
                 if (isInstallment) {
-                    // The fields are created by populateTuitionFeesSection, now we set the actual value
                     if (response.downpayment) {
                         $("#downpayment").val(response.downpayment);
                     }
@@ -189,22 +217,53 @@ function findById(uuid, isReadOnly = false, duplicate = false) {
                     updateSummaryView(); // Recalculate summary with correct values
                 }
 
-                $("#document-list-container").empty();
-                if (response.documents && response.documents.length > 0) {
-                    let documentListHtml = '<div class="list-group document-list">';
-                    response.documents.forEach(doc => {
-                        documentListHtml += createDocumentListItem(doc, isReadOnly);
-                    });
-                    documentListHtml += '</div>';
-                    $("#document-list-container").html(documentListHtml);
+                // Review & Save Step: Populate review section
+                $("#review_student").text(`${response.student.user.first_name} ${response.student.user.last_name}`);
+                $("#review_grade_level").text(response.grade_level);
+                $("#review_school_year").text(response.school_year.name);
+                $("#review_is_new").text(response.is_new ? "Yes" : "No");
+
+                // Optionally populate tuition fee (if available)
+                if (response.enrollment_fees.length > 0) {
+                    const tuitionFee = response.enrollment_fees[0]; // Assume the first fee is the one we need
+                    $("#review_tuition_fee").text(tuitionFee.amount || "N/A");
                 }
-                
+
+                // Documents review section
+                response.documents.forEach(doc => {
+                    addDocumentBadge(doc);
+                });
+
+                // Show or hide the document upload step depending on the documents available
                 toggleDocumentUploadStep();
+
+                // Pre-fill remarks if available
+                if (response.remarks) {
+                    $("#remarks").val(response.remarks);  // Set remarks in the form
+                }
+
+                // Populate status dropdown for Pending status
+                $("#status").val(response.status); // Fill the status dropdown with "Pending" value
+                
+                // Handle the Remarks & Status fields based on the enrollment status
+                /* if (response.status === "Pending") {
+                    $('#status').attr("disabled", false);
+                    $('#remarks').attr("disabled", false);
+                } else if (response.status === "Rejected") {
+                    $('#status').attr("disabled", false);
+                    $('#remarks').attr("disabled", false);
+                } else if (response.status === "Approved") {
+                    $('#status').attr("disabled", true);
+                    $('#remarks').attr("disabled", true);
+                } */
             }
 
+            // Set modal title based on action (edit, create, view)
             let title = duplicate ? modalTitle.create : modalTitle.edit;
-            if(isReadOnly) title = modalTitle.view;
+            if (isReadOnly) title = modalTitle.view;
             $("#modal-new .modal-title").html(title);
+
+            // Show modal
             $("#modal-new").modal("show");
         },
         error: function (xhr, status, error) {
@@ -215,33 +274,114 @@ function findById(uuid, isReadOnly = false, duplicate = false) {
     });
 }
 
-function createDocumentListItem(doc, isReadOnly = false) {
-    const fileName = doc.file_path.split('/').pop();
-    const fileSize = formatFileSize(doc.file_size || 0);
-    const fileIcon = getFileIcon(doc.file_path);
-    const docTypeName = doc.document_type.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-
-    const viewButton = `<a href="/storage/${doc.file_path}" target="_blank" class="btn btn-sm btn-outline-primary" title="View Document"><i class="fas fa-eye"></i></a>`;
-    const deleteButton = isReadOnly ? '' : `<button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteDocument(${doc.id})" title="Delete Document"><i class="fas fa-trash"></i></button>`;
-
-    return `
-        <div class="list-group-item document-list-item" data-id="${doc.id}">
-            <div class="d-flex justify-content-between align-items-center">
-                <div class="d-flex align-items-center">
-                    <i class="${fileIcon} fa-2x document-icon text-primary"></i>
-                    <div class="ms-3">
-                        <h6 class="mb-0 text-bold">${fileName}</h6>
-                        <small class="text-muted">${docTypeName} - ${fileSize}</small>
-                    </div>
-                </div>
-                <div class="btn-group document-actions" role="group">
-                    ${viewButton}
-                    ${deleteButton}
-                </div>
-            </div>
-        </div>
-    `;
+// Utility function to enable/disable fields
+function setFieldsReadonly(isReadOnly, excludeFields = []) {
+    $("#formNew")
+        .find("[name]")
+        .each(function () {
+            let name = $(this).attr("name");
+            // Disable all fields except the excluded ones (status and remarks)
+            if (excludeFields.indexOf(name) === -1) {
+                if (name === "status") {
+                    // Handle the status dropdown separately (disable it when needed)
+                    //$(this).prop("disabled", isReadOnly); 
+                    $(this).attr("disabled", isReadOnly);
+                } else if (name === "remarks") {
+                    // Handle the remarks textarea (readonly when needed)
+                    $(this).prop("readonly", isReadOnly); 
+                } else {
+                    // Handle all other fields (disable them)
+                    $(this).prop("disabled", isReadOnly);
+                }
+            }
+        });
 }
+
+
+
+
+function addDocumentBadge(doc) {
+    const fileName = doc.file_path.split('/').pop(); // Extract file name
+    const fileUrl = `${mainURL}/storage/${doc.file_path}`;
+    let badgeId = '';
+
+    switch (doc.document_type) {
+        case 'psa_birth_certificate':
+            badgeId = 'badge-birth-certificate';
+            break;
+        case 'good_moral_certificate':
+            badgeId = 'badge-good-moral';
+            break;
+        case 'form_138':
+            badgeId = 'badge-report-card';
+            break;
+        case 'kinder_completion_certificate':
+            badgeId = 'badge-kinder-completion-certificate';
+            break;
+    }
+
+    if (badgeId) {
+        const badgeHtml = `
+            <span class="badge badge-secondary mr-2">
+                <a class="text-dark" href="${fileUrl}" target="_blank">${fileName}</a>
+            </span>
+        `;
+        $(`#${badgeId}`).html(badgeHtml);
+    }
+}
+
+function getInputIdFromDocumentType(documentType) {
+    switch (documentType) {
+        case 'psa_birth_certificate':
+            return 'birth_certificate';
+        case 'good_moral_certificate':
+            return 'good_moral';
+        case 'form_138':
+            return 'report_card';
+        case 'kinder_completion_certificate':
+            return 'kinder_completion_certificate';
+        default:
+            return '';
+    }
+}
+
+// Handle file upload: Auto-update badge when new file is selected, removing the old badge automatically
+$(".custom-file-input").change(function (e) {
+    const fileInputId = e.target.id;
+    const badgeId = `badge-${fileInputId}`;
+
+    // Hide the existing badge (if any) for this document type
+    $(`#${badgeId}`).html('');
+
+    // Get the name of the selected file
+    const fileName = e.target.files[0].name;
+
+    // Display the new file name as a badge
+    $(`#${badgeId}`).html(`
+        <span class="badge badge-warning mr-2">
+            ${fileName}
+        </span>
+    `);
+});
+
+
+
+
+
+function createDocumentListItem(doc, isReadOnly) {
+    // Assuming 'doc.file_path' contains the relative path to the document in your storage system
+    let documentHtml = `<a href="${mainURL}/storage/${doc.file_path}" target="_blank" class="list-group-item list-group-item-action">
+                            ${doc.document_type.replace('_', ' ').toUpperCase()} 
+                            <span class="badge badge-info">${doc.file_path.split('/').pop()}</span>
+                         </a>`;
+    
+    if (!isReadOnly) {
+        documentHtml += `<button type="button" class="btn btn-danger btn-sm" onclick="removeDocument(${doc.id})">Remove</button>`;
+    }
+
+    return documentHtml;
+}
+
 
 function getLatestEnrollment(id) {
     $.ajax({
@@ -268,7 +408,7 @@ function getLatestEnrollment(id) {
 function deleteById(id) {
     $.ajax({
         type: "DELETE",
-        url: `${mainURL}/`,
+        url: `${mainApiURL}/`,
         data: { id: id },
         dataType: "json",
         success: function (response) {
@@ -309,70 +449,112 @@ modalBtnNew.click(function (e) {
 
     $("#modal-new .modal-title").html(modalTitle.create);
     $("#modal-new").modal("show");
-
+    $("#div_status").hide();
+    $("#div_remarks").hide();
+    $("#status").val("");
+    $("#remarks").val("");
     toggleDocumentUploadStep();
 });
 
 $("#formNew").submit(function (e) {
     e.preventDefault();
 
-    var formData = $(this).serializeArray();
-    const idInput = $(this).find('input[name="id"]');
-    const isCreating = !idInput.val();
-
     if (!formValidationByID("formNew")) return;
+
+    const form = this;
+    const formData = new FormData(form); // 🔥 Use FormData to include files
+
+    formData.append('status', $("#status").val());
+    formData.append('remarks', $("#remarks").val());
+
+    if(!$('#id').val()){
+        formData.append('status', "Pending");
+        formData.append('remarks', "");
+    }
+    
+
+    showLoading(); // 🔥 Show loading overlay
 
     $.ajax({
         type: "POST",
-        url: `${mainURL}/`,
-        dataType: "json",
+        url: `${mainApiURL}/`,
+        //dataType: "json",
         data: formData,
-
+        processData: false, // 🔥 Required for FormData
+        contentType: false, // 🔥 Required for FormData
         success: function (response) {
-            // Always show server message
+            hideLoading(); // 🔥 Hide loading when done
+
             showToast(response.remarks, response.message);
 
             if (response.remarks === "success") {
-                const returnedItem = response.data.item;
-
-                // Update table row only if editing
-                if (!isCreating) {
-                    updateTableRow(idInput.val(), returnedItem);
-                }
-
+                populateMainTable(true, false);
+                initFileInputs();
                 $("#modal-new").modal("hide");
-                resetForm();
-
-                // If CREATE mode, prepare document upload step
-                if (isCreating && returnedItem._uuid) {
-                    idInput.val(returnedItem._uuid);
-
-                    toggleDocumentUploadStep();
-                    showToast("success", "You can now upload documents.");
-
-                    try {
-                        let stepperElement = document.querySelector('#stepper-enrollment');
-                        if (stepperElement) {
-                            var stepper = new Stepper(stepperElement);
-                            stepper.next();
-                        }
-                    } catch (err) {
-                        console.warn("Stepper could not be advanced.", err);
-                    }
-                }
-
             } else if (response.remarks === "warning") {
-                const inputErr = response.data.inputErr;
+                var inputErr = response.data.inputErr;
                 if (inputErr) inputErrToField(inputErr);
             }
         },
-
         error: function (xhr, status, error) {
+            hideLoading(); // 🔥 Hide loading on error
             console.log(xhr);
             showToast("error", "Internal Error!");
-        },
+        }
     });
 });
+
+// Attach the submit review button event handler
+$("#submitReviewBtn").click(function () {
+    // Show loading overlay
+    showLoading();
+
+    // Create a new FormData object from the form
+    var formData = new FormData($("#formNew")[0]);
+
+    // Manually append values of disabled fields (they are not included by default)
+    $("#formNew")
+        .find("[name]")  // Loop over all form elements
+        .each(function () {
+            var name = $(this).attr("name");
+            var value = $(this).val();
+
+            // Check if the field is disabled and has a value
+            if ($(this).prop("disabled") && value) {
+                formData.append(name, value);  // Append the disabled field value manually
+            }
+        });
+
+    // Submit the form via AJAX
+    $.ajax({
+        type: "POST",
+        url: `${mainApiURL}/`,  // Adjust the URL to your save endpoint
+        data: formData,
+        processData: false,  // Required for FormData
+        contentType: false,  // Required for FormData
+        success: function (response) {
+            hideLoading();  // Hide loading overlay
+
+            // Show the response toast
+            showToast(response.remarks, response.message);
+
+            if (response.remarks === "success") {
+                populateMainTable(true, false);
+                initFileInputs();
+                $("#modal-new").modal("hide");
+            } else if (response.remarks === "warning") {
+                var inputErr = response.data.inputErr;
+                if (inputErr) inputErrToField(inputErr);
+            }
+        },
+        error: function (xhr, status, error) {
+            hideLoading();
+            console.log(xhr);
+            showToast("error", "Internal Error!");
+        }
+    });
+});
+
 
 
 function validateFeeAmount(element) {
@@ -553,19 +735,15 @@ function updateSummaryView() {
 }
 
 function toggleDocumentUploadStep() {
-    const enrollmentId = $("#id").val();
-    if (enrollmentId) {
-        $("#documents-content").show();
-        $("#documents-disabled-message").hide();
-    } else {
-        $("#documents-content").hide();
-        $("#documents-disabled-message").show();
-    }
+    /* $("#documents-content").show();
+    $("#documents-disabled-message").hide(); */
 }
 
 function initFileInputs() {
     bsCustomFileInput.init();
+
     $("#add_document").on("click", function () {
+
         const documentType = $("#document_type").val();
         const fileInput = $("#document_file")[0];
         const files = fileInput.files;
@@ -580,42 +758,69 @@ function initFileInputs() {
         }
 
         $("#upload-errors").hide();
-        $("#upload_status").html("<i class=\"fas fa-spinner fa-spin\"></i> Uploading...");
+        $("#upload_status").html('<i class="fas fa-spinner fa-spin"></i> Uploading...');
 
-        const enrollmentId = $("#id").val();
+        const fileArray = Array.from(files); // Convert FileList to array
         let uploadPromises = [];
 
-        for (let i = 0; i < files.length; i++) {
-            const file = files[i];
+        fileArray.forEach((file) => {
             const formData = new FormData();
             formData.append('document', file);
             formData.append('document_type', documentType);
-            formData.append('enrollment_id', enrollmentId);
 
-            const uploadPromise = $.ajax({
-                url: `${mainURL}/document/upload`,
-                type: 'POST',
-                data: formData,
-                processData: false,
-                contentType: false,
+            uploadPromises.push(
+                $.ajax({
+                    url: `${mainApiURL}/document/upload`,
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false
+                })
+            );
+        });
+
+        Promise.all(uploadPromises).then((responses) => {
+
+            $("#upload_status").html(
+                '<span class="text-success"><i class="fas fa-check-circle"></i> All files uploaded successfully</span>'
+            );
+
+            // Add uploaded files to UI
+            responses.forEach((response, index) => {
+                if (!response.success) return;
+
+                const file = fileArray[index]; // Safe reference to the file
+
+                const tempDocument = {
+                    id: null, // Document ID will be generated after DB save
+                    file_path: response.file_path,
+                    file_size: file.size,
+                    document_type: documentType
+                };
+
+                addDocumentToList(tempDocument);
+
+                // Add hidden input fields with the file path to the form
+                const inputField = $('<input>')
+                    .attr('type', 'hidden')
+                    .attr('name', documentType + '_path') // Field name matches document type
+                    .val(response.file_path);
+
+                $("#formNew").append(inputField);
             });
-            uploadPromises.push(uploadPromise);
-        }
 
-        Promise.all(uploadPromises).then(responses => {
-            $("#upload_status").html("<span class=\"text-success\"><i class=\"fas fa-check-circle\"></i> All files uploaded successfully</span>");
+            // Clear inputs after use
             $("#document_file").val('');
             $("#document_type").val('');
             bsCustomFileInput.init();
 
-            responses.forEach(response => {
-                if (response.success) addDocumentToList(response.document);
-            });
-        }).catch(error => {
-            console.error('Upload error:', error);
-            let errorMessage = "Upload failed. Please try again.";
-            if (error.responseJSON && error.responseJSON.message) errorMessage = error.responseJSON.message;
-            $("#upload_status").html(`<span class=\"text-danger\"><i class=\"fas fa-times-circle\"></i> ${errorMessage}</span>`);
+        }).catch((error) => {
+            console.error("Upload error:", error);
+            const errorMessage = error.responseJSON?.message || "Upload failed. Please try again.";
+
+            $("#upload_status").html(
+                `<span class="text-danger"><i class="fas fa-times-circle"></i> ${errorMessage}</span>`
+            );
             $("#upload-errors").text(errorMessage).show();
         });
     });
@@ -633,7 +838,7 @@ function deleteDocument(id) {
     deleteConfirmation(id, function(id) {
         $.ajax({
             type: "DELETE",
-            url: `${mainURL}/document/${id}`,
+            url: `${mainApiURL}/document/${id}`,
             success: function (response) {
                 showToast(response.remarks, response.message);
                 if (response.remarks === "success") {
@@ -668,6 +873,69 @@ function getFileIcon(filePath) {
         default: return 'fas fa-file';
     }
 }
+
+function loadTuitionFeeByGradeLevel(gradeLevel) {
+    if (!gradeLevel) {
+        $("#display_tuition_fee").text("₱0.00");
+        $("#tuition_fee_amount").val(0);
+        return;
+    }
+
+    $.ajax({
+        type: "GET",
+        url: `${feesApiURL}/options-all`,
+        data: { grade_level: gradeLevel },
+        success: function(res) {
+            const amount = res[0]?.fee ?? 0; // <-- fix here
+            $("#display_tuition_fee").text("₱" + numberToMoney(amount));
+            $("#tuition_fee_amount").val(amount);
+            $("#review_tuition_fee").text("₱" + numberToMoney(amount));
+        },
+        error: function() {
+            $("#display_tuition_fee").text("₱0.00");
+            $("#tuition_fee_amount").val(0);
+        }
+    });
+}
+
+// Function to update the review step
+function updateReviewStep() {
+    // Student Details
+    const studentSelect = document.getElementById('selectStudent');
+    const gradeLevelSelect = document.getElementById('selectGradeLevel');
+    const schoolYearSelect = document.getElementById('selectSchoolYear');
+    const tuitionFee = document.getElementById('tuition_fee_amount').value;
+    const isNew = document.getElementById('selectNewEnrollee').value;
+    const kinderCompletion = document.getElementById('kinder_completion').checked;
+
+    // Fill review fields
+    document.getElementById('review_student').textContent = studentSelect.options[studentSelect.selectedIndex].text || '-';
+    document.getElementById('review_grade_level').textContent = gradeLevelSelect.options[gradeLevelSelect.selectedIndex].text || '-';
+    document.getElementById('review_school_year').textContent = schoolYearSelect.options[schoolYearSelect.selectedIndex].text || '-';
+    document.getElementById('review_tuition_fee').textContent = `₱${Number(tuitionFee).toLocaleString('en-PH', { minimumFractionDigits: 2 })}`;
+    document.getElementById('review_is_new').textContent = isNew == "1" ? "Yes" : "No";
+
+    // Documents
+    const birthCertificate = document.getElementById('birth_certificate').files[0];
+    const goodMoral = document.getElementById('good_moral').files[0];
+    const reportCard = document.getElementById('report_card').files[0];
+    //const otherDocuments = document.getElementById('other_documents').files;
+
+    document.getElementById('review_birth_certificate').textContent = birthCertificate ? birthCertificate.name : '-';
+    document.getElementById('review_good_moral').textContent = goodMoral ? goodMoral.name : '-';
+    document.getElementById('review_report_card').textContent = reportCard ? reportCard.name : '-';
+
+    /* if (otherDocuments.length > 0) {
+        let names = [];
+        for (let i = 0; i < otherDocuments.length; i++) {
+            names.push(otherDocuments[i].name);
+        }
+        document.getElementById('review_other_documents').textContent = names.join(', ');
+    } else {
+        document.getElementById('review_other_documents').textContent = '-';
+    } */
+}
+
 
 $(document).ready(function (e) {
     $.ajaxSetup({
@@ -711,10 +979,9 @@ $(document).ready(function (e) {
         }
     });
 
-    $("#selectGradeLevel").change(function (e) {
-        total_amount = 0;
-        initial_payment = 0;
-        populateTuitionFeesSection($(this).val());
+    $("#selectGradeLevel").change(function () {
+        loadTuitionFeeByGradeLevel($(this).val());
+
         if ($(this).val() === '1') {
             $("#kinder_completion_container").show();
         } else {
@@ -722,13 +989,16 @@ $(document).ready(function (e) {
         }
     });
 
-    $("#selectMOP").change(function (e) {
+    /* $("#selectMOP").change(function (e) {
         loadInstallmentInputs($(this).val());
-    });
+    }); */
 
     $("#fees").on('input', ".fee-amount-input", function() { validateFeeAmount(this); updateSummaryView(); });
     $("#fees").on('change', ".fee-include-checkbox", updateSummaryView);
     $("#tuition_fee_amount").on('input', function() { validateFeeAmount(this); updateSummaryView(); });
+
+    document.querySelector('#step-documents .btn-primary').addEventListener('click', updateReviewStep);
+
 });
 
 // Make functions global
@@ -737,3 +1007,5 @@ window.populateMainTable = populateMainTable;
 window.deleteById = deleteById;
 window.updateTableRow = updateTableRow;
 window.deleteDocument = deleteDocument;
+window.getInputIdFromDocumentType  = getInputIdFromDocumentType ;
+window.addDocumentBadge  = addDocumentBadge ;
