@@ -340,6 +340,10 @@ $("#formNew").submit(function (e) {
     showLoading("Saving student...");
 
     var formData = $(this).serializeArray();
+    var saveTimeout = setTimeout(function() {
+        hideLoading();
+        showToast("error", "Request timed out. Please try again.");
+    }, 8000);
 
     if (!formValidationByID("formNew")) {
         hideLoading();

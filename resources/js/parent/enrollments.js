@@ -446,6 +446,7 @@ modalBtnNew.click(function (e) {
     readOnly("formNew", false);
     getFees = true;
     resetForm();
+
     $("#modal-new .modal-title").html(modalTitle.create);
     $("#modal-new").modal("show");
     $("#div_status").hide();

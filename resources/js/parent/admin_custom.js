@@ -102,8 +102,19 @@ function formValidationByID(formID, isTest = false) {
         .find("[name]")
         .map(function () {
             let value = $(this).val();
+            let name = $(this).attr("name");
             if ($(this).hasClass("required")) {
                 if (value === "" || value === undefined || value === null) {
+                    $(this).addClass("is-invalid");
+                    isOk = false;
+                } else {
+                    $(this).removeClass("is-invalid");
+                }
+            }
+            // Additional email validation
+            if (name === "email" && value) {
+                let emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(value)) {
                     $(this).addClass("is-invalid");
                     isOk = false;
                 } else {
@@ -113,7 +124,7 @@ function formValidationByID(formID, isTest = false) {
         });
 
     if (!isOk) {
-        showToast("warning", "Insufficient data.");
+        showToast("warning", "Insufficient data or invalid email format.");
     }
 
     if (testValidation) {

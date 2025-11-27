@@ -47,6 +47,9 @@ function populateMainTable(ini = false, showMessage = false) {
 
 /** Start Function to populate the table view */
 function populateTable(items) {
+    if ($.fn.DataTable.isDataTable(tblMain)) {
+        tblMain.DataTable().clear().destroy();
+    }
     tblMain.find("tbody").empty();
     if (items) {
         if (items.length > 0) {
@@ -272,11 +275,7 @@ $("#formNew").submit(function (e) {
                 // Show success toast first
                 showToast(response.remarks, response.message);
                 
-                // Update the table row
-                updateTableRow(
-                    $("#formNew").find('input[name="id"]').val(),
-                    response.data.item
-                );
+                populateMainTable(false, false);
                 
                 // Close modal
                 $("#modal-new").modal("hide");
