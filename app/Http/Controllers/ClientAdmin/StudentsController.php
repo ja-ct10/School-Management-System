@@ -7,6 +7,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Students;
 //use App\Models\NewUser;
 use App\Models\User;
+use App\Http\Controllers\ClientAdmin\ParentsController;
+use App\Models\Parents;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
@@ -170,6 +172,7 @@ public function saveData(Request $request)
 {
     // Get user uuid for validation if updating
     $userUuid = null;
+    $student = null;
     if (!empty($request->id)) {  // Changed this line
         $student = $this->mainModel::where('uuid', $request->id)->first();
         if ($student) {
@@ -189,17 +192,19 @@ public function saveData(Request $request)
 
         $parentUuid = null;
         $parentName = null;
-        if ($student->parent_user_id) {
-            $parent = User::where('id', $student->parent_user_id)->first();
+        $parentUserID = null;
+        
+            $parent = Parents::where('uuid', $request->parent_user_id)->first();
             if ($parent) {
                 $parentUuid = $parent->uuid;
                 $parentName = $parent->name;
+                $parentUserID = $parent->id;
             }
-        }
+        
 
     // Editable student-specific fields
     $studentData = [
-        'parent_user_id' => $request->parent_user_id,
+        'parent_user_id' => $parentUserID,
         'parent_relation_id' => $request->parent_relation_id,
         'lrn' => ($request->lrn && strtoupper($request->lrn) !== 'N/A') ? $request->lrn : null,
         'gender' => $request->gender,

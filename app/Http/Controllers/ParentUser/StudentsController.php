@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Students;
 use App\Models\NewUser;
 use App\Models\User;
+use App\Models\Parents;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
@@ -214,7 +215,9 @@ class StudentsController extends Controller
     $user = Auth::user();
 
     // If updating, check ownership
+    $userUuid = null;
     $student = null;
+    
     if (!empty($request->id)) {
         $student = $this->mainModel::where('uuid', $request->id)
             ->where('parent_user_id', $user->id)
@@ -240,9 +243,17 @@ class StudentsController extends Controller
         ]);
     }
 
+    $parentUserID = null;
+        
+    $parent = Parents::where('uuid', $request->parent_user_id)->first();
+            if ($parent) {
+                $parentUuid = $parent->uuid;
+                $parentName = $parent->name;
+                $parentUserID = $parent->id;
+            }
     // Student editable fields
     $studentData = [
-        'parent_user_id' => $user->id,
+        'parent_user_id' => $parentUserID,
         'parent_relation_id' => $request->parent_relation_id,
         'lrn' => ($request->lrn && strtoupper($request->lrn) !== 'N/A') ? $request->lrn : null,
         'gender' => $request->gender,
