@@ -78,41 +78,44 @@ class StudentsController extends Controller
     }
 
     public function loadItems(Request $request)
-        {
-            $items = User::where('users.is_deleted', 0)
-                ->where('users.Profile', 2)
-                ->join($this->mainTbl, $this->mainTbl . '.user_id', '=', 'users.id')
-                ->leftJoin("users AS parents", 'parents.id', '=', $this->mainTbl . '.parent_user_id')
-                ->leftJoin('enrollments', function ($join) {
-                    $join->on('enrollments.student_id', '=', 'users.id')
-                        ->where('enrollments.is_deleted', 0);
-                })
-                ->select([
-                    $this->mainTbl . '.uuid AS _uuid',
-                    DB::raw("CONCAT(users.last_name, ', ', users.first_name) as name"),
-                    DB::raw("CONCAT(parents.last_name, ', ', parents.first_name) as parent_name"),
-                    DB::raw('CONCAT(users.tel_no, " | ", users.cp_no) AS contacts'),
-                    'users.email',
-                    'users.is_active',
-                    DB::raw("COALESCE(enrollments.grade_level, 'NOT ENROLLED') AS grade_level")
-                ])
-                ->orderBy('users.last_name')
-                ->orderBy('users.first_name')
-                ->get();
+    {
+        $items = User::where('users.is_deleted', 0)
+            ->where('users.Profile', 2)
+            ->join($this->mainTbl, $this->mainTbl . '.user_id', '=', 'users.id')
+            ->leftJoin("parent_infos", 'parent_infos.id', '=', $this->mainTbl . '.parent_user_id')
+            ->leftJoin("users as parents", 'parents.id', '=', 'parent_infos.user_id')
+            ->leftJoin('enrollments', function ($join) {
+                $join->on('enrollments.student_id', '=', 'users.id')
+                    ->where('enrollments.is_deleted', 0);
+            })
+            ->select([
+                $this->mainTbl . '.uuid AS _uuid',
+                DB::raw("CONCAT(users.last_name, ', ', users.first_name) as name"),
+                DB::raw("CONCAT(parents.last_name, ', ', parents.first_name) as parent_name"),
+                DB::raw('CONCAT(users.tel_no, " | ", users.cp_no) AS contacts'),
+                'users.email',
+                'users.is_active',
+                DB::raw("COALESCE(enrollments.grade_level, 'NOT ENROLLED') AS grade_level")
+            ])
+            ->orderBy('users.last_name')
+            ->orderBy('users.first_name')
+            ->get();
 
-            $this->DATA["remarks"] = count($items) ? "success" : "warning";
-            $this->DATA["message"] = count($items) ? "Data found successfully!" : "No data found.";
-            $this->DATA["data"]["items"] = $items;
+        $this->DATA["remarks"] = count($items) ? "success" : "warning";
+        $this->DATA["message"] = count($items) ? "Data found successfully!" : "No data found.";
+        $this->DATA["data"]["items"] = $items;
 
-            return response()->json($this->DATA);
-        }
+        return response()->json($this->DATA);
+    }
 
     public function loadItem(Request $request)
     {
         if (!$request->has('id')) return response()->json([]);
 
         $item = $this->mainModel::join("users", $this->mainTbl . '.user_id', '=', 'users.id')
-            ->leftJoin("users AS parents", "parents.id", '=', $this->mainTbl . '.parent_user_id') // include parent info
+            //->leftJoin("users AS parents", "parents.id", '=', $this->mainTbl . '.parent_user_id') // include parent info
+            ->leftJoin("parent_infos", 'parent_infos.id', '=', $this->mainTbl . '.parent_user_id')
+            ->leftJoin("users as parents", 'parents.id', '=', 'parent_infos.user_id')
             ->where($this->mainTbl . '.uuid', $request->id)
             ->select([
                 $this->mainTbl . '.uuid AS _uuid',
@@ -130,7 +133,7 @@ class StudentsController extends Controller
                 'users.email',
                 'users.tel_no',
                 'users.cp_no',
-                'parents.id AS parent_user_id', // Add parent UUID
+                'parent_infos.uuid AS parent_user_id', // Add parent UUID
                 DB::raw("CONCAT(parents.last_name, ', ', parents.first_name) AS parent_name") // Add parent name
             ])
             ->first();
@@ -146,13 +149,20 @@ class StudentsController extends Controller
 
     public function loadDetailedItem($uuid)
     {
-        $item = Students::where('.uuid', $uuid)
+        $user = Auth::user();
+
+        $item = Students::where($this->mainTbl . '.uuid', $uuid)
             ->with([
                 'parent',
                 'user',
                 'enrollments'
             ])
             ->first();
+
+        if (!$item) {
+            return response()->json(['error' => 'Student not found or unauthorized'], 404);
+        }
+
         return response()->json($item);
     }
 
@@ -168,130 +178,129 @@ class StudentsController extends Controller
         return response()->json($item->enrollments()->orderBy('id', 'desc')->first());
     }
 
-public function saveData(Request $request)
-{
-    // Get user uuid for validation if updating
-    $userUuid = null;
-    $student = null;
-    if (!empty($request->id)) {  // Changed this line
-        $student = $this->mainModel::where('uuid', $request->id)->first();
-        if ($student) {
-            $userUuid = User::where('id', $student->user_id)->value('uuid');
+    public function saveData(Request $request)
+    {
+        // Get user uuid for validation if updating
+        $userUuid = null;
+        $student = null;
+        if (!empty($request->id)) {  // Changed this line
+            $student = $this->mainModel::where('uuid', $request->id)->first();
+            if ($student) {
+                $userUuid = User::where('id', $student->user_id)->value('uuid');
+            }
         }
-    }
 
-    // Validate student info with profile = 2 (Student) and user uuid
-    $validator = \Validator::make($request->all(), $this->mainModel::rules($userUuid, 2), $this->mainModel::$messages);
-    if ($validator->fails()) {
-        return response()->json([
-            "remarks" => "warning",
-            "message" => "Please review and correct the errors below.",
-            "data" => ["inputErr" => $validator->errors()]
-        ]);
-    }
+        // Validate student info with profile = 2 (Student) and user uuid
+        $validator = \Validator::make($request->all(), $this->mainModel::rules($userUuid, 2), $this->mainModel::$messages);
+        if ($validator->fails()) {
+            return response()->json([
+                "remarks" => "warning",
+                "message" => "Please review and correct the errors below.",
+                "data" => ["inputErr" => $validator->errors()]
+            ]);
+        }
 
         $parentUuid = null;
         $parentName = null;
         $parentUserID = null;
-        
-            $parent = Parents::where('uuid', $request->parent_user_id)->first();
-            if ($parent) {
-                $parentUuid = $parent->uuid;
-                $parentName = $parent->name;
-                $parentUserID = $parent->id;
-            }
-        
 
-    // Editable student-specific fields
-    $studentData = [
-        'parent_user_id' => $parentUserID,
-        'parent_relation_id' => $request->parent_relation_id,
-        'lrn' => ($request->lrn && strtoupper($request->lrn) !== 'N/A') ? $request->lrn : null,
-        'gender' => $request->gender,
-        'date_of_birth' => $request->date_of_birth,
-        'address' => $request->address,
-        'nationality' => $request->nationality,
-        'religion' => $request->religion,
-        'is_active' => $request->is_active,
-    ];
-
-    DB::beginTransaction();
-    try {
-        if (!empty($request->id)) {  // Changed this line
-            // UPDATE EXISTING STUDENT
-            $_uuid = $request->id;
-            $student = $this->mainModel::where('uuid', $_uuid)->firstOrFail();
-            $student->update(array_merge($studentData, ['updated_by' => Auth::id()]));
-
-            // Update associated user WITHOUT touching email or username
-            $user = User::where('id', $student->user_id)->firstOrFail();
-            $userUpdateData = [
-                'name' => $request->first_name . " " . $request->last_name,
-                'last_name' => $request->last_name,
-                'first_name' => $request->first_name,
-                'middle_name' => $request->middle_name,
-                'tel_no' => $request->tel_no,
-                'cp_no' => $request->cp_no,
-                'Profile' => 2,
-                'is_active' => $request->is_active,
-            ];
-            $user->update(array_merge($userUpdateData, ['updated_by' => Auth::id()]));
-
-            $message = "Student updated successfully!";
-        } else {
-            // CREATE NEW STUDENT
-            $baseUsername = strtolower(preg_replace('/\s+/', '', $request->last_name) . '.' . preg_replace('/\s+/', '', $request->first_name));
-            $username = $baseUsername;
-            $counter = 1;
-            while (User::where('username', $username)->exists()) {
-                $username = $baseUsername . $counter;
-                $counter++;
-            }
-
-            $userData = [
-                'uuid' => Str::uuid(),
-                'name' => $request->first_name . " " . $request->last_name,
-                'last_name' => $request->last_name,
-                'first_name' => $request->first_name,
-                'middle_name' => $request->middle_name,
-                'email' => $request->email,
-                'tel_no' => $request->tel_no,
-                'cp_no' => $request->cp_no,
-                'username' => $username,
-                'password' => Hash::make($username),
-                'Profile' => 2,
-                'is_active' => $request->is_active,
-                'created_by' => Auth::id(),
-            ];
-
-            $user = User::create($userData);
-            $_uuid = Str::uuid();
-            $this->mainModel::create(array_merge($studentData, [
-                'user_id' => $user->id,
-                'uuid' => $_uuid,
-                'created_by' => Auth::id()
-            ]));
-
-            $message = "Student added successfully!";
+        $parent = Parents::where('uuid', $request->parent_user_id)->first();
+        if ($parent) {
+            $parentUuid = $parent->uuid;
+            $parentName = $parent->name;
+            $parentUserID = $parent->id;
         }
 
-        DB::commit();
 
-        return response()->json([
-            "remarks" => "success",
-            "message" => $message,
-            "data" => ['_uuid' => $_uuid] + $studentData
-        ]);
+        // Editable student-specific fields
+        $studentData = [
+            'parent_user_id' => $parentUserID,
+            'parent_relation_id' => $request->parent_relation_id,
+            'lrn' => ($request->lrn && strtoupper($request->lrn) !== 'N/A') ? $request->lrn : null,
+            'gender' => $request->gender,
+            'date_of_birth' => $request->date_of_birth,
+            'address' => $request->address,
+            'nationality' => $request->nationality,
+            'religion' => $request->religion,
+            'is_active' => $request->is_active,
+        ];
 
-    } catch (\Exception $e) {
-        DB::rollback();
-        return response()->json([
-            "remarks" => "error",
-            "message" => $e->getMessage(),
-            "data" => []
-        ]);
+        DB::beginTransaction();
+        try {
+            if (!empty($request->id)) {  // Changed this line
+                // UPDATE EXISTING STUDENT
+                $_uuid = $request->id;
+                $student = $this->mainModel::where('uuid', $_uuid)->firstOrFail();
+                $student->update(array_merge($studentData, ['updated_by' => Auth::id()]));
+
+                // Update associated user WITHOUT touching email or username
+                $user = User::where('id', $student->user_id)->firstOrFail();
+                $userUpdateData = [
+                    'name' => $request->first_name . " " . $request->last_name,
+                    'last_name' => $request->last_name,
+                    'first_name' => $request->first_name,
+                    'middle_name' => $request->middle_name,
+                    'tel_no' => $request->tel_no,
+                    'cp_no' => $request->cp_no,
+                    'Profile' => 2,
+                    'is_active' => $request->is_active,
+                ];
+                $user->update(array_merge($userUpdateData, ['updated_by' => Auth::id()]));
+
+                $message = "Student updated successfully!";
+            } else {
+                // CREATE NEW STUDENT
+                $baseUsername = strtolower(preg_replace('/\s+/', '', $request->last_name) . '.' . preg_replace('/\s+/', '', $request->first_name));
+                $username = $baseUsername;
+                $counter = 1;
+                while (User::where('username', $username)->exists()) {
+                    $username = $baseUsername . $counter;
+                    $counter++;
+                }
+
+                $userData = [
+                    'uuid' => Str::uuid(),
+                    'name' => $request->first_name . " " . $request->last_name,
+                    'last_name' => $request->last_name,
+                    'first_name' => $request->first_name,
+                    'middle_name' => $request->middle_name,
+                    'email' => $request->email,
+                    'tel_no' => $request->tel_no,
+                    'cp_no' => $request->cp_no,
+                    'username' => $username,
+                    'password' => Hash::make($username),
+                    'Profile' => 2,
+                    'is_active' => $request->is_active,
+                    'created_by' => Auth::id(),
+                ];
+
+                $user = User::create($userData);
+                $_uuid = Str::uuid();
+                $this->mainModel::create(array_merge($studentData, [
+                    'user_id' => $user->id,
+                    'uuid' => $_uuid,
+                    'created_by' => Auth::id()
+                ]));
+
+                $message = "Student added successfully!";
+            }
+
+            DB::commit();
+
+            return response()->json([
+                "remarks" => "success",
+                "message" => $message,
+                "data" => ['_uuid' => $_uuid] + $studentData
+            ]);
+        } catch (\Exception $e) {
+            DB::rollback();
+            return response()->json([
+                "remarks" => "error",
+                "message" => $e->getMessage(),
+                "data" => []
+            ]);
+        }
     }
-}
     public function deleteData(Request $request)
     {
         DB::beginTransaction();
