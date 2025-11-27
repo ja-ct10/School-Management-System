@@ -34,7 +34,7 @@ const initializeFormValidation = () => {
             province: {
                 required: true
             },
-            cellphone: {
+            cp_no: {
                 required: true,
                 philippineMobile: true
             },

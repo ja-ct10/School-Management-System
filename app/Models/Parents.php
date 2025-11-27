@@ -24,7 +24,6 @@ class Parents extends Model
         'city_municipality',
         'province',
         'address',
-        'house_no_street',
         'uuid',
         'created_by',
         'updated_by',
@@ -44,7 +43,6 @@ class Parents extends Model
     public function students()
     {
         return $this->hasMany(Students::class, 'parent_user_id', 'id');
-        /* return $this->hasMany(Students::class, 'parent_info_id', 'id'); */
     }
 
     // Validation rules

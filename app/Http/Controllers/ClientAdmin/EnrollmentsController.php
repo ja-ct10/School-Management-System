@@ -348,7 +348,7 @@ class EnrollmentsController extends Controller
     public function uploadDocument(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'document' => 'required|max:2048',
+            'document' => 'required|max:15000|mimes:pdf,jpg,jpeg,png',
             'enrollment_id' => 'required|string',
             'document_type' => 'required|string',
         ]);

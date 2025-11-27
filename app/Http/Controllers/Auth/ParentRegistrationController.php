@@ -207,7 +207,7 @@ class ParentRegistrationController extends Controller
             'gender' => $request->gender,
             'civil_status' => $request->civil_status,
             'occupation' => $request->occupation,
-            'house_no_street' => ($request->house_no ?? '') . ' ' . ($request->street_name ?? ''),
+            'house_no' => ($request->house_no ?? '') . ' ' . ($request->street_name ?? ''),
             'barangay' => $request->barangay,
             'city_municipality' => $request->city_municipality,
             'province' => $request->province,

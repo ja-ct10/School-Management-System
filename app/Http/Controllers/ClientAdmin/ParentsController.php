@@ -138,7 +138,7 @@ class ParentsController extends Controller
                     'house_no' => $parent->house_no,
                     'street_name' => $parent->street_name,
                     'barangay' => $parent->barangay,
-                    'city' => $parent->city_municipality,
+                    'city_municipality' => $parent->city_municipality,
                     'province' => $parent->province,
                     'suffix' => $parent->suffix,
                 ];
@@ -196,15 +196,12 @@ class ParentsController extends Controller
             'house_no' => $request->house_no,
             'street_name' => $request->street_name,
             'barangay' => $request->barangay,
-            'city' => $request->city,
+            'city_municipality' => $request->city_municipality,
             'province' => $request->province,
-            'telephone' => $request->tel_no,
-            'cellphone' => $request->cellphone,
+            'tel_no' => $request->tel_no,
+            'cp_no' => $request->cellphone,
             'email' => $request->email,
-            'marriage_at' => $request->marriage_at,
-            'place_of_marriage' => $request->place_of_marriage,
             'occupation' => $request->occupation,
-
             'is_active' => $request->is_active,
         ];
 

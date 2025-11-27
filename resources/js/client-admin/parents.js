@@ -20,9 +20,12 @@ function populateMainTable(ini = false, showMessage = false) {
         dataType: "json",
         success: function (response) {
             hideLoading();
+            showToast(response.remarks, response.message);
+            /*
             if (showMessage) {
                 showToast(response.remarks, response.message);
             }
+            */
             var items = response.data.items;
             if (items && items.length > 0) {
                 model = response.data.tbl;

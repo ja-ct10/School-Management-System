@@ -13,6 +13,7 @@ class Students extends Model
 
     protected $fillable = [
         'user_id',
+        'lrn',
         'parent_user_id',
         'parent_relation_id',  // 1 Father ; 2 Mother ; 3 Guardian
         'gender', // 0 Female ; 1 Male ; 2 Others???
@@ -36,13 +37,23 @@ class Students extends Model
     public static function rules($id = null)
     {
         $rules = [
-            'parent_user_id' => ['required'],
+            //'parent_user_id' => ['required'],
             'parent_relation_id' => ['required'],
             'gender' => ['required'],
             'nationality' => ['required'],
             'religion' => ['required'],
             'address' => ['required'],
-            'date_of_birth' => ['required'],
+            'date_of_birth' => ['required', 'date', 'before:2023-01-01'],
+            'lrn' => [
+                'nullable',          // field can be empty
+                'string',            // must be a string if present
+                function($attribute, $value, $fail) {
+                    if ($value && strtoupper($value) !== 'N/A' && !preg_match('/^[0-9]{12}$/', $value)) {
+                        $fail('The ' . $attribute . ' must be 12 digits or N/A.');
+                    }
+                }
+            ],
+
         ];
 
         return $rules;
