@@ -54,7 +54,7 @@ class NewUser extends Model
             'username' => [
                 'required',
                 'max:50',
-                Rule::unique('users')->ignore($id)
+                Rule::unique('users')->where('Profile', 2)->ignore($id)
             ],
         ];
 
@@ -62,12 +62,14 @@ class NewUser extends Model
         if ($profile == 2) { // Student profile
             $rules['email'] = [
                 'required',
+                'email',
                 'max:255',
                 Rule::unique('users')->where('Profile', 2)->ignore($id),
             ];
         } elseif ($profile == 1) { // Parent profile
             $rules['email'] = [
                 'required',
+                'email',
                 'max:255',
                 Rule::unique('users')->where('Profile', 1)->ignore($id),
             ];
@@ -75,6 +77,7 @@ class NewUser extends Model
             // Default for other profiles
             $rules['email'] = [
                 'required',
+                'email',
                 'max:255',
                 Rule::unique('users')->ignore($id, 'uuid'),
             ];
