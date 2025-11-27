@@ -344,7 +344,7 @@ class StudentsController extends Controller
         // Define select fields
         if (!$select) {
             $select = [
-                'users.uuid as _uuid',
+                'student_infos.uuid as _uuid',
                 DB::raw("CONCAT(users.last_name, ', ', users.first_name, ' ', COALESCE(users.middle_name, '')) as name")
             ];
         }

@@ -246,7 +246,6 @@ class EnrollmentsController extends Controller
             'admitted_to' => $request->admitted_to ?? null,
             'school_year_id' => $request->school_year_id,
             'grade_level' => $request->grade_level,
-            'fee_info_id' => 0,
             'is_active' => $request->is_active ?? 1,
             'status' => $request->status ?? 'Pending',
             'remarks' => $request->remarks ?? null,
@@ -289,14 +288,14 @@ class EnrollmentsController extends Controller
 
                 // Load the enrollment with relationships for the email
                 $enrollment = $this->mainModel::where('uuid', $_uuid)
-                    ->with(['student', 'student.studentInfo', 'school_year'])
+                    ->with(['student', 'school_year'])
                     ->first();
 
                 // Send confirmation email to parent
                 try {
                     // Get parent email from student_infos table
-                    if ($enrollment->student->studentInfo && $enrollment->student->studentInfo->parent_user_id) {
-                        $parent = User::find($enrollment->student->studentInfo->parent_user_id);
+                    if ($enrollment->student && $enrollment->student->parent_user_id) {
+                        $parent = User::find($enrollment->student->parent_user_id);
 
                         if ($parent && $parent->email) {
                             Mail::to($parent->email)->send(new EnrollmentSubmitted($enrollment));
