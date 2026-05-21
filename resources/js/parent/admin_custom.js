@@ -770,3 +770,4 @@ window.createObjKey = createObjKey;
 window.formatNumberWithCommas = formatNumberWithCommas;
 window.removeCommas = removeCommas;
 window.fltrSchoolYear = fltrSchoolYear;
+window.iniSelect2 = iniSelect2;

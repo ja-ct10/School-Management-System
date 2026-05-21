@@ -789,3 +789,4 @@ window.findById = findById;
 window.populateMainTable = populateMainTable;
 window.deleteById = deleteById;
 window.updateTableRow = updateTableRow;
+window.getStudentFees = getStudentFees;

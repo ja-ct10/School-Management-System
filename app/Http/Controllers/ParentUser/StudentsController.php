@@ -368,7 +368,8 @@ class StudentsController extends Controller
 
         return $this->mainModel::where($where)
             ->join('student_infos', 'student_infos.user_id', '=', 'users.id')
-            ->leftJoin("users AS parents", 'parents.id', '=', 'student_infos.parent_user_id')
+            ->leftJoin("parent_infos", 'parent_infos.id', '=', 'student_infos.parent_user_id')
+            ->leftJoin("users as parents", 'parents.id', '=', 'parent_infos.user_id')
             ->where('parents.id', $user->id)
             ->select($select)
             ->orderBy($this->mainTbl . ".last_name")

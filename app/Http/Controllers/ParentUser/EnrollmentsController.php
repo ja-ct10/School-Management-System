@@ -91,18 +91,67 @@ class EnrollmentsController extends Controller
 
 
 
-    public function loadItems(Request $request)
+    public function selectOptions($filters = null, $select = null)
+    {
+        $user = Auth::user();
+        $this->mainModel = 'App\\Models\\User';
+        $this->mainTbl = 'users';
+
+        $where = [
+            [$this->mainTbl . '.is_deleted', 0],
+            [$this->mainTbl . '.Profile', 2],
+        ];
+
+        if ($filters) {
+            foreach ($filters as $filter_key => $filter_value) {
+                $where[] = [$this->mainTbl . "." . $filter_key, $filter_value];
+            }
+        }
+
+        if (!$select) {
+            $select = [
+                "student_infos.uuid as _uuid",
+                DB::raw("CONCAT(users.last_name, ', ', users.first_name) as name"),
+            ];
+        }
+
+        return $this->mainModel::where($where)
+            ->join('student_infos', 'student_infos.user_id', '=', 'users.id')
+            ->leftJoin("parent_infos", 'parent_infos.id', '=', 'student_infos.parent_user_id')
+            ->leftJoin("users as parents", 'parents.id', '=', 'parent_infos.user_id')
+            ->where('parents.id', $user->id)
+            ->select($select)
+            ->orderBy($this->mainTbl . ".last_name")
+            ->orderBy($this->mainTbl . ".first_name")
+            ->get();
+    }
+
+
+public function loadItems(Request $request)
     {
         $parentId = Auth::id();
 
-        $items = Enrollments::with([
+        /* $items = Enrollments::with([
             'student.user:id,first_name,last_name', // Load specific fields from the user table
             'school_year'
         ])
             ->whereHas('student', function ($q) use ($parentId) {
                 $q->where('parent_user_id', $parentId);
             })
+            ->where('is_deleted', 0); */
+
+        $items = Enrollments::with([
+            'student.user:id,first_name,last_name',
+            'school_year'
+        ])
+            ->whereHas('student', function ($q) use ($parentId) {
+                $q->whereHas('parent', function ($q2) use ($parentId) {
+                    $q2->where('user_id', $parentId);
+                });
+            })
             ->where('is_deleted', 0);
+        //->get();
+
 
         // ===== REQUEST-BASED FILTERS =====
         if ($request->filled('grade_level')) {
@@ -223,7 +272,6 @@ class EnrollmentsController extends Controller
             'admitted_to' => $request->admitted_to ?? null,
             'school_year_id' => $request->school_year_id,
             'grade_level' => $request->grade_level,
-            'fee_info_id' => 0,
             'is_active' => $request->is_active ?? 1,
             'status' => $request->status ?? 'Pending',
             'remarks' => $request->remarks ?? null,
@@ -419,29 +467,8 @@ class EnrollmentsController extends Controller
 
         return response()->json($this->DATA);
     }
-    public function selectOptions($filters = null, $select = null)
-    {
-        $this->mainModel = 'App\\Models\\User'; // Set your model class name here
-        $this->mainTbl = 'users'; // Set your table name here
-        $where = [];
-        $where[] = [$this->mainTbl . '.is_deleted', 0];
-        $where[] = [$this->mainTbl . '.Profile', 2];
-        if ($filters) {
-            foreach ($filters as $filter_key => $filter_value) {
-                $where[] = [$this->mainTbl . "." . $filter_key, $filter_value];
-            }
-        }
-        if (!$select) {
-            $select = [
-                $this->mainTbl . ".uuid as _uuid",
-                $this->mainTbl . ".name",
-            ];
-        }
-        return $this->mainModel::where($where)
-            ->select($select)
-            ->orderBy($this->mainTbl . ".name")
-            ->get();
-    }
+
+    
 
     public function getFilteredStudentsForModal(Request $request)
     {
