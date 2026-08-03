@@ -702,6 +702,11 @@ function fltrSchoolYear(value) {
 $(document).ready(function (e) {
     iniRequireFields();
     iniSelect2();
+
+    // FIX: Move modals to body to escape AdminLTE's wrapper stacking context
+    // This ensures modals are not clipped by parent overflow/height constraints
+    $('.modal').appendTo('body');
+
  // THIS IS THE CORRECT PLACE FOR THE LOGOUT SCRIPT
     $('#sidebar-logout').on('click', function(e) {
         
